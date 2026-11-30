@@ -826,6 +826,87 @@ function createTerminal(stage) {
   let maskStep = -1, visible = false, active = false, paused = false;
   let time = 0, lastDraw = null, frameId = 0;
 
+  const trail = [], waves = [];
+  const hex = ["0c", "f4", "65", "d6", "47", "b8", "2a", "9b"];
+  const scramble = "@%#*><01";
+  let pointer = null;
+
+  function position(event) {
+    // 窗口正在缩放时，事件是视口坐标，排斥半径及速度仍以画布 CSS 像素计算。
+    const rect = stage.getBoundingClientRect();
+    return { x: (event.clientX - rect.left) * width / rect.width,
+      y: (event.clientY - rect.top) * height / rect.height };
+  }
+
+  stage.addEventListener("pointermove", event => {
+    if (!active || paused || REDUCED || !event.isPrimary) return;
+    const { x, y } = position(event);
+    const age = pointer ? Math.max(1, event.timeStamp - pointer.stamp) : Infinity;
+    const velocity = d => Math.max(-32, Math.min(32, d * 16 / age));
+    const vx = pointer ? velocity(x - pointer.x) : 0;
+    const vy = pointer ? velocity(y - pointer.y) : 0;
+    pointer = { x, y, vx, vy, stamp: event.timeStamp };
+    trail.push({ x, y, vx, vy, life: 1 });
+    if (trail.length > 16) trail.shift();
+  }, { passive: true });
+  function liftPointer() { pointer = null; }
+  stage.addEventListener("pointerleave", liftPointer);
+  stage.addEventListener("pointercancel", liftPointer);
+  stage.addEventListener("pointerup", event => { if (event.pointerType === "touch") liftPointer(); });
+  stage.addEventListener("pointerdown", event => {
+    if (!active || paused || REDUCED || !event.isPrimary || event.button !== 0) return;
+    const { x, y } = position(event);
+    const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 22;
+    waves.push({ x, y, r: 0, reach });
+    if (waves.length > 8) waves.shift();
+  });
+  addEventListener("keydown", event => {
+    if (event.code !== "Space" || !active || REDUCED || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    paused = !paused;
+    lastDraw = null;
+    if (!paused && !frameId) frameId = requestAnimationFrame(draw);
+  });
+
+  function updateEffects(dt) {
+    for (const point of trail) point.life -= dt * 2.2;
+    while (trail.length && trail[0].life <= 0) trail.shift();
+    for (let i = waves.length - 1; i >= 0; i--) {
+      waves[i].r += dt * 420;
+      if (waves[i].r > waves[i].reach) waves.splice(i, 1);
+    }
+  }
+
+  function drawOverlays() {
+    if (!pointer && !waves.length) return;
+    ctx.save();
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = .6;
+    for (const wave of waves) {
+      ctx.strokeStyle = 'rgba(226,232,240,' + (.24 * (1 - wave.r / wave.reach)) + ')';
+      ctx.beginPath();
+      ctx.arc(wave.x, wave.y, wave.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (pointer) {
+      ctx.translate(pointer.x, pointer.y);
+      ctx.strokeStyle = "rgba(200,208,220,.32)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 27, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.font = '700 9px ' + fontStack;
+      ctx.fillStyle = "#C8D0DC";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      hex.forEach((pair, i) => {
+        const angle = i * Math.PI / 4 + time * .32;
+        ctx.fillText(pair, Math.round(Math.cos(angle) * 38), Math.round(Math.sin(angle) * 38));
+      });
+    }
+    ctx.restore();
+  }
+
   function hash(value) {
     value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
     value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
@@ -909,7 +990,9 @@ function createTerminal(stage) {
   function paint() {
     ctx.fillStyle = "#09090c";
     ctx.fillRect(0, 0, stage.width, stage.height);
-    const tick = Math.floor(time * 12);
+    const tick = Math.floor(time * 12), scrambleTick = Math.floor(time * 24);
+    const influences = pointer ? [...trail, { ...pointer, life: 1 }] : trail;
+    const radius = .22 * Math.min(width, height);
     let currentRow = -1, phase, base;
     for (const cell of cells) {
       const { col, row, x, y, edge, seed } = cell;
@@ -927,9 +1010,34 @@ function createTerminal(stage) {
       if (Math.sin(col * .12 + row * .55 + time * 2.3) > .84) color = 3;
       const glitch = hash(seed ^ Math.imul(tick, 0x9e3779b1));
       if (glitch % 100 < 3) { glyph = noise[glitch % 3]; color = 2; }
-      const dx = Math.round(x * ratio - tile / 2), dy = Math.round(y * ratio - tile / 2);
+      let offsetX = 0, offsetY = 0, strongest = 0;
+      for (const point of influences) {
+        const vx = x - point.x, vy = y - point.y;
+        const d2 = vx * vx + vy * vy;
+        if (d2 >= radius * radius) continue;
+        const distance = Math.sqrt(d2);
+        const strength = (1 - distance / radius) ** 2 * point.life;
+        if (strength <= strongest) continue;
+        strongest = strength;
+        offsetX = strength * (20 * vx / Math.max(1, distance) + .24 * point.vx);
+        offsetY = strength * (20 * vy / Math.max(1, distance) + .24 * point.vy);
+      }
+      if (strongest > .025) {
+        const pick = hash(seed ^ Math.imul(scrambleTick, 0x27d4eb2d));
+        glyph = scramble[pick & 7];
+        color = strongest > .55 ? 4 : 5 + (pick & 1);
+      }
+      for (const wave of waves) {
+        if (Math.abs(Math.hypot(x - wave.x, y - wave.y) - wave.r) >= 11) continue;
+        glyph = seed & 1 ? "#" : "*";
+        color = 4;
+        break;
+      }
+      const dx = Math.round((x + offsetX) * ratio - tile / 2);
+      const dy = Math.round((y + offsetY) * ratio - tile / 2);
       ctx.drawImage(atlas, glyphIndex[glyph] * tile, color * tile, tile, tile, dx, dy, tile, tile);
     }
+    drawOverlays();
   }
 
   function draw(now) {
@@ -942,7 +1050,7 @@ function createTerminal(stage) {
     const dt = lastDraw === null ? 0 : Math.min(.1, (now - lastDraw) / 1000);
     lastDraw = now;
     if (REDUCED) time = 0;
-    else if (!paused) time += dt;
+    else if (!paused) { time += dt; updateEffects(dt); }
     paint();
     if (!paused && !REDUCED) frameId = requestAnimationFrame(draw);
   }
@@ -950,6 +1058,10 @@ function createTerminal(stage) {
   return (show, interactive, entry) => {
     visible = show && !document.hidden;
     active = interactive;
+    if (!active || REDUCED || !visible) {
+      pointer = null;
+      trail.length = waves.length = 0;
+    }
     if (!visible) {
       cancelAnimationFrame(frameId);
       frameId = 0;
