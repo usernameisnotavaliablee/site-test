@@ -5,14 +5,138 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>hzyyyyy</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #f1ece4; }
-  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  :root {
+    --mono: "Consolas", ui-monospace, "SF Mono", Menlo, monospace;
+    scrollbar-width: none;
+  }
+  :root::-webkit-scrollbar { display: none; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #050507; }
+  .story { height: 435vh; height: 435svh; }
+  .viewport {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .scene:first-child { opacity: 1; visibility: visible; background: #f1ece4; }
+  #gl { width: 100%; height: 100%; display: block; }
+  .programmer {
+    background: radial-gradient(circle at 50% 38%, #13151b 0%, #07080a 65%, #030304 100%);
+  }
+  .mac-terminal {
+    width: min(90vw, 1040px);
+    height: min(74vh, 600px);
+    min-height: 280px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 26px;
+    corner-shape: squircle;
+    background: rgba(16, 16, 20, .86);
+    -webkit-backdrop-filter: blur(36px) saturate(165%);
+    backdrop-filter: blur(36px) saturate(165%);
+    box-shadow: 0 34px 90px rgba(0,0,0,.78), 0 12px 30px rgba(0,0,0,.55), 0 0 0 .5px rgba(0,0,0,.9);
+    transform: scale(var(--terminal-scale, 1));
+  }
+  .mac-terminal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 0 0 1px rgba(255,255,255,.11);
+    pointer-events: none;
+  }
+  .titlebar {
+    flex: 0 0 40px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(rgba(46,46,52,.84), rgba(32,32,37,.82));
+    color: rgba(255,255,255,.82);
+    font: 13px var(--mono);
+  }
+  .lights { display: flex; gap: 8px; }
+  .lights i {
+    display: grid;
+    place-items: center;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    font: bold 8px/1 var(--mono);
+    color: transparent;
+  }
+  .lights i:nth-child(1) { background: #ff5f57; }
+  .lights i:nth-child(2) { background: #febc2e; }
+  .lights i:nth-child(3) { background: #28c840; }
+  @media (hover: hover) { .lights:hover i { color: #372e2a; } }
+  .screen {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    background: #09090c;
+    color: #5fa382;
+    font: 900 clamp(1rem, 15vw, 9rem)/1 var(--mono);
+  }
+  .designer {
+    background-color: #eceee9;
+    background-image: linear-gradient(90deg, #2433220c 1px, transparent 1px),
+                      linear-gradient(#2433220a 1px, transparent 1px);
+    background-size: max(6.5vw, 32px) max(6.5vw, 32px);
+    background-position: center;
+  }
+  .designer span {
+    display: block;
+    color: #1e2924;
+    font-family: "Geist", "Helvetica Neue", system-ui, sans-serif;
+    font-size: min(23vw, 38vh, 358px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -.08em;
+    padding-right: .08em;
+    transform: scale(var(--type-scale, 1));
+  }
+  .photographer {
+    background: radial-gradient(ellipse at 82% 110%, #63332355, transparent 48%),
+                radial-gradient(ellipse at 18% 12%, #391e205e, transparent 51%), #100f11;
+  }
+  .photographer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .055;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  }
+  .signature { width: min(88vw, 1330px); max-height: 75%; overflow: visible; }
+  .signature path {
+    fill: none;
+    stroke: #ede0cc;
+    stroke-width: 33;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (max-width: 520px) { .signature path { stroke-width: 49; } }
   /* ---- 降级版(没有 WebGL2 时):CSS 弥散色团 + 半透明磨砂字 ---- */
-  #fb { display: none; position: fixed; inset: 0; overflow: hidden; }
+  #fb { display: none; position: absolute; inset: 0; overflow: hidden; }
   body.fallback #gl { display: none; }
   body.fallback #fb { display: block; }
   #fb .blob { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(60px);
-    animation: drift 28s ease-in-out infinite alternate; }
+    animation: drift 28s ease-in-out infinite alternate; animation-play-state: var(--drift-state, running); }
   @keyframes drift { to { transform: translate(14vw, -10vh) scale(1.12); } }
   #fb svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: visible; }
   /* 不透明度加在组上:同一层里的路径重叠时不会叠出更白的斢点 */
@@ -24,8 +148,28 @@
 </style>
 </head>
 <body>
-<canvas id="gl"></canvas>
-<div id="fb"></div>
+<main class="story" aria-label="hzyyyyy">
+  <div class="viewport">
+    <section class="scene hero" aria-label="液态玻璃手写 hzyyyyy">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div id="fb" aria-hidden="true"></div>
+    </section>
+    <section class="scene programmer" aria-label="程序员 · ASCII 字符流" aria-hidden="true">
+      <div class="mac-terminal">
+        <div class="titlebar">
+          <span class="lights" aria-hidden="true"><i>×</i><i>−</i><i>⤢</i></span>
+          <span>zsh</span>
+        </div>
+        <div class="screen">hzyyyyy</div>
+      </div>
+    </section>
+    <section class="scene designer" aria-label="设计师" aria-hidden="true"><span>hzyyyyy</span></section>
+    <section class="scene photographer" aria-label="摄影师 · hzyyyyy 签名" aria-hidden="true">
+      <svg class="signature" aria-hidden="true"></svg>
+    </section>
+  </div>
+</main>
+<noscript><style>.story { display: none; } body { height: 100vh; display: grid; place-items: center; color: ivory; font: italic 12vw serif; }</style>hzyyyyy</noscript>
 <script>
 'use strict';
 // 路径数据来自 test-animation/hzyyyyy.html(由 MacintoshSkeletalVariable 字体还原的笔画中心线),路径与笔宽原样保留
@@ -79,7 +223,8 @@ const THEMES = [
 const LETTER_OF_PATH = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6];
 // 调试参数:?at=3 定格在整条时间线的第 3 秒(含开场);?t=0.5 定格在正文书写的 50%;?th=50 预览字写完 50 秒后的配色状态;?gl=0 强制走降级版
 const Q = new URLSearchParams(location.search);
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+let REDUCED = motionPreference.matches;
 
 // ====================== 1. 几何与时间表:等距折线 + 二次速度曲线,连续推进弧长 ======================
 const DS = 10;   // 采样间距(字体单位)
@@ -183,7 +328,7 @@ function travelAt(s) {   // 滑行路径上弧长 s 处的位置和切线方向
 // 滑行末速精确匹配正文起笔速度;两段的切线也一致,交接处不归零。
 const travelMotion = schedule(L_TRAVEL, CFG.Q_TRAVEL, 0, nameMotion.speedAt(0));
 const QT = { write: 0, dot: Math.max(0, CFG.Q_WRITE - CFG.Q_DOT), morph: CFG.Q_WRITE, travel: CFG.Q_WRITE + CFG.Q_MORPH };
-const INTRO_DUR = REDUCED ? 0 : QT.travel + CFG.Q_TRAVEL;
+const INTRO_DUR = QT.travel + CFG.Q_TRAVEL;
 // qr 与 bead 半径始终为 R_PEN;圆点只淡入,不放大、回弹或拉伸。
 function introState(tq) {
   const s = { tail: 0, head: 0, qr: R_PEN, bead: null, beadAlpha: 1, reveal: false };
@@ -501,7 +646,7 @@ function render() {
 // ====================== 4. 布局 ======================
 let dpr = 1, boxW = 0, boxH = 0, boxX = 0, boxY = 0;
 function layout() {
-  const vw = innerWidth, vh = innerHeight;
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
   dpr = Math.min(CFG.MAX_DPR, devicePixelRatio || 1);
   boxW = vw < 640 ? vw * CFG.MOBILE_VW : Math.min(vw * CFG.DESK_VW, CFG.MAX_W);
   const s = boxW / bw; boxH = bh * s; boxX = (vw - boxW) / 2; boxY = (vh - boxH) / 2;
@@ -585,8 +730,74 @@ function drawFallback(arc, st) {
   });
 }
 
+// 共享同一条书写骨架。只拉长基线以下的下伸笔画，保留五个 y 的连笔接点。
+const signature = document.querySelector(".signature");
+signature.setAttribute("viewBox", [bx, by, bw + 900, bh + 820].join(" "));
+const signaturePath = document.createElementNS(signature.namespaceURI, "path");
+const flourish = "c330 -285 650 -460 775 -432";
+const signatureD = DATA.paths.map((path, index) => index < 6 ? path :
+  path.replace(/(-?\d+) (-?\d+)/g, (_, x, y) => {
+    const depth = Math.max(0, Number(y));
+    return (Number(x) - depth * .36).toFixed(1) + " " + (Number(y) + depth * .80).toFixed(1);
+  })).join(" ") + flourish;
+signaturePath.setAttribute("d", signatureD);
+signature.append(signaturePath);
+
+const story = document.querySelector(".story");
+const viewport = document.querySelector(".viewport");
+const scenes = [...viewport.querySelectorAll(".scene")];
+const clamp01 = value => Math.max(0, Math.min(1, value));
+const ramp = (x, a, b) => sm(clamp01((x - a) / (b - a)));
+let sceneProgress = 0;
+let glassVisible = true;
+let glassFrame = 0;
+let scrolledPastIntro = false;
+let updateTerminal = () => {};
+
+function queueGlass() {
+  if (!glassFrame && glassVisible && !document.hidden) glassFrame = requestAnimationFrame(frame);
+}
+
+function updateScenes() {
+  // 0、1、2、3 分别为四幕中心；各幕之间留一小段定场距离。
+  const distance = Math.max(1, story.offsetHeight - viewport.clientHeight);
+  sceneProgress = clamp01(scrollY / distance) * 3.35;
+  const transitions = [.16, 1.18, 2.20].map(start => REDUCED
+    ? Number(sceneProgress >= start + .34) : ramp(sceneProgress, start, start + .68));
+  const [terminal, design, photo] = transitions;
+  const opacity = [1 - terminal, terminal * (1 - design), design * (1 - photo), photo];
+  const active = opacity.indexOf(Math.max(...opacity));
+  scenes.forEach((scene, i) => {
+    // 后景保持不透明，前景淡入时不会透出黑色空帧。
+    scene.style.opacity = i === 0 ? 1 : transitions[i - 1];
+    scene.style.visibility = opacity[i] > 0 ? "visible" : "hidden";
+    scene.style.pointerEvents = active === i ? "auto" : "none";
+    scene.setAttribute("aria-hidden", String(active !== i));
+  });
+  scenes[1].style.setProperty("--terminal-scale", REDUCED ? 1 : .86 + .14 * terminal - .18 * design);
+  scenes[2].style.setProperty("--type-scale", REDUCED ? 1 : .92 + .08 * design);
+  glassVisible = opacity[0] > 0;
+  if (terminal > 0) scrolledPastIntro = true;
+  if (glassVisible) queueGlass();
+  else if (glassFrame) { cancelAnimationFrame(glassFrame); glassFrame = 0; }
+  document.getElementById("fb").style.setProperty("--drift-state", glassVisible ? "running" : "paused");
+  updateTerminal(opacity[1] > 0, active === 1, terminal);
+}
+
+let scrollFrame = 0;
+function queueScenes() {
+  if (scrollFrame) return;
+  scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; updateScenes(); });
+}
+addEventListener("scroll", queueScenes, { passive: true });
+motionPreference.addEventListener("change", () => {
+  REDUCED = motionPreference.matches;
+  updateScenes();
+});
+document.addEventListener("visibilitychange", updateScenes);
+
 // ====================== 7. 主循环 ======================
-layout(); addEventListener("resize", () => { layout(); if (glOK && REDUCED) requestAnimationFrame(frame); });
+layout(); addEventListener("resize", () => { layout(); queueScenes(); });
 const T_FREEZE = Q.get("t") !== null ? +Q.get("t") : null;     // 定格在正文书写的某个比例(开场视为已结束)
 const AT = Q.get("at") !== null ? +Q.get("at") : null;          // 定格在整条时间线(从加载算起)的第几秒
 const TH_PREVIEW = Q.get("th") !== null ? +Q.get("th") : null;  // 预览写完若干秒后的配色状态
@@ -594,9 +805,11 @@ const introStart = CFG.LOAD_DELAY, nameStart = introStart + INTRO_DUR;
 const t0 = performance.now();
 if (glOK) applyTheme(themeState(0)); else buildFallback();
 function frame(now) {
+  glassFrame = 0;
+  if (!glassVisible || document.hidden) return;
   const real = (now - t0) / 1000;
   let el = AT !== null ? AT : T_FREEZE !== null ? nameStart + T_FREEZE * WRITE_TOTAL : real;
-  if (REDUCED) el = nameStart + WRITE_TOTAL;
+  if (REDUCED || (scrolledPastIntro && AT === null && T_FREEZE === null)) el = Math.max(el, nameStart + WRITE_TOTAL);
   const tw = el - nameStart, arc = tw >= 0 ? arcAt(tw) : -1e4;   // 正文还没开始时给负弧长,起笔圆头不会提前露出
   const st = introState(el - introStart);
   const sinceDone = TH_PREVIEW !== null ? TH_PREVIEW : REDUCED ? 0 : tw - WRITE_TOTAL;
@@ -607,9 +820,9 @@ function frame(now) {
     render();
   } else drawFallback(arc, st);
   const frozen = AT !== null || T_FREEZE !== null;
-  if (!REDUCED && (glOK || (!frozen && el < nameStart + WRITE_TOTAL + .5))) requestAnimationFrame(frame);   // 背景一直流动;降级版写完就停;减弱动态时只画一帧
+  if (!REDUCED && (glOK || (!frozen && el < nameStart + WRITE_TOTAL + .5))) queueGlass();   // 背景一直流动;降级版写完就停;减弱动态时只画一帧
 }
-requestAnimationFrame(frame);
+updateScenes();
 // 调试信息:控制台可检查位移、速度、统一笔宽和开场状态。
 window.__hero = { WRITE_TOTAL, INTRO_DUR, introStart, nameStart, QT, L_HOOK, L_ALL, L_TRAVEL, QOFF, D,
   glOK, Wm, Hm, QW, QH, strokeWidth: 2 * R_PEN, arcAt, speedAt: nameMotion.speedAt, introState, travelMotion };
