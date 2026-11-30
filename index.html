@@ -30,6 +30,7 @@
     visibility: hidden;
     pointer-events: none;
   }
+  .scene[hidden] { display: none; }
   .scene:first-child { opacity: 1; visibility: visible; background: #f1ece4; }
   #gl { width: 100%; height: 100%; display: block; }
   .programmer {
@@ -817,7 +818,8 @@ function updateScenes() {
   scenes.forEach((scene, i) => {
     // 后景保持不透明，前景淡入时不会透出黑色空帧。
     scene.style.opacity = i === 0 ? 1 : transitions[i - 1];
-    scene.style.visibility = opacity[i] > 0 ? "visible" : "hidden";
+    scene.hidden = opacity[i] === 0;
+    scene.style.visibility = scene.hidden ? "hidden" : "visible";
     scene.style.pointerEvents = active === i ? "auto" : "none";
     scene.setAttribute("aria-hidden", String(active !== i));
   });
