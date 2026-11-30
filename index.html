@@ -93,6 +93,7 @@
     color: #5fa382;
     font: 900 clamp(1rem, 15vw, 9rem)/1 var(--mono);
   }
+  #stage { display: block; width: 100%; height: 100%; min-height: 0; min-width: 0; }
   .designer {
     background-color: #eceee9;
     background-image: linear-gradient(90deg, #2433220c 1px, transparent 1px),
@@ -160,7 +161,7 @@
           <span class="lights" aria-hidden="true"><i>×</i><i>−</i><i>⤢</i></span>
           <span>zsh</span>
         </div>
-        <div class="screen">hzyyyyy</div>
+        <div class="screen"><canvas id="stage" role="img" aria-label="hzyyyyy">hzyyyyy</canvas></div>
       </div>
     </section>
     <section class="scene designer" aria-label="设计师" aria-hidden="true"><span>hzyyyyy</span></section>
@@ -752,7 +753,7 @@ let sceneProgress = 0;
 let glassVisible = true;
 let glassFrame = 0;
 let scrolledPastIntro = false;
-let updateTerminal = () => {};
+let updateTerminal;
 
 function queueGlass() {
   if (!glassFrame && glassVisible && !document.hidden) glassFrame = requestAnimationFrame(frame);
@@ -781,7 +782,8 @@ function updateScenes() {
   if (glassVisible) queueGlass();
   else if (glassFrame) { cancelAnimationFrame(glassFrame); glassFrame = 0; }
   document.getElementById("fb").style.setProperty("--drift-state", glassVisible ? "running" : "paused");
-  updateTerminal(opacity[1] > 0, active === 1, terminal);
+  if (!updateTerminal && opacity[1] > 0) updateTerminal = createTerminal(document.getElementById("stage"));
+  if (updateTerminal) updateTerminal(opacity[1] > 0, active === 1, terminal);
 }
 
 let scrollFrame = 0;
@@ -795,6 +797,169 @@ motionPreference.addEventListener("change", () => {
   updateScenes();
 });
 document.addEventListener("visibilitychange", updateScenes);
+
+// 终端在进入视口后才创建位图。字形遮罩以网格为单位，屏幕坐标始终以 CSS 像素为单位。
+function createTerminal(stage) {
+  const ctx = stage.getContext("2d", { alpha: false });
+  if (!ctx) {
+    const label = document.createElement("span");
+    label.textContent = "hzyyyyy";
+    stage.replaceWith(label);
+    return () => {};
+  }
+  const mask = document.createElement("canvas");
+  const maskCtx = mask.getContext("2d", { willReadFrequently: true });
+  const atlas = document.createElement("canvas");
+  const ink = atlas.getContext("2d");
+  const bands = [">>>>>>>>", "////////", "********", "<<<<<<<<", "@#%@%#;:", "01234012", "^v^v^v^v", "========"];
+  const pattern = bands.join("");
+  const speeds = [6, 10, 14];
+  const colors = ["#5FA382", "#6A8AB8", "#B86B77", "#C8D0DC", "#E2E8F0", "#C47582", "#7EC2A2"];
+  const noise = "@#*";
+  const letters = [...new Set(bands.join("") + "@%#*><01")];
+  const glyphIndex = Object.fromEntries(letters.map((char, i) => [char, i]));
+  const fontStack = getComputedStyle(stage).fontFamily;
+  const handwriting = new Path2D(DATA.paths.join(" "));
+  const name = "hzyyyyy";
+  let cells = [];
+  let width = 0, height = 0, ratio = 1, cellW = 5, cellH = 7, tile = 0, fontSize = 7;
+  let maskStep = -1, visible = false, active = false, paused = false;
+  let time = 0, lastDraw = null, frameId = 0;
+
+  function hash(value) {
+    value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
+    value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
+    return (value ^ (value >>> 16)) >>> 0;
+  }
+
+  function buildAtlas() {
+    // 每个字块在物理像素上只排版一次；逐帧复制，避免对数千个字符反复做字体整形。
+    tile = Math.ceil((fontSize + 3) * ratio);
+    atlas.width = tile * letters.length;
+    atlas.height = tile * colors.length;
+    ink.font = '700 ' + Math.round(fontSize * ratio) + 'px ' + fontStack;
+    ink.textAlign = "center";
+    ink.textBaseline = "middle";
+    colors.forEach((color, row) => {
+      ink.fillStyle = color;
+      letters.forEach((char, col) => ink.fillText(char, Math.round((col + .5) * tile), Math.round((row + .5) * tile)));
+    });
+  }
+
+  function rebuild(step) {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const dpr = Math.max(2.5, Math.min(3.5, window.devicePixelRatio || 1));
+    const resized = w !== width || h !== height || dpr !== ratio;
+    if (!w || !h || (!resized && step === maskStep)) return;
+    width = w; height = h; ratio = dpr; maskStep = step;
+    if (resized) {
+      stage.width = Math.round(w * ratio);
+      stage.height = Math.round(h * ratio);
+    }
+    const mix = step / 20;
+    const narrow = innerWidth < 520 ? .78 : innerWidth < 820 ? .9 : 1;
+    cellW = lerp(20, 5 * narrow, mix);
+    cellH = lerp(20, 7 * narrow, mix);
+    fontSize = lerp(18, 7 * narrow, mix);
+    buildAtlas();
+    const cols = Math.ceil(w / cellW), rows = Math.ceil(h / cellH);
+    mask.width = cols; mask.height = rows;
+    maskCtx.setTransform(1 / cellW, 0, 0, 1 / cellH, 0, 0);
+    maskCtx.fillStyle = "#fff";
+    maskCtx.font = '900 100px ' + fontStack;
+    const m = maskCtx.measureText(name);
+    const textW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const textH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    const scale = Math.min(w * .86 / textW, h * .68 / textH);
+    maskCtx.save();
+    maskCtx.translate(w * .5, h * .48);
+    maskCtx.scale(scale, scale);
+    maskCtx.fillText(name, m.actualBoundingBoxLeft - textW / 2, m.actualBoundingBoxAscent - textH / 2);
+    maskCtx.restore();
+    const typeAlpha = maskCtx.getImageData(0, 0, cols, rows).data;
+    let scriptAlpha;
+    if (step < 20) {
+      maskCtx.clearRect(0, 0, w + cellW, h + cellH);
+      const scriptScale = Math.min(w * .92 / bw, h * .68 / bh);
+      maskCtx.translate(w * .5, h * .48);
+      maskCtx.scale(scriptScale, scriptScale);
+      maskCtx.translate(-bx - bw / 2, -by - bh / 2);
+      maskCtx.lineWidth = DATA.width;
+      maskCtx.lineCap = maskCtx.lineJoin = "round";
+      maskCtx.strokeStyle = "#fff";
+      maskCtx.stroke(handwriting);
+      scriptAlpha = maskCtx.getImageData(0, 0, cols, rows).data;
+    }
+    const grid = new Uint8Array(cols * rows);
+    for (let i = 0; i < grid.length; i++) {
+      const source = scriptAlpha && hash(i) / 0x100000000 >= mix ? scriptAlpha : typeAlpha;
+      if (source[i * 4 + 3] > 90) grid[i] = 1;
+    }
+    cells = [];
+    for (let row = 1; row < rows - 1; row++) {
+      for (let col = 1; col < cols - 1; col++) {
+        const i = row * cols + col;
+        if (!grid[i]) continue;
+        if (!(grid[i-1] && grid[i+1] && grid[i-cols] && grid[i+cols])) grid[i] = 2;
+        cells.push({ col, row, x: (col + .5) * cellW, y: (row + .5) * cellH, edge: grid[i] === 2, seed: hash(i) });
+      }
+    }
+  }
+
+  function paint() {
+    ctx.fillStyle = "#09090c";
+    ctx.fillRect(0, 0, stage.width, stage.height);
+    const tick = Math.floor(time * 12);
+    let currentRow = -1, phase, base;
+    for (const cell of cells) {
+      const { col, row, x, y, edge, seed } = cell;
+      if (currentRow !== row) {
+        currentRow = row;
+        const dir = row % 2 ? -1 : 1;
+        const speed = speeds[row % 3];
+        phase = dir * Math.floor(time * speed) + row * 3;
+        // 整行字符带一起平移；纯重复符号的带子也有可见的边界。
+        base = (Math.floor(row / 3) + Math.floor(time * .35)) % 3;
+      }
+      const offset = (col + phase) & 63;
+      let glyph = pattern[offset];
+      let color = edge ? 0 : base;
+      if (Math.sin(col * .12 + row * .55 + time * 2.3) > .84) color = 3;
+      const glitch = hash(seed ^ Math.imul(tick, 0x9e3779b1));
+      if (glitch % 100 < 3) { glyph = noise[glitch % 3]; color = 2; }
+      const dx = Math.round(x * ratio - tile / 2), dy = Math.round(y * ratio - tile / 2);
+      ctx.drawImage(atlas, glyphIndex[glyph] * tile, color * tile, tile, tile, dx, dy, tile, tile);
+    }
+  }
+
+  function draw(now) {
+    frameId = 0;
+    if (!visible || document.hidden) return;
+    if (!paused && !REDUCED && lastDraw !== null && now - lastDraw < 1000 / 30 - 1) {
+      frameId = requestAnimationFrame(draw);
+      return;
+    }
+    const dt = lastDraw === null ? 0 : Math.min(.1, (now - lastDraw) / 1000);
+    lastDraw = now;
+    if (REDUCED) time = 0;
+    else if (!paused) time += dt;
+    paint();
+    if (!paused && !REDUCED) frameId = requestAnimationFrame(draw);
+  }
+
+  return (show, interactive, entry) => {
+    visible = show && !document.hidden;
+    active = interactive;
+    if (!visible) {
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      lastDraw = null;
+      return;
+    }
+    rebuild(REDUCED ? 20 : Math.round(entry * 20));
+    if (!frameId) frameId = requestAnimationFrame(draw);
+  };
+}
 
 // ====================== 7. 主循环 ======================
 layout(); addEventListener("resize", () => { layout(); queueScenes(); });
