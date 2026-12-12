@@ -1,16 +1,19 @@
 """Extract stroke centerlines of one glyph from MacintoshSkeletalVariable.otf (same method as test-animation/build.py).
 
-usage: /Users/mac/Desktop/site/probe/.venv/bin/python -I probe/extract_glyph.py questionmark [KEEP [END_Y]]
+usage: python3 probe/extract_glyph.py questionmark [KEEP [END_Y]]
 Output JSON: {"glyph", "paths": [svg d...], "advance", "width"}; font units, y flipped for SVG, contour order kept.
 KEEP: keep only the first KEEP cubic segments of the first stroke; END_Y: then extend it straight along its end
 tangent down to y = END_Y (font units, y up). The cursive glyphs end in an exit stroke meant to join the next
 letter; questionmark uses `46 700`: cut where the stem points straight down, so no foot curls off to the right.
 """
 import sys, json, math
+from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import RecordingPen
 
-FONT = "/Users/mac/Documents/test-animation/MacintoshSkeletalVariable.otf"
+FONT = Path(__file__).resolve().parents[1] / "fonts/source/MacintoshSkeletalVariable.otf"
+if not FONT.is_file():
+    sys.exit(f"请将可变字体放到 {FONT}")
 GLYPH = sys.argv[1] if len(sys.argv) > 1 else "questionmark"
 f = TTFont(FONT)
 

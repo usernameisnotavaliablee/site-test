@@ -30,7 +30,7 @@
 
 - `index.html` 内嵌样式、脚本、GLSL 着色器和笔画数据。调整书写节奏、玻璃材质和布局时先看 `CFG`，调整配色时先看 `THEMES`。
 - `probe/` 默认忽略，已跟踪两个辅助脚本。修改 `probe/question_std.js` 后，用 `node probe/question_std.js` 生成问号数据，同步更新 `index.html` 中的 `QDATA`。
-- `probe/extract_glyph.py` 用于提取字体笔画中心线。运行前安装 `fontTools`，确认 `FONT` 指向本机的 `MacintoshSkeletalVariable.otf`。仓库未附带该字体。
+- `probe/extract_glyph.py` 用于提取字体笔画中心线。运行前安装 `fontTools`，将 `MacintoshSkeletalVariable.otf` 放入 `fonts/source/`。网页使用的字体子集及生成命令见 [字体说明](fonts/README.md)。
 - JavaScript、CSS、GLSL 用两空格缩进，Python 用四空格。JavaScript 保留分号，优先用 `const`。函数和普通变量用 `camelCase`，配置常量用 `UPPER_SNAKE_CASE`，Python 用 `snake_case`。改动保持局部，注释注明坐标系和单位。
 
 ## 本地预览与验证
