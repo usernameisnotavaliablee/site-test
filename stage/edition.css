@@ -1,12 +1,11 @@
 :root {
   --ink: #201612; --paper: #f2ebda; --accent: #ff4319;
-  --cue: #ffdbb0; --tint: #ffa966; --shade: #4f1008; --cover: #a92712;
+  --cue: #ffdbb0; --tint: #ffa966; --shade: #4f1008; --cover: #cf7562;
 }
 h2 { font-family: Arial, sans-serif; font-weight: 800; text-transform: uppercase; }
 .heading { border-bottom: 4px solid; padding-bottom: 14px; }
 .preview { aspect-ratio: 1.45; }
 .plate { --x: 41%; --y: 64%; --size: min(17cqw, 30cqh); --length: 73%; --focus-x: 82%; }
-.type { font-weight: 800; }
 @media (max-aspect-ratio: 3/4) {
   #print .plate { --x: 50%; --y: 70%; }
   #print header { top: auto; bottom: 10%; }
