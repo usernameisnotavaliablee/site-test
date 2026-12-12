@@ -1,0 +1,15 @@
+:root {
+  --ink: #173f9b; --paper: #f8f3e6; --accent: #f95632;
+  --cue: white; --tint: #8be2ff; --shade: #06165d; --cover: #225fe1;
+}
+@media (min-width:721px) { .collection { grid-template-columns: 1.25fr .8fr 1fr; align-items: start; } }
+.collection button:nth-child(2) .preview { aspect-ratio: .93; }
+@media (max-width:720px) { .collection button:nth-child(2) .preview { aspect-ratio: 1.6; } }
+.plate { --x: 50%; --y: 46%; --size: min(17.8cqw, 32cqh); --length: 86%; --focus-x: 73%; }
+#print footer { bottom: auto; top: 10%; }
+@media (max-aspect-ratio: 3/4) {
+  #print header { top: 21%; }
+  #print footer { top: 25%; }
+}
+
+:root { --focus: 1; --film-tx: -25%; --film-ty: -25%; }
