@@ -37,6 +37,7 @@
   const plate = $('.plate');
   $('.proof').append(plate.cloneNode(true));
   const showPrint = makePrint(print, REDUCED);
+  const showFilm = makeFilm(film.querySelector('.film'), REDUCED);
 
   const image = $('.ascii canvas');
   function cover() {
@@ -49,7 +50,12 @@
     image.getContext('2d').drawImage(source, 0, -(source.height - h) * .48);
   }
   let initialized = false;
-  Promise.allSettled([document.fonts.load('100px Skeletal', 'hzy'), document.fonts.load('100px A', 'hzy')]).then(() => {
+  const family = getComputedStyle(terminal).fontFamily;
+  Promise.allSettled([
+    document.fonts.load('400 100px ' + family, 'hzy'),
+    document.fonts.load('700 100px ' + family, 'hzy'),
+    document.fonts.load('400 100px A', 'hzy')
+  ]).then(() => {
     ascii.resize();
     cover();
     initialized = true;
@@ -100,6 +106,7 @@
     plate.style.filter = blur > 0 && blur < 11 ? 'blur(' + blur + 'px)' : '';
     $('.type').style.letterSpacing = ((s - .53) * .36) + 'em';
     showPrint(b > 0 && c < 1);
+    showFilm(c > 0 && dock < 1);
     $('.exif').style.opacity = .85 * (1 - dock) * fade(s, .67, .73);
     $('#darkroom .film').style.transform = 'scale(' + (1 + (1 - fade(s, .58, .825)) * .17) + ')';
     $('nav').style.opacity = dock;

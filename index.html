@@ -7,12 +7,13 @@
   <meta name="description" content="hzyyyyy 的个人站。代码、字体与影像实验。">
   <link rel="icon" href="stage/mark.svg">
   <link rel="preload" href="fonts/web/a.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/web/skeletal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/web/cascadia-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="stage/site.css">
   <link rel="stylesheet" href="stage/edition.css">
   <script defer src="stage/glass.js"></script>
   <script defer src="stage/terminal.js"></script>
   <script defer src="stage/print.js"></script>
+  <script defer src="stage/film.js"></script>
   <script defer src="stage/scroll.js"></script>
 </head>
 <body>
@@ -30,7 +31,7 @@
       <section id="terminal" class="scene" aria-label="字符流，空格键暂停或继续" inert>
         <div class="window">
           <div class="titlebar">
-            <div class="lights" aria-hidden="true"><i>×</i><i>−</i><i>⤢</i></div>
+            <div class="lights" aria-hidden="true"><i>×</i><i>−</i><i><svg viewBox="0 0 10 10" stroke="currentColor" fill="none"><path d="M1 6V9H4M6 1H9V4M1 9L9 1"/></svg></i></div>
             hzyyyyy@MacBook mini:~
           </div>
           <canvas id="code"></canvas>
