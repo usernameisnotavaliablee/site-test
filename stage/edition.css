@@ -1,6 +1,6 @@
 :root {
   --ink: #173f9b; --paper: #f8f3e6; --accent: #f95632;
-  --cue: #132c56; --tint: #8be2ff; --shade: #06165d; --cover: #6f9adb;
+  --cue: #44587a; --cover: #dae5eb;
 }
 @media (min-width:721px) { .collection { grid-template-columns: 1.25fr .8fr 1fr; align-items: start; } }
 .collection button:nth-child(2) .preview { aspect-ratio: .93; }
@@ -12,4 +12,4 @@
   #print footer { top: 25%; }
 }
 
-:root { --focus: 1; --film-tx: -25%; --film-ty: -25%; }
+:root { --film-focus: 11%; --film-level: 0.95; }
