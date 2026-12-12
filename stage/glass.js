@@ -18,20 +18,19 @@ const CFG = {
   Q_TRAVEL: 0.68,        // 滑到 h 起笔点的时长(秒),越小越快;建议 0.6–1.2
   Q_MERGE: 0.6,         // 笔画与玻璃珠相融的半径(半笔宽的倍数),越大液桥越粗
   // --- 背景 ---
-  SAT: 1.35,            // 莫兰迪配色的饱和度倍数(1 = 原色值)
-  BG_SPEED: 0.24,       // 背景流动速度
-  FOLD: 0.055,           // 色团与背景混合比例
+  BG_SPEED: 0.24,       // 流动速度
+  BG_SIGMA: 0.345,      // 高斯标准差，占画幅的比例
   THEME_HOLD: 45,       // 每套配色停留(秒),从字写完那一刻开始计
-  THEME_FADE: 12,       // 配色切换过程(秒):旧色团漂出画面、新色团漂入
+  THEME_FADE: 12,       // 配色切换过程(秒):两套色谱交叉渐变
   // --- 玻璃 ---
   U: 5,                 // 预处理贴图分辨率:1 像素 = U 字体单位(越小越细,预处理越慢)
   IOR: 1.5,             // 折射率(空气 = 1)
   REFRACT: 1.4,         // 折射位移强度,越大背景扭曲越明显;原值 1.2
   DISPERSION: 0.2,      // 红/蓝通道折射偏移差,越大彩边越明显;原值 0.15,建议 0.1–0.3
   LIFT: 0.18,           // 字面提亮(掺白比例)
-  SPEC: 0.9,            // 定向高光强度(光源在左上)
-  RIM: 0.94,            // 环绕一圈的高光边强度
-  SHADOW: 0.93,          // 投影不透明度
+  SPEC: 0.78,            // 定向高光强度(光源在左上)
+  RIM: 0.86,            // 环绕一圈的高光边强度
+  SHADOW: 0.73,          // 投影不透明度
   SHADOW_DY: 14,        // 字宽达到 MAX_W 时的投影下移量(CSS 像素),随文字等比缩放
   SHADOW_BLUR: 110,     // 投影高斯模糊的 σ(字体单位)
   // --- 版式 ---
@@ -40,11 +39,11 @@ const CFG = {
   MOBILE_VW: 0.9,      // 手机(视口宽 < 640):字宽占视口宽度的比例
   MAX_DPR: 2,           // 设备像素比上限
 };
-// 三套莫兰迪配色,字写完后按 M1 → M2 → M3 → M1 循环;blobs 是五个弥散色团,shadow 是投影色
+// 色源顺序为左上、右上、中央、左下、右下。
 const THEMES = [
-  { name: "M1 暖调", base: "#f1ece4", blobs: ["#d9b8a6", "#d8bfb8", "#e6d3b8", "#c7b5a8", "#b9c0b0"], shadow: "#540536" },
-  { name: "M2 冷调", base: "#edeef0", blobs: ["#a9bbcb", "#b9b4cc", "#b7c6be", "#c9cdd6", "#d3c2cc"], shadow: "#5f6878" },
-  { name: "M3 混合", base: "#efece8", blobs: ["#a9b8c4", "#bdb0c4", "#d4b5b0", "#e0c9a8", "#b5c1b0"], shadow: "#6a6470" },
+  { base: "#d795b1", blobs: ["#912858", "#ffede0", "#e6b7c7", "#baa1de", "#de6187"], shadow: "#6d324c" },
+  { base: "#c9a5bb", blobs: ["#9771b9", "#fccfbb", "#d997b1", "#e6cece", "#b57688"], shadow: "#623651" },
+  { base: "#d6a8bd", blobs: ["#f4c8b1", "#a05580", "#ceaadc", "#df7c9a", "#eee2cd"], shadow: "#69415a" },
 ];
 // 每条路径属于哪个字母(0 = h,1 = z,2..6 = 五个 y);字母交界 = 下一个字母第一条路径的起点
 const LETTER_OF_PATH = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6];
@@ -331,57 +330,27 @@ void main() {
 }`;
 const FS = `#version 300 es
 precision highp float;
-uniform vec2 uRes, uOrg; uniform float uK, uT, uArc, uAA, uDisp, uB, uR, uFold, uLift, uSpec, uRim, uShadow, uMix, uSlide;
+uniform vec2 uRes, uOrg; uniform float uK, uT, uArc, uAA, uDisp, uB, uR, uLift, uSpec, uRim, uShadow, uMix;
 uniform vec4 uBox, uShBox;
 uniform vec3 uBaseA, uBaseB, uShA, uShB, uPalA[5], uPalB[5];
 uniform sampler2D uField, uArr, uShadowT;
 ${GLSL_INTRO}
 in vec2 vUv; out vec4 o;
-// 一套配色的五个色团:中心沿各自的椭圆轨迹缓慢漂移;slide 把整组色团沿对角线推出/推入画面
-vec3 blobs(vec3 c, vec3 pal[5], float asp, vec2 p, float t, float slide, float fadeIn) {
-  for (int i = 0; i < 5; i++) {
-    float fi = float(i);
-    vec2 ctr = vec2(asp * (.5 + .40 * sin(t * .8 + fi * 1.9 + .4)), .5 + .36 * cos(t * .6 + fi * 2.6 + 1.));
-    ctr += slide * vec2(asp, .7) * (1.1 + .25 * fi);          // 漂移:每个色团速度略不同
-    float d = length(p - ctr) / .70;
-    c = mix(c, pal[i], .92 * exp(-d * d * 2.0) * fadeIn);
-  }
-  return c;
-}
+// 只保留五个色源。用解析高斯核扩散颜色，σ 以屏幕宽、高的比例表示。
+// 背景和折射都从同一个光场采样，笔画、倒角与投影不参与模糊。
 uniform vec2 uPointer;
-// 两簇透光花瓣，极坐标折叠后沿各自的脉络弯曲。
-vec3 flower(vec3 base, vec2 q, float a, float size, float t) {
-  float r = length(q) / size;
-  float theta = atan(q.y,q.x) + a + .33 * r + .06 * sin(t);
-  float f = 5. * theta + .48 * sin(theta * 3.);
-  float edge = .74 + .22 * cos(f) + .05 * sin(theta * 2. + t);
-  float radius = r / edge;
-  float u = .5 + .5 * sin(f + 1.1 * cos(r * 4. - t));
-  vec3 c = mix(vec3(.27,.025,.21), vec3(.94,.23,.48), smoothstep(.0,.65,radius));
-  c = mix(c, vec3(1.,.73,.74), smoothstep(.25, 1.25, radius + .33 * u));
-  c = mix(c, vec3(.99,.925,.96), .64 * u * smoothstep(.28,1.,radius));
-  c += .038 * sin(theta * 90. + 3. * sin(theta * 21.) + r * 2.) * r;
-  c += vec3(.34,.25,.23) * exp(-abs(radius-1.) * 49.);
-  return mix(base, c, .82 * (1. - smoothstep(.98,1.035,radius)));
-}
-vec3 material(vec2 uv, vec2 p, float t) {
-  vec3 base = mix(vec3(.65,.51,.93), vec3(1.,.85,.76), smoothstep(.0,1.,uv.x + .27*uv.y));
-  float w = min(uRes.x / uRes.y, 2.);
-  vec2 a = p + vec2(w*.41,.38);
-  vec2 b = p - vec2(w*.40,.37);
-  base = flower(base, a, t * .12, .68, t);
-  base = flower(base, b, 2.2 - t * .07, .82, t);
-  base = flower(base, a, 2.1 + t * .06, .46, t);
-  return flower(base, b, 4.1 - t * .12, .56, t);
-}
-
+uniform vec2 uCenters[5];
 vec3 bg(vec2 px) {
   vec2 uv = px / uRes;
-  vec2 p = (px - .5 * uRes) / uRes.y + .08 * uPointer;
-  vec3 art = material(uv, p, uT);
-  vec3 lights = blobs(mix(uBaseA, uBaseB, uMix), uPalA, uRes.x/uRes.y, uv, uT, uSlide, 1.-uSlide);
-  lights = blobs(lights, uPalB, uRes.x/uRes.y, uv, uT, uSlide-1., uSlide);
-  return mix(art, lights, uFold);
+  vec3 light = .095 * mix(uBaseA, uBaseB, uMix);
+  float total = .095;
+  for (int i = 0; i < 5; i++) {
+    vec2 d = uv - uCenters[i];
+    float weight = exp(-dot(d, d) / ${f1(2 * CFG.BG_SIGMA ** 2)});
+    light += weight * mix(uPalA[i], uPalB[i], uMix);
+    total += weight;
+  }
+  return light / total;
 }
 
 // 玻璃着色:n = 朝内法线,u = 倒角进度(0 边缘 → 1 中心),e = 到边缘的距离(字体单位,用于定宽的高光带)
@@ -428,10 +397,10 @@ void main() {
     if (cov > 0.) col = mix(col, glass(px, sh.xy, clamp(sh.z / s.w, 0., 1.), sh.z), cov);
   }
   float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))));
-  o = vec4(col + .037 * (grain - .5), 1.);
+  o = vec4(col + .006 * (grain - .5), 1.);
 }`;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-const sat = c => { const l = .2126*c[0] + .7152*c[1] + .0722*c[2]; return c.map(v => Math.min(1, Math.max(0, l + (v - l) * CFG.SAT))); };
+
 let prog, progMask, progBlur, uni = {}, uM = {}, uBl = {}, fbo = [], glOK = false;
 const set = (u, k, fn, ...a) => { if (u[k]) gl[fn](u[k], ...a); };   // 给当前程序设 uniform;被编译器优化掉的就跳过
 if (gl) try {
@@ -473,7 +442,7 @@ if (gl) try {
   gl.uniform1f(uM.uPad, SH_PAD); gl.uniform2f(uM.uTex, Wm, Hm);
   gl.useProgram(prog);
   gl.uniform1i(uni.uShadowT, 2);
-  gl.uniform1f(uni.uB, B); gl.uniform1f(uni.uR, R_PEN); gl.uniform1f(uni.uFold, CFG.FOLD); gl.uniform1f(uni.uLift, CFG.LIFT);
+  gl.uniform1f(uni.uB, B); gl.uniform1f(uni.uR, R_PEN); gl.uniform1f(uni.uLift, CFG.LIFT);
   gl.uniform1f(uni.uSpec, CFG.SPEC); gl.uniform1f(uni.uRim, CFG.RIM); gl.uniform1f(uni.uShadow, CFG.SHADOW);
   glOK = true;
 } catch (e) { console.warn("WebGL2 初始化失败,改用降级版:", e.message); }
@@ -531,13 +500,20 @@ function themeState(sinceDone) {   // 返回 { a, b, slide }:当前在 a → b �
   const inFade = Math.max(0, (cyc - Math.floor(cyc)) * period - CFG.THEME_HOLD) / CFG.THEME_FADE;
   return { a: i, b: (i + 1) % THEMES.length, slide: inFade * inFade * (3 - 2 * inFade) };
 }
-function applyTheme(st) {
-  const A = THEMES[st.a], Bt = THEMES[st.b];
-  gl.useProgram(prog);
-  gl.uniform3fv(uni.uPalA, A.blobs.flatMap(h => sat(rgb(h)))); gl.uniform3fv(uni.uPalB, Bt.blobs.flatMap(h => sat(rgb(h))));
-  gl.uniform3fv(uni.uBaseA, rgb(A.base)); gl.uniform3fv(uni.uBaseB, rgb(Bt.base));
-  gl.uniform3fv(uni.uShA, rgb(A.shadow)); gl.uniform3fv(uni.uShB, rgb(Bt.shadow));
-  gl.uniform1f(uni.uMix, st.slide); gl.uniform1f(uni.uSlide, st.slide);
+const anchors = [[.02, .08], [.85, -.04], [.46, .53], [.08, .99], [1., .9]];
+const centers = new Float32Array(anchors.length * 2);
+const swatches = THEMES.map(t => ({ base: rgb(t.base), colors: t.blobs.flatMap(rgb), shadow: rgb(t.shadow) }));
+function applyTheme(st, t) {
+  const a = swatches[st.a], b = swatches[st.b];
+  anchors.forEach(([x, y], i) => {
+    centers[2 * i] = x + .16 * Math.sin(t * .46 + i * 2.4) + .05 * driftX;
+    centers[2 * i + 1] = y + .17 * Math.cos(t * .54 + i * 1.7) + .05 * driftY;
+  });
+  gl.uniform2fv(uni.uCenters, centers);
+  gl.uniform3fv(uni.uPalA, a.colors); gl.uniform3fv(uni.uPalB, b.colors);
+  gl.uniform3fv(uni.uBaseA, a.base); gl.uniform3fv(uni.uBaseB, b.base);
+  gl.uniform3fv(uni.uShA, a.shadow); gl.uniform3fv(uni.uShB, b.shadow);
+  gl.uniform1f(uni.uMix, st.slide);
 }
 
 // ====================== 6. 降级版(无 WebGL2):CSS 色团 + SVG 磨砂字,开场和书写用同一套时间线 ======================
@@ -611,8 +587,9 @@ function frame(now) {
     driftX += (pointerX - driftX) * .06;
     driftY += (pointerY - driftY) * .06;
     gl.uniform2f(uni.uPointer, driftX, driftY);
-    gl.uniform1f(uni.uT, REDUCED ? .65 : (frozen ? el : real) * CFG.BG_SPEED);
-    applyTheme(themeState(TH_PREVIEW ?? (REDUCED ? 0 : tw - WRITE_TOTAL)));
+    const time = REDUCED ? .65 : (frozen ? el : real) * CFG.BG_SPEED;
+    gl.uniform1f(uni.uT, time);
+    applyTheme(themeState(TH_PREVIEW ?? (REDUCED ? 0 : tw - WRITE_TOTAL)), time);
     setFrame(arc, st);
     render();
   } else drawFallback(arc, st);

@@ -1,8 +1,9 @@
 'use strict';
 
-// 两套字形先在同一坐标系采样，按排序后的点对插值。只在入场时改变网格密度。
+// 标题、字形采样、字符流与指针共用终端字体。入场时从常规字重过渡到粗体。
 function makeTerminal(canvas, reduce) {
   const ctx = canvas.getContext('2d');
+  const family = getComputedStyle(canvas).fontFamily;
   const word = 'hzyyyyy';
   const bands = ['>>>>>>>>', '////////', '********', '<<<<<<<<', '@#%@%#;:', '01234012', '^v^v^v^v', '========'];
   const colors = ['#5FA382', '#6A8AB8', '#B86B77'];
@@ -14,18 +15,15 @@ function makeTerminal(canvas, reduce) {
     buf.width = cols;
     buf.height = rows;
     const c = buf.getContext('2d');
-    c.font = start ? '100px Skeletal, cursive' : '900 100px Arial, sans-serif';
+    c.font = (start ? '400' : '700') + ' 100px ' + family;
     const m = c.measureText(word);
     const height = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
     const k = Math.min(cols * .86 / m.width, rows * .68 / height);
     c.translate(cols * .5, rows * .48);
-    c.scale(k, k);
+    // 采样网格的行列间距不同，按像素比例还原等宽字形。
+    c.scale(k, k * (w / cols) / (h / rows));
     const baseline = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-    if (!start) {
-      c.lineWidth = 3.6;
-      c.lineJoin = 'round';
-      c.strokeText(word, -m.width / 2, baseline);
-    }
+
     c.fillText(word, -m.width / 2, baseline);
     const data = c.getImageData(0, 0, cols, rows).data;
     const alpha = new Uint8Array(cols * rows);
@@ -55,7 +53,7 @@ function makeTerminal(canvas, reduce) {
         x1: (pt.x + .5) * w / cols, y1: (pt.y + .5) * h / rows
       };
     });
-    ctx.font = '700 ' + Math.round((17 - 10 * step) * scale * dpr) + 'px Consolas, ui-monospace, monospace';
+    ctx.font = '700 ' + Math.round((17 - 10 * step) * scale * dpr) + 'px ' + family;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
   }
@@ -127,7 +125,7 @@ function makeTerminal(canvas, reduce) {
       ctx.save();
       ctx.scale(dpr, dpr);
       ctx.translate(mouse.x, mouse.y);
-      ctx.font = '9px Consolas, monospace';
+      ctx.font = '9px ' + family;
       ctx.fillStyle = '#e2e8f0';
       ctx.strokeStyle = '#c8d0dc80';
       ctx.lineWidth = .55;
