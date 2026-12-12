@@ -7,43 +7,43 @@ const QDATA = {"hook":"M515 -1563C542 -1712 658 -1828 807 -1855C957 -1881 1106 -
 // ====================== 可调参数(改这里就够了) ======================
 const CFG = {
   // --- 书写节奏 ---
-  WRITE_SECONDS: 3.8,     // 正文总时长(秒);整段连续书写,字母交界和折返不插入停顿
+  WRITE_SECONDS: 6,     // 正文总时长(秒);整段连续书写,字母交界和折返不插入停顿
   WRITE_ENTRY: 0.6,     // 正文起笔速度 / 平均速度;滑行末速与它相同,最终收笔速度为 0
   LOAD_DELAY: 0,        // 开场延迟(秒);0 = 准备好即开始
-  STROKE_SCALE: 1.07,      // 统一笔宽倍率:问号、圆点、移动笔触、正文共用;建议 0.8–1.2
+  STROKE_SCALE: 1,      // 统一笔宽倍率:问号、圆点、移动笔触、正文共用;建议 0.8–1.2
   // --- 开场:写出问号 → 问号流进圆点汇成玻璃珠 → 玻璃珠滑到 h 的起笔点,接着写 hzyyyyy ---
-  Q_WRITE: 1.05,         // 问号钩笔的书写时长(秒)
+  Q_WRITE: 1.5,         // 问号钩笔的书写时长(秒)
   Q_DOT: 0.22,          // 圆点淡入时长(秒),与钩笔末段重叠;直径始终等于笔宽
-  Q_MORPH: 0.65,        // 问号连续流入圆点(秒),结束即滑行
-  Q_TRAVEL: 0.68,        // 滑到 h 起笔点的时长(秒),越小越快;建议 0.6–1.2
+  Q_MORPH: 0.85,        // 问号连续流入圆点(秒),结束即滑行
+  Q_TRAVEL: 0.9,        // 滑到 h 起笔点的时长(秒),越小越快;建议 0.6–1.2
   Q_MERGE: 0.6,         // 笔画与玻璃珠相融的半径(半笔宽的倍数),越大液桥越粗
   // --- 背景 ---
-  BG_SPEED: 0.24,       // 流动速度
+  BG_SPEED: 0.12,       // 流动速度
   BG_SIGMA: 0.345,      // 高斯标准差，占画幅的比例
   THEME_HOLD: 45,       // 每套配色停留(秒),从字写完那一刻开始计
   THEME_FADE: 12,       // 配色切换过程(秒):两套色谱交叉渐变
   // --- 玻璃 ---
-  U: 5,                 // 预处理贴图分辨率:1 像素 = U 字体单位(越小越细,预处理越慢)
+  U: 4,                 // 预处理贴图分辨率:1 像素 = U 字体单位(越小越细,预处理越慢)
   IOR: 1.5,             // 折射率(空气 = 1)
   REFRACT: 1.4,         // 折射位移强度,越大背景扭曲越明显;原值 1.2
   DISPERSION: 0.2,      // 红/蓝通道折射偏移差,越大彩边越明显;原值 0.15,建议 0.1–0.3
-  LIFT: 0.18,           // 字面提亮(掺白比例)
-  SPEC: 0.78,            // 定向高光强度(光源在左上)
-  RIM: 0.86,            // 环绕一圈的高光边强度
-  SHADOW: 0.73,          // 投影不透明度
+  LIFT: 0.14,           // 字面提亮(掺白比例)
+  SPEC: 0.9,            // 定向高光强度(光源在左上)
+  RIM: 0.22,            // 环绕一圈的高光边强度
+  SHADOW: 0.8,          // 投影不透明度
   SHADOW_DY: 14,        // 字宽达到 MAX_W 时的投影下移量(CSS 像素),随文字等比缩放
   SHADOW_BLUR: 110,     // 投影高斯模糊的 σ(字体单位)
   // --- 版式 ---
   MAX_W: 1400,          // 桌面上字的最大宽度(CSS 像素)
-  DESK_VW: 0.76,        // 桌面:字宽占视口宽度的比例
-  MOBILE_VW: 0.9,      // 手机(视口宽 < 640):字宽占视口宽度的比例
+  DESK_VW: 0.86,        // 桌面:字宽占视口宽度的比例
+  MOBILE_VW: 0.92,      // 手机(视口宽 < 640):字宽占视口宽度的比例
   MAX_DPR: 2,           // 设备像素比上限
 };
 // 色源顺序为左上、右上、中央、左下、右下。
 const THEMES = [
-  { base: "#d795b1", blobs: ["#912858", "#ffede0", "#e6b7c7", "#baa1de", "#de6187"], shadow: "#6d324c" },
-  { base: "#c9a5bb", blobs: ["#9771b9", "#fccfbb", "#d997b1", "#e6cece", "#b57688"], shadow: "#623651" },
-  { base: "#d6a8bd", blobs: ["#f4c8b1", "#a05580", "#ceaadc", "#df7c9a", "#eee2cd"], shadow: "#69415a" },
+  { base: "#efe2e0", blobs: ["#b38d9e", "#fff0df", "#dfbabc", "#c3adc8", "#e4b9b8"], shadow: "#836675" },
+  { base: "#d1bbc6", blobs: ["#afa1bd", "#e9c9b8", "#d4b2b9", "#c3ccc6", "#d4afb7"], shadow: "#7a626c" },
+  { base: "#e0cccd", blobs: ["#e7c9a4", "#ad97a7", "#cebcd7", "#d9a1a7", "#eedcca"], shadow: "#86656d" },
 ];
 // 每条路径属于哪个字母(0 = h,1 = z,2..6 = 五个 y);字母交界 = 下一个字母第一条路径的起点
 const LETTER_OF_PATH = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6];
@@ -182,7 +182,7 @@ function introState(tq) {
 // 不做光栅化:对每个贴图像素直接算到笔画中心线(折线 pts)的最近距离,法线和倒角进度因此是连续的,
 // 玻璃高光边不会出现二值栅格带来的串珠纹
 const canvas = document.getElementById("gl");
-const light = Q.get("gl") === "0" || (innerWidth < 640 && Q.get("gl") !== "1");
+const light = Q.get("gl") === "0" || (REDUCED && innerWidth < 640 && Q.get("gl") !== "1");
 const gl = light ? null : canvas.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
 const U = CFG.U;
 const Wm = Math.ceil(bw / U), Hm = Math.ceil(bh / U), B = R_PEN / U;   // B:半笔宽(贴图像素)
@@ -330,7 +330,7 @@ void main() {
 }`;
 const FS = `#version 300 es
 precision highp float;
-uniform vec2 uRes, uOrg; uniform float uK, uT, uArc, uAA, uDisp, uB, uR, uLift, uSpec, uRim, uShadow, uMix;
+uniform vec2 uRes, uOrg; uniform float uK, uArc, uAA, uDisp, uB, uR, uLift, uSpec, uRim, uShadow, uMix;
 uniform vec4 uBox, uShBox;
 uniform vec3 uBaseA, uBaseB, uShA, uShB, uPalA[5], uPalB[5];
 uniform sampler2D uField, uArr, uShadowT;
@@ -338,7 +338,6 @@ ${GLSL_INTRO}
 in vec2 vUv; out vec4 o;
 // 只保留五个色源。用解析高斯核扩散颜色，σ 以屏幕宽、高的比例表示。
 // 背景和折射都从同一个光场采样，笔画、倒角与投影不参与模糊。
-uniform vec2 uPointer;
 uniform vec2 uCenters[5];
 vec3 bg(vec2 px) {
   vec2 uv = px / uRes;
@@ -361,17 +360,10 @@ vec3 glass(vec2 px, vec2 n, float u, float e) {
   vec2 d = n * pow(s4, .25) * uB * tan(t1 - t2) * uDisp;
   vec3 g = vec3(bg(px + d * ${f1(1 - CFG.DISPERSION)}).r, bg(px + d).g, bg(px + d * ${f1(1 + CFG.DISPERSION)}).b);   // 可调色散
   g = clamp(mix(vec3(dot(g, vec3(.2126, .7152, .0722))), g, 1.3), 0., 1.);
-  // 平行高光模拟两侧柔光箱，暗部强化玻璃边缘。光点依次划过五个 y。
-  float a = dot(n, vec2(.48,-.877));
-  float band = .5 + .5 * sin(7.5 * x + a * 1.8 * (1. - smoothstep(.55, .96, x)) + 2.3 * uPointer.x);
-  g = mix(g * .62, g + vec3(.24,.26,.31), band);
-  g = mix(g, vec3(.99), uLift + .15 * x);
-  g += uSpec * (.85 * pow(abs(a), 9.) * (1. - x) + .38 * pow(band, 11.));
-  g = mix(g, vec3(.05,.04,.13), .41 * exp(-120. * (x-.17)*(x-.17)));
-  float edge = 1. - smoothstep(0., .135, x);
-  float sweep = abs((px.x - uBox.x) / uBox.z - (.26 + fract(.62 * uT) * .94));
-  return mix(g, vec3(1.), edge * uRim) + .57 * exp(-sweep * 63.) * (.4 + band);
-
+  g = mix(g, vec3(1.), uLift);                                            // 字面提亮
+  float r = min(1., e / ${f1(0.3 * R_PEN)}), rim = 1. - r * r * (3. - 2. * r);   // 边缘一圈定宽的高光带
+  g = mix(g, vec3(1.), uSpec * pow(abs(dot(n, vec2(.5, -.866))), 1.2) * rim);   // 定向高光(左上光源)
+  return mix(g, vec3(1.), uRim * rim);                                          // 环绕一圈的高光边
 }
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y), fnt = (px - uOrg) * uK;   // fnt:字体坐标
@@ -396,8 +388,7 @@ void main() {
     float cov = clamp(.5 - s.x / uK, 0., 1.) * sh.w;
     if (cov > 0.) col = mix(col, glass(px, sh.xy, clamp(sh.z / s.w, 0., 1.), sh.z), cov);
   }
-  float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))));
-  o = vec4(col + .006 * (grain - .5), 1.);
+  o = vec4(col, 1.);
 }`;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
@@ -516,23 +507,20 @@ function applyTheme(st, t) {
   gl.uniform1f(uni.uMix, st.slide);
 }
 
-// ====================== 6. 降级版(无 WebGL2):CSS 色团 + SVG 磨砂字,开场和书写用同一套时间线 ======================
+// ====================== 6. 降级版(无 WebGL2):静态色彩 + SVG 磨砂字,开场和书写用同一套时间线 ======================
 let fbPaths = [], fbSnake = [], fbBead = [], fbSnakeLen = 1;
 function buildFallback() {
   document.body.classList.add("fallback");
   const fb = document.getElementById("fb");
   const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", DATA.box.join(" ")); svg.setAttribute("aria-label", "hzyyyyy"); svg.setAttribute("role", "img");
-  const defs = document.createElementNS(NS, "defs");
-  defs.innerHTML = '<linearGradient id="glint" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="950" y2="220" spreadMethod="reflect"><stop stop-color="white"/><stop offset=".5" stop-color="white" stop-opacity=".18"/><stop offset="1" stop-color="white" stop-opacity=".02"/></linearGradient>';
-  svg.append(defs);
-  for (const cls of ["sh", "rim", "ink", "glint"]) {
+  for (const cls of ["sh", "rim", "ink"]) {
     const g = document.createElementNS(NS, "g"); g.setAttribute("class", cls); svg.append(g);
     if (cls === "sh") g.setAttribute("transform", "translate(0 60)");
     const mkPath = d => { const p = document.createElementNS(NS, "path"); if (d) p.setAttribute("d", d); g.append(p); return p; };
     DATA.paths.forEach((d, k) => {
       const p = mkPath(d);
-      if (cls !== "glint") p.style.strokeWidth = 2 * R_PEN * (cls === "rim" ? 1.1 : 1);
+      p.style.strokeWidth = 2 * R_PEN * (cls === "rim" ? 1.1 : 1);
       p.style.strokeDasharray = `${pathLen[k]} ${pathLen[k] + 1}`; fbPaths.push({ p, k });
     });
     // 开场问号:钩笔 + 桥连成一条路径,用 dasharray 只显示 [tail, head] 一段;玻璃珠是一段零长度的圆头路径
@@ -556,13 +544,13 @@ function drawFallback(arc, st) {
   fbSnake.forEach((p, i) => {
     p.style.visibility = len > 0 ? "visible" : "hidden";
     p.style.strokeDasharray = `${Math.max(0, len)} ${fbSnakeLen * 3}`; p.style.strokeDashoffset = -st.tail * k;
-    p.style.strokeWidth = 2 * st.qr * (i === 1 ? 1.1 : i === 3 ? .53 : 1);
+    p.style.strokeWidth = 2 * st.qr * (i === 1 ? 1.1 : 1);
   });
   fbBead.forEach((p, i) => {
     p.style.visibility = st.bead ? "visible" : "hidden";
     if (!st.bead) return;
     p.style.opacity = st.beadAlpha;
-    p.setAttribute("d", `M${st.bead[0]} ${st.bead[1]}h.01`); p.style.strokeWidth = 2 * st.bead[2] * (i === 1 ? 1.1 : i === 3 ? .53 : 1);
+    p.setAttribute("d", `M${st.bead[0]} ${st.bead[1]}h.01`); p.style.strokeWidth = 2 * st.bead[2] * (i === 1 ? 1.1 : 1);
   });
 }
 
@@ -586,9 +574,7 @@ function frame(now) {
     gl.useProgram(prog);
     driftX += (pointerX - driftX) * .06;
     driftY += (pointerY - driftY) * .06;
-    gl.uniform2f(uni.uPointer, driftX, driftY);
     const time = REDUCED ? .65 : (frozen ? el : real) * CFG.BG_SPEED;
-    gl.uniform1f(uni.uT, time);
     applyTheme(themeState(TH_PREVIEW ?? (REDUCED ? 0 : tw - WRITE_TOTAL)), time);
     setFrame(arc, st);
     render();
