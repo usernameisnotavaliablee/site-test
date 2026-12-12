@@ -106,7 +106,7 @@
     plate.style.filter = blur > 0 && blur < 11 ? 'blur(' + blur + 'px)' : '';
     $('.type').style.letterSpacing = ((s - .53) * .36) + 'em';
     showPrint(b > 0 && c < 1);
-    showFilm(c > 0 && dock < 1);
+    showFilm(c > 0 && dock < 1, b > 0);
     $('.exif').style.opacity = .85 * (1 - dock) * fade(s, .67, .73);
     $('#darkroom .film').style.transform = 'scale(' + (1 + (1 - fade(s, .58, .825)) * .17) + ')';
     $('nav').style.opacity = dock;

@@ -1,7 +1,7 @@
 :root {
   --page: #101613; --brand: #d4ff41;
   --ink: #15231f; --paper: #f3f0df; --accent: #a7d700;
-  --cue: #c5ff78; --tint: #b7ffe4; --shade: #075534; --cover: #052e27;
+  --cue: #374f46; --cover: #b7c8b6;
 }
 h2 { font: bold clamp(32px, 5vw, 86px)/1 monospace; letter-spacing: -.08em; }
 #works, #bar:not([inert]) { background: var(--page); color: var(--brand); }
@@ -14,4 +14,4 @@ h2 { font: bold clamp(32px, 5vw, 86px)/1 monospace; letter-spacing: -.08em; }
   #print .plate { --y: 51%; }
 }
 
-:root { --focus: -1; --film-tx: -75%; --film-ty: -75%; }
+:root { --film-focus: 86%; --film-level: 0.95; }

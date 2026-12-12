@@ -27,11 +27,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline
 .fallback #fb { display: block; background: var(--cover) url(light.webp) center / cover; }
 #fb svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: visible; }
 #fb g { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-#fb .sh { stroke: var(--shade); opacity: .8; filter: blur(54px); }
-#fb .rim { stroke: white; opacity: .73; }
-#fb .ink { stroke: var(--tint); opacity: .64; }
-#fb .glint { stroke: url(#glint); }
-#fb .glint path { stroke-width: 168; }
+#fb .sh { stroke: #50465a; opacity: .38; filter: blur(10px); }
+#fb .rim { stroke: white; opacity: .55; }
+#fb .ink { stroke: white; opacity: .62; }
 #terminal { font-family: Consolas, "Cascadia Mono", monospace; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, #13151b 0%, #07080a 65%, #030304 100%); }
 .window {
   width: min(90vw, 1040px); height: min(74vh, 600px); min-height: min(280px, 96vh);
@@ -78,23 +76,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline
 }
 .grid::before { content: ""; position: absolute; inset: 23% 0 25%; border-block: 1px solid; }
 #darkroom, .preview { container-type: size; background: #07080a; }
-.film::before {
-  content: ""; position: absolute; left: calc(50% + var(--focus) * max(0px, 54cqh - 36cqw)); top: 50%;
-  width: max(201cqw, 302cqh); height: max(201cqh, 134cqw); transform: translate(var(--film-tx), var(--film-ty));
-  background: url(film.webp) center / 100% 100%;
+/* 动态画面与同机位的首帧共用取景中心，窄屏只裁两侧。 */
+.film { background: #07080a url(film.webp) var(--film-focus) center / cover no-repeat; }
+.film video {
+  width: 100%; height: 100%; display: block; object-fit: cover;
+  object-position: var(--film-focus) center; pointer-events: none;
+  opacity: 0;
 }
-.film { background: black; }
-#darkroom .film { filter: saturate(.82) brightness(.9); }
-/* 胶片每格为 768 × 512。与底片共用取景中心，窄屏也保持地平线、灯光与花茎对齐。 */
-.film canvas {
-  position: absolute;
-  left: calc(50% + var(--focus) * max(0px, 54cqh - 36cqw));
-  top: 50%;
-  width: max(100.5cqw, 151cqh);
-  height: max(100.5cqh, 67cqw);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+.film video.playing { opacity: 1; }
+#darkroom .film { filter: brightness(var(--film-level)) saturate(.93); }
+#darkroom::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(transparent 20%, #08061236 51%, transparent 79%);
 }
+#bar[inert] #signature { filter: drop-shadow(0 1px 2px #0708166e); }
 .exif { color: #fff; justify-content: flex-end; font-weight: normal; opacity: .85; }
 #bar { position: fixed; top: 0; z-index: 4; width: 100%; height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 5vw; pointer-events: none; }
 #bar:not([inert]) { pointer-events: auto; background: var(--paper); border-bottom: 1px solid color-mix(in srgb, var(--ink) 17%, transparent); }
