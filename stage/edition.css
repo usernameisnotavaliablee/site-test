@@ -1,6 +1,6 @@
 :root {
   --ink: #201612; --paper: #f2ebda; --accent: #ff4319;
-  --cue: #ffdbb0; --tint: #ffa966; --shade: #4f1008; --cover: #cf7562;
+  --cue: #75615d; --cover: #f1ece4;
 }
 h2 { font-family: Arial, sans-serif; font-weight: 800; text-transform: uppercase; }
 .heading { border-bottom: 4px solid; padding-bottom: 14px; }
@@ -11,4 +11,4 @@ h2 { font-family: Arial, sans-serif; font-weight: 800; text-transform: uppercase
   #print header { top: auto; bottom: 10%; }
 }
 
-:root { --focus: -1; --film-tx: -75%; --film-ty: -25%; }
+:root { --film-focus: 82%; --film-level: 0.82; }
