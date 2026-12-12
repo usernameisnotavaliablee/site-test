@@ -1,6 +1,6 @@
 # hzyyyyy 个人站协作约定
 
-[设计规范](design%20%281%29.md) 记录整站规划。当前的 [index.html](index.html) 实现了开场动画，问号收拢成玻璃珠，滑到 `h` 的起笔点，接着连写出 `hzyyyyy`。
+[设计规范](design%20%281%29.md) 记录整站规划。当前版本沿着玻璃手写、字符终端、纸面排版和暗房签名四个阶段滚动，签名最后停靠到作品页顶栏。
 
 ## 回复要求
 
@@ -28,8 +28,9 @@
 
 ## 项目结构与开发约定
 
-- `index.html` 内嵌样式、脚本、GLSL 着色器和笔画数据。调整书写节奏、玻璃材质和布局时先看 `CFG`，调整配色时先看 `THEMES`。
-- `probe/` 默认忽略，已跟踪两个辅助脚本。修改 `probe/question_std.js` 后，用 `node probe/question_std.js` 生成问号数据，同步更新 `index.html` 中的 `QDATA`。
+- `index.html` 定义结构，`stage/site.css` 和 `stage/edition.css` 负责通用布局和本版排印。`stage/glass.js` 包含 GLSL 着色器和笔画数据。调整书写节奏、玻璃材质和布局时先看 `CFG`，调整配色时先看 `THEMES`。
+- `stage/scroll.js` 控制滚动、签名和作品跳转。`stage/terminal.js` 绘制字符流。`stage/print.js` 将画稿中的物件分层绘制，换图后同步调整采样坐标。详见 [图版说明](stage/NOTES.md)。
+- `probe/` 默认忽略，已跟踪两个辅助脚本。修改 `probe/question_std.js` 后，用 `node probe/question_std.js` 生成问号数据，同步更新 `stage/glass.js` 中的 `QDATA`。
 - `probe/extract_glyph.py` 用于提取字体笔画中心线。运行前安装 `fontTools`，将 `MacintoshSkeletalVariable.otf` 放入 `fonts/source/`。网页使用的字体子集及生成命令见 [字体说明](fonts/README.md)。
 - JavaScript、CSS、GLSL 用两空格缩进，Python 用四空格。JavaScript 保留分号，优先用 `const`。函数和普通变量用 `camelCase`，配置常量用 `UPPER_SNAKE_CASE`，Python 用 `snake_case`。改动保持局部，注释注明坐标系和单位。
 
@@ -39,6 +40,7 @@
 
 - 完整播放开场，检查问号、玻璃珠和正文的衔接，留意控制台报错。
 - 用 `/?at=3` 查看开场第 3 秒，`/?t=0.5` 查看正文写到一半的状态，`/?t=1&th=50` 查看写完 50 秒后的配色。
+- 用 `/?stage=2` 检查终端的指针、点击和空格暂停，用 `/?stage=3` 检查插画、触摸和窄屏裁切，用 `/?stage=4` 检查签名。继续滚到作品页验证停靠与重播。
 - 检查 WebGL2 渲染和 `/?gl=0` 下的 SVG/CSS 降级效果。覆盖桌面、窄屏和窗口缩放。开启 `prefers-reduced-motion: reduce` 后刷新，确认页面直接显示完整字样。
 - 改动问号生成脚本时运行 `node --check probe/question_std.js`。提交前运行 `git diff --check`。
 
