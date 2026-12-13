@@ -6,10 +6,5 @@
 .collection button:nth-child(2) .preview { aspect-ratio: .93; }
 @media (max-width:720px) { .collection button:nth-child(2) .preview { aspect-ratio: 1.6; } }
 .plate { --x: 50%; --y: 46%; --size: min(17.8cqw, 32cqh); --length: 86%; --focus-x: 73%; }
-#print footer { bottom: auto; top: 10%; }
-@media (max-aspect-ratio: 3/4) {
-  #print header { top: 21%; }
-  #print footer { top: 25%; }
-}
 
 :root { --film-focus: 11%; --film-level: 0.95; }
