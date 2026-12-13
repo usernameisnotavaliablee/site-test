@@ -6,9 +6,11 @@ h2 { font-family: Arial, sans-serif; font-weight: 800; text-transform: uppercase
 .heading { border-bottom: 4px solid; padding-bottom: 14px; }
 .preview { aspect-ratio: 1.45; }
 .plate { --x: 41%; --y: 64%; --size: min(17cqw, 30cqh); --length: 73%; --focus-x: 82%; }
+@media (min-aspect-ratio: 19/10) {
+  #print .plate { --x: 36%; --y: 74%; --length: 65%; }
+}
 @media (max-aspect-ratio: 3/4) {
-  #print .plate { --x: 50%; --y: 70%; }
-  #print header { top: auto; bottom: 10%; }
+  #print .plate { --x: 50%; --y: 65%; }
 }
 
 :root { --film-focus: 82%; --film-level: 0.82; }

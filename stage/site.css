@@ -52,22 +52,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline
   background: url(paper.svg), radial-gradient(ellipse, #fff5, #b4946336);
   opacity: .4; mix-blend-mode: multiply;
 }
-#print header, #print footer, .exif, #works footer, .heading, .caption { display: flex; align-items: center; justify-content: space-between; }
-#print header, #print footer, .exif, .heading > span, .caption span {
+#works footer, .heading, .caption { display: flex; align-items: center; justify-content: space-between; }
+.heading > span, .caption span {
   font: 11px/1.4 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase;
 }
-#print header, #print footer, .exif { position: absolute; left: 5vw; right: 5vw; font-weight: 400; }
-#print header { top: 6%; }
-#print footer, .exif { bottom: 6%; }
 .plate { font-synthesis-weight: none; container-type: size; display: grid; place-items: center; }
 .art { background: url(print.webp) var(--focus-x) center / cover; }
 .art canvas { display: block; width: 100%; height: 100%; }
 #print::after { display: none; }
-#print header, #print footer {
-  position: absolute; left: 6%; right: auto; width: auto; gap: 1.2em;
-  font-size: clamp(11px, .93vw, 24px); line-height: 1.6; letter-spacing: .1em;
-}
-#print footer { font-family: "Noto Serif CJK SC", serif; letter-spacing: .18em; }
 .type { position: absolute; left: var(--x); top: var(--y); font: 400 var(--size)/1 A, serif; transform: translate(-50%, -56%); white-space: nowrap; }
 .grid {
   position: absolute; width: var(--length); height: calc(var(--size) * 1.07);
@@ -90,7 +82,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline
   background: linear-gradient(transparent 20%, #08061236 51%, transparent 79%);
 }
 #bar[inert] #signature { filter: drop-shadow(0 1px 2px #0708166e); }
-.exif { color: #fff; justify-content: flex-end; font-weight: normal; opacity: .85; }
 #bar { position: fixed; top: 0; z-index: 4; width: 100%; height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 5vw; pointer-events: none; }
 #bar:not([inert]) { pointer-events: auto; background: var(--paper); border-bottom: 1px solid color-mix(in srgb, var(--ink) 17%, transparent); }
 #home { width: 116px; height: 40px; display: flex; align-items: center; }
@@ -113,7 +104,7 @@ h2 { margin: 0; font: normal clamp(45px, 6vw, 112px)/1.1 Georgia, serif; letter-
   .collection button { width: 100%; }
   .collection { display: flex; flex-direction: column; gap: 32px; }
   .preview { aspect-ratio: 1.6; }
-  #print header, #print footer, .exif, .heading > span { font-size: 9px; letter-spacing: .06em; }
+  .heading > span { font-size: 9px; letter-spacing: .06em; }
   .heading { align-items: flex-end; }
   .heading > span { text-align: right; max-width: 28vw; }
   #bar { height: 64px; }
@@ -129,7 +120,6 @@ h2 { margin: 0; font: normal clamp(45px, 6vw, 112px)/1.1 Georgia, serif; letter-
 @media (max-aspect-ratio: 3/4) {
   #print .type { font-size: 20cqw; }
   #print .grid { width: 90%; left: 50%; height: 22cqw; }
-  #print header, #print footer { font-size: 10px; }
 }
 @media (min-width:721px) and (max-width:940px) {
   .caption { align-items: flex-start; gap: 6px; flex-direction: column; }
