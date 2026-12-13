@@ -9,7 +9,9 @@ h2 { font: bold clamp(32px, 5vw, 86px)/1 monospace; letter-spacing: -.08em; }
 .collection button { padding: 1vw; border: 1px solid #d4ff4166; }
 .proof { color: var(--ink); }
 .plate { --x: 50%; --y: 55%; --size: min(18.2cqw, 31cqh); --length: 89%; --focus-x: 28%; }
-#print header { top: auto; bottom: 10%; }
+@media (min-aspect-ratio: 2/1) {
+  #print .plate { --y: 61%; }
+}
 @media (max-aspect-ratio: 3/4) {
   #print .plate { --y: 51%; }
 }
