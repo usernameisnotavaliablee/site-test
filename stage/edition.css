@@ -10,12 +10,8 @@ h2 { font-style: italic; }
 }
 .plate { --x: 38%; --y: 43%; --size: min(15.6cqw, 27cqh); --length: 68%; --focus-x: 63%; }
 .type { font-style: italic; }
-#print header { left: 39%; top: 9%; }
-#print footer { bottom: 28%; }
 @media (max-aspect-ratio: 3/4) {
-  #print .plate { --x: 50%; --y: 40%; }
-  #print header { top: 13%; left: 6%; }
-  #print footer { bottom: 51%; }
+  #print .plate { --x: 50%; --y: 43%; }
 }
 
 :root { --film-focus: 14%; --film-level: 0.93; }
