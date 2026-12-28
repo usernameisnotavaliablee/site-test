@@ -192,8 +192,7 @@ button {
 :focus-visible {
   outline: 2px solid transparent;
   outline-offset: 2px;
-  box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.36);
-  border-radius: 4px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 36%, transparent);
 }
 
 /* ---- 错落入场动效 ---- */
@@ -481,8 +480,14 @@ button {
 
 .band-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 20px;
+}
+
+@media (min-width: 860px) {
+  .band-grid-3 {
+    grid-template-columns: 1.25fr 1fr 1fr;
+  }
 }
 
 .band-card {
@@ -617,6 +622,7 @@ button {
 
 /* ---- 置顶精选大卡 ---- */
 .featured-section {
+  position: relative;
   margin-top: clamp(32px, 4.5vw, 48px);
 }
 
@@ -642,10 +648,11 @@ button {
 
 .featured-cover {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 8 / 5;
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background: var(--bg-paper);
   border-right: 1px solid var(--border-subtle);
 }
 
@@ -723,6 +730,13 @@ button {
 [data-theme="dark"] .poster-toggle:hover,
 [data-theme="dark"] .poster-toggle:focus-visible {
   background: rgba(35, 34, 30, 0.92);
+}
+
+.featured-section .poster-toggle-featured {
+  left: 14px;
+  right: auto;
+  bottom: 14px;
+  width: auto;
 }
 
 .featured-body {
@@ -1188,8 +1202,7 @@ button {
 .post-hero-cover {
   position: relative;
   margin-top: clamp(28px, 4vw, 40px);
-  aspect-ratio: 16 / 9;
-  max-height: 460px;
+  aspect-ratio: 8 / 5;
   width: 100%;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-subtle);
@@ -2057,11 +2070,19 @@ button {
     text-align: left;
   }
 
+  .featured-section .poster-toggle-featured {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    left: auto;
+  }
+
   .nav-btn,
   .nav-link,
   .filter-pill,
-  .view-btn {
-    min-height: 40px;
+  .view-btn,
+  .poster-toggle {
+    min-height: 44px;
   }
 
   .kbd-hint {

@@ -145,7 +145,8 @@
   };
 
   document.querySelectorAll('[data-poster-toggle]').forEach(btn => {
-    const host = btn.closest('[data-poster-host]');
+    const targetId = btn.dataset.posterTarget;
+    const host = targetId ? document.getElementById(targetId) : btn.closest('[data-poster-host]');
     if (!host) return;
     syncPosterToggle(btn, host.classList.contains('is-paused'), !btn.textContent.trim());
     btn.addEventListener('click', e => {

@@ -661,86 +661,41 @@ class MarkdownRenderer:
         )
 
 
-# ---- 参数化 Anthropic 风格黑线哑光卡纸 SVG 封面 ----
+# ---- SVG 作用域隔离与兜底封面生成 ----
 def _hash_bytes(slug: str) -> bytes:
     return hashlib.sha256(slug.encode("utf-8")).digest()
 
 
-def generate_cover_svg(slug: str, channel: str, motif: str = "", bg_override: str = "") -> str:
-    hb = _hash_bytes(slug)
-    palette = CHANNEL_COVERS.get(channel, CHANNEL_COVERS["notes"])
-    bg = bg_override or palette[hb[0] % len(palette)]
-    chosen = motif or CHANNEL_DEFAULT_MOTIF.get(channel, "strata")
-    ink = "#141413"
-    paper = "#faf9f5"
-    accent = "#d97757"
-    shift_x = (hb[1] / 255.0 - 0.5) * 44
-    shift_y = (hb[2] / 255.0 - 0.5) * 28
+def _split_top_level_commas(sel_text: str) -> List[str]:
+    parts: List[str] = []
+    buf: List[str] = []
+    depth = 0
+    for ch in sel_text:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]" and depth > 0:
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append("".join(buf).strip())
+            buf = []
+            continue
+        buf.append(ch)
+    parts.append("".join(buf).strip())
+    return parts
 
-    shapes: List[str] = [f'<rect width="800" height="500" fill="{esc(bg)}"/>']
-
-    if chosen == "prism":
-        # 折射曲线 + 透镜轮廓（呼应开场玻璃折射）
-        cx = 400 + shift_x * 0.6
-        cy = 250 + shift_y * 0.5
-        shapes.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="142" fill="{paper}" fill-opacity="0.52" stroke="{ink}" stroke-width="2"/>')
-        shapes.append(f'<circle cx="{cx - 48:.1f}" cy="{cy - 18:.1f}" r="74" fill="none" stroke="{ink}" stroke-width="1.6" stroke-dasharray="6 6"/>')
-        shapes.append(f'<circle cx="{cx + 88:.1f}" cy="{cy - 54:.1f}" r="22" fill="{accent}" stroke="{ink}" stroke-width="1.8"/>')
-        for idx in range(7):
-            y = 148 + idx * 34
-            bend = math.sin((idx - 3) * 0.55) * 26
-            d = f"M 90 {y:.1f} C {cx - 120:.1f} {y:.1f}, {cx - 70:.1f} {y + bend:.1f}, {cx:.1f} {y + bend:.1f} C {cx + 75:.1f} {y + bend:.1f}, {cx + 125:.1f} {y - bend * 0.55:.1f}, 710 {y - bend * 0.55:.1f}"
-            shapes.append(f'<path d="{d}" fill="none" stroke="{ink}" stroke-width="1.75" stroke-linecap="round"/>')
-        shapes.append(f'<line x1="{cx - 210:.1f}" y1="78" x2="{cx + 210:.1f}" y2="78" stroke="{ink}" stroke-width="1.1" stroke-opacity="0.4"/>')
-        shapes.append(f'<line x1="{cx - 210:.1f}" y1="422" x2="{cx + 210:.1f}" y2="422" stroke="{ink}" stroke-width="1.1" stroke-opacity="0.4"/>')
-
-    elif chosen == "weave":
-        # 纸页错叠与手绘感横竖细线（文字频道）
-        shapes.append(f'<rect x="{180 + shift_x * 0.5:.1f}" y="82" width="290" height="336" rx="6" fill="{paper}" fill-opacity="0.72" stroke="{ink}" stroke-width="1.9"/>')
-        shapes.append(f'<rect x="{318 + shift_x * 0.3:.1f}" y="124" width="290" height="294" rx="6" fill="none" stroke="{ink}" stroke-width="1.7"/>')
-        for idx in range(7):
-            y = 148 + idx * 32
-            w = 180 if idx % 3 != 2 else 118
-            shapes.append(f'<line x1="{222 + shift_x * 0.5:.1f}" y1="{y}" x2="{222 + shift_x * 0.5 + w:.1f}" y2="{y}" stroke="{ink}" stroke-width="1.5" stroke-linecap="round"/>')
-        shapes.append(f'<path d="M {480 + shift_x * 0.4:.1f} 112 C 538 112, 578 166, 540 218 C 504 268, 438 250, 466 322" fill="none" stroke="{ink}" stroke-width="2" stroke-linecap="round"/>')
-        shapes.append(f'<circle cx="{466 + shift_x * 0.4:.1f}" cy="348" r="14" fill="{accent}" stroke="{ink}" stroke-width="1.8"/>')
-
-    elif chosen == "horizon":
-        # 暗房胶片齿孔框架与水平光带（摄影频道）
-        shapes.append(f'<rect x="116" y="88" width="568" height="324" rx="10" fill="{paper}" fill-opacity="0.38" stroke="{ink}" stroke-width="2"/>')
-        for i in range(9):
-            px = 146 + i * 60
-            shapes.append(f'<rect x="{px}" y="106" width="26" height="16" rx="3" fill="none" stroke="{ink}" stroke-width="1.5"/>')
-            shapes.append(f'<rect x="{px}" y="378" width="26" height="16" rx="3" fill="none" stroke="{ink}" stroke-width="1.5"/>')
-        hy = 278 + shift_y * 0.6
-        shapes.append(f'<line x1="116" y1="{hy:.1f}" x2="684" y2="{hy:.1f}" stroke="{ink}" stroke-width="1.9"/>')
-        shapes.append(f'<path d="M 164 {hy:.1f} A 136 136 0 0 1 436 {hy:.1f}" fill="{paper}" fill-opacity="0.65" stroke="{ink}" stroke-width="1.8"/>')
-        shapes.append(f'<circle cx="{536 + shift_x * 0.4:.1f}" cy="{hy - 64:.1f}" r="34" fill="{accent}" stroke="{ink}" stroke-width="1.8"/>')
-        for idx in range(4):
-            ry = hy + 20 + idx * 17
-            shapes.append(f'<line x1="{176 + idx * 18}" y1="{ry:.1f}" x2="{624 - idx * 22}" y2="{ry:.1f}" stroke="{ink}" stroke-width="1.4" stroke-linecap="round"/>')
-
-    elif chosen == "nodes":
-        # 节点与连接拓扑
-        pts = [
-            (170, 150 + hb[3] % 40),
-            (310, 290 - hb[4] % 45),
-            (420, 130 + hb[5] % 45),
-            (540, 315 - hb[6] % 40),
-            (635, 175 + hb[7] % 40),
-        ]
-        edges = [(0, 1), (0, 2), (1, 2), (1, 3), (2, 3), (2, 4), (3, 4)]
-        for a, b in edges:
-            shapes.append(f'<line x1="{pts[a][0]}" y1="{pts[a][1]}" x2="{pts[b][0]}" y2="{pts[b][1]}" stroke="{ink}" stroke-width="1.8"/>')
-        for idx, (x, y) in enumerate(pts):
-            fill = accent if idx == 2 else paper
-            r = 28 if idx == 2 else 22
-            shapes.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{ink}" stroke-width="2"/>')
 
 def _scope_css_block(css_text: str, root_id: str, id_map: Dict[str, str], kf_map: Dict[str, str]) -> str:
-    """将 SVG 内联 CSS 选择器限定到 #root_id，并重写 #id 与 @keyframes 名称。"""
+    """将 SVG 内联 CSS 选择器限定到 #root_id，跳过注释并重写 #id 与 @keyframes 名称。"""
+    comments: List[str] = []
+
+    def stash_comment(m: re.Match[str]) -> str:
+        idx = len(comments)
+        comments.append(m.group(0))
+        return f"\x00CSSCOM{idx}\x00"
+
+    work = re.sub(r"/\*[\s\S]*?\*/", stash_comment, css_text)
+
     # 1. 重写 #id 选择器（按长度降序，避免短名误伤长名）
-    work = css_text
     for old_id in sorted(id_map, key=len, reverse=True):
         work = re.sub(
             rf"#{re.escape(old_id)}(?![A-Za-z0-9_-])",
@@ -772,15 +727,14 @@ def _scope_css_block(css_text: str, root_id: str, id_map: Dict[str, str], kf_map
 
     # 4. 逐块为非 @keyframes / 非 @ 规则选择器加上 #root_id 前缀
     def prefix_selectors(sel_text: str) -> str:
-        parts = [p.strip() for p in sel_text.split(",")]
         scoped: List[str] = []
-        for p in parts:
+        for p in _split_top_level_commas(sel_text):
             if not p:
                 continue
             if p.startswith(f"#{root_id}"):
                 scoped.append(p)
-            elif p == "svg":
-                scoped.append(f"#{root_id}")
+            elif re.match(r"^svg(?=$|[.#[:])", p):
+                scoped.append(f"#{root_id}{p[3:]}")
             else:
                 scoped.append(f"#{root_id} {p}")
         return ", ".join(scoped)
@@ -797,28 +751,14 @@ def _scope_css_block(css_text: str, root_id: str, id_map: Dict[str, str], kf_map
                 out.append(src[ws_start:i])
             if i >= length:
                 break
-            # 跳过 CSS 注释
-            if src.startswith("/*", i):
-                end_c = src.find("*/", i + 2)
-                if end_c == -1:
-                    out.append(src[i:])
-                    break
-                out.append(src[i:end_c + 2])
-                i = end_c + 2
-                continue
             brace = src.find("{", i)
             if brace == -1:
                 out.append(src[i:])
                 break
             prelude = src[i:brace].strip()
-            # 配对花括号
             depth = 1
             j = brace + 1
             while j < length and depth > 0:
-                if src.startswith("/*", j):
-                    end_c = src.find("*/", j + 2)
-                    j = length if end_c == -1 else end_c + 2
-                    continue
                 if src[j] == "{":
                     depth += 1
                 elif src[j] == "}":
@@ -834,7 +774,10 @@ def _scope_css_block(css_text: str, root_id: str, id_map: Dict[str, str], kf_map
             i = j
         return "".join(out)
 
-    return scope_rules(work)
+    result = scope_rules(work)
+    for idx, com in enumerate(comments):
+        result = result.replace(f"\x00CSSCOM{idx}\x00", com)
+    return result
 
 
 def scope_svg_ids(svg_text: str, prefix: str) -> str:
@@ -842,16 +785,16 @@ def scope_svg_ids(svg_text: str, prefix: str) -> str:
     clean_prefix = re.sub(r"[^a-zA-Z0-9_-]", "", prefix)
     root_id = f"{clean_prefix}root"
 
-    raw_ids = set(re.findall(r'\bid="([^"]+)"', svg_text))
-    id_map = {old_id: f"{clean_prefix}{old_id}" for old_id in raw_ids}
+    raw_ids = set(re.findall(r"""\bid=(["'])([^"']+)\1""", svg_text))
+    id_names = {item[1] for item in raw_ids}
+    id_map = {old_id: f"{clean_prefix}{old_id}" for old_id in id_names}
 
     kf_names: set[str] = set()
     for m in re.finditer(r"<style[^>]*>([\s\S]*?)</style>", svg_text, re.IGNORECASE):
-        css_body = m.group(1)
+        css_body = re.sub(r"/\*[\s\S]*?\*/", "", m.group(1))
         kf_names.update(re.findall(r"@keyframes\s+([A-Za-z_][A-Za-z0-9_-]*)", css_body))
     kf_map = {old_kf: f"{clean_prefix}{old_kf}" for old_kf in kf_names}
 
-    # 先暂存并处理 <style> 块，防止后续属性替换破坏 CSS
     styles: List[str] = []
 
     def stash_style(m: re.Match[str]) -> str:
@@ -863,34 +806,45 @@ def scope_svg_ids(svg_text: str, prefix: str) -> str:
 
     work = re.sub(r"(<style[^>]*>)([\s\S]*?)(</style>)", stash_style, svg_text, flags=re.IGNORECASE)
 
-    # 重写 id / url(#...) / href="#..." / xlink:href="#..."
+    # 重写 id / url(#...) / href="#..." / xlink:href="#..."（兼容双引号与单引号）
     for old_id in sorted(id_map, key=len, reverse=True):
         new_id = id_map[old_id]
-        work = work.replace(f'id="{old_id}"', f'id="{new_id}"')
+        work = re.sub(
+            rf"""(\bid=)(["']){re.escape(old_id)}\2""",
+            rf'\1"{new_id}"',
+            work,
+        )
         work = re.sub(
             rf'url\(\s*([\'"]?)#{re.escape(old_id)}\1\s*\)',
             f"url(#{new_id})",
             work,
         )
         work = re.sub(
-            rf'((?:xlink:)?href=")#{re.escape(old_id)}(")',
-            rf"\1#{new_id}\2",
+            rf"""((?:xlink:)?href=)(["'])#{re.escape(old_id)}\2""",
+            rf'\1"#{new_id}"',
             work,
         )
 
-    # 剥离 XML 声明与注释（避免多余文本节点），并在 <svg> 根标签挂上唯一 id 与 preserveAspectRatio
-    work = re.sub(r"<\?xml[^>]*\?>\s*", "", work).strip()
+    # 剥离 XML 声明与 HTML/XML 注释，并清理因移除注释留下的纯空白行
+    work = re.sub(r"<\?xml[^>]*\?>\s*", "", work)
+    work = re.sub(r"<!--[\s\S]*?-->", "", work)
+    work = re.sub(r"^[ \t]+$", "", work, flags=re.MULTILINE)
+    work = re.sub(r"\n{3,}", "\n\n", work).strip()
+
+    # 装饰封面根 <svg> 统一使用 aria-hidden="true"，避免与 role="img"/aria-labelledby 冲突
     svg_open = re.search(r"<svg\b[^>]*>", work)
     if svg_open:
         tag = svg_open.group(0)
-        if 'id="' in tag:
-            tag = re.sub(r'\bid="[^"]*"', f'id="{root_id}"', tag, count=1)
+        tag = re.sub(r"""\s+(?:role|aria-label|aria-labelledby|aria-hidden)=(["'])[^"']*\1""", "", tag)
+        if re.search(r"""\bid=["']""", tag):
+            tag = re.sub(r"""\bid=(["'])[^"']*\1""", f'id="{root_id}"', tag, count=1)
         else:
             tag = tag[:-1] + f' id="{root_id}">'
-        if "preserveAspectRatio=" not in tag:
-            tag = tag[:-1] + ' preserveAspectRatio="xMidYMid slice">'
-        if "aria-hidden=" not in tag:
-            tag = tag[:-1] + ' aria-hidden="true">'
+        if "preserveAspectRatio=" in tag:
+            tag = re.sub(r"""\bpreserveAspectRatio=(["'])[^"']*\1""", 'preserveAspectRatio="xMidYMid meet"', tag, count=1)
+        else:
+            tag = tag[:-1] + ' preserveAspectRatio="xMidYMid meet">'
+        tag = tag[:-1] + ' aria-hidden="true">'
         work = work[:svg_open.start()] + tag + work[svg_open.end():]
 
     for idx, block in enumerate(styles):
@@ -1099,19 +1053,20 @@ def build_toc_list(toc: List[Tuple[int, str, str]]) -> str:
     return f'<ul class="toc-list">{"".join(items)}</ul>'
 
 
-def build_cover_markup(post: Post, prefix: str, scope_prefix: str, show_toggle: bool = False) -> str:
+def build_cover_markup(post: Post, prefix: str, scope_prefix: str, show_toggle: bool = False, host_id: str = "") -> str:
     if post.cover_image:
         cleaned = sanitize_url(post.cover_image)
         src = cleaned if cleaned.startswith(("http://", "https://", "/")) else f"{prefix}{cleaned}"
         return f'<img src="{esc(src)}" alt="{esc(post.title)}" loading="lazy">'
     scoped_svg = scope_svg_ids(post.cover_svg, scope_prefix)
+    id_attr = f' id="{esc(host_id)}"' if host_id else ""
     toggle = ""
     if show_toggle:
         toggle = (
             '<button class="poster-toggle" type="button" data-poster-toggle '
             'aria-pressed="false" aria-label="暂停封面动画">❚❚ 暂停</button>'
         )
-    return f'<div class="poster-host" data-poster-host>{scoped_svg}{toggle}</div>'
+    return f'<div class="poster-host"{id_attr} data-poster-host>{scoped_svg}{toggle}</div>'
 
 
 def build_channel_band(counts: Dict[str, int]) -> str:
@@ -1135,6 +1090,7 @@ def build_channel_band(counts: Dict[str, int]) -> str:
             '</div>'
             '</button>'
         )
+    grid_cls = "band-grid band-grid-3" if len(active_keys) == 3 else "band-grid"
     return (
         '<section class="editorial-band" aria-label="按领域浏览">'
         '<div class="editorial-band-inner">'
@@ -1145,17 +1101,24 @@ def build_channel_band(counts: Dict[str, int]) -> str:
         '</div>'
         '<p class="band-note">点击卡片跳转筛选</p>'
         '</div>'
-        f'<div class="band-grid">{"".join(cards)}</div>'
+        f'<div class="{grid_cls}">{"".join(cards)}</div>'
         '</div>'
         '</section>'
     )
 
 
-def build_index_page(posts: List[Post], template: str) -> str:
+def build_index_page(posts: List[Post], template: str, asset_ver: str) -> str:
     featured_post = next((p for p in posts if p.featured), posts[0] if posts else None)
     featured_html = ""
     if featured_post:
-        cover = build_cover_markup(featured_post, "../", "pf-", show_toggle=False)
+        cover = build_cover_markup(featured_post, "../", "pf-", show_toggle=False, host_id="pf-host")
+        featured_toggle = ""
+        if not featured_post.cover_image:
+            featured_toggle = (
+                '<button class="poster-toggle poster-toggle-featured" type="button" '
+                'data-poster-toggle data-poster-target="pf-host" '
+                'aria-pressed="false" aria-label="暂停封面动画">❚❚ 暂停</button>'
+            )
         featured_html = (
             '<section class="featured-section reveal reveal-delay-1" data-featured-section aria-label="置顶文章">'
             f'<a class="featured-card" href="./{esc(featured_post.slug)}/">'
@@ -1177,6 +1140,7 @@ def build_index_page(posts: List[Post], template: str) -> str:
             '</div>'
             '</div>'
             '</a>'
+            f'{featured_toggle}'
             '</section>'
         )
 
@@ -1225,6 +1189,7 @@ def build_index_page(posts: List[Post], template: str) -> str:
     return render_template(
         template,
         {
+            "ASSET_VER": asset_ver,
             "PAGE_TITLE": esc(BLOG_TITLE),
             "PAGE_DESC": esc(BLOG_DESC),
             "TOTAL_COUNT": str(len(posts)),
@@ -1237,7 +1202,7 @@ def build_index_page(posts: List[Post], template: str) -> str:
     )
 
 
-def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[Post], template: str) -> str:
+def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[Post], template: str, asset_ver: str) -> str:
     updated_html = ""
     if post.updated and post.updated != post.date:
         updated_html = (
@@ -1273,10 +1238,11 @@ def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[P
 
     tldr_html = ""
     if post.tldr:
+        tldr_inner = MarkdownRenderer()._render_inline(post.tldr)
         tldr_html = (
             '<aside class="tldr-box" aria-label="核心结论">'
             '<div class="tldr-label">摘要</div>'
-            f'<p class="tldr-text">{esc(post.tldr)}</p>'
+            f'<p class="tldr-text">{tldr_inner}</p>'
             '</aside>'
         )
 
@@ -1299,6 +1265,7 @@ def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[P
     return render_template(
         template,
         {
+            "ASSET_VER": asset_ver,
             "PAGE_TITLE": esc(f"{post.title} — hzyyyyy"),
             "PAGE_DESC": esc(post.summary or BLOG_DESC),
             "TITLE": esc(post.title),
@@ -1462,11 +1429,18 @@ def main() -> None:
     index_tpl = (TEMPLATES_DIR / "blog-index.html").read_text(encoding="utf-8")
     post_tpl = (TEMPLATES_DIR / "blog-post.html").read_text(encoding="utf-8")
 
+    h = hashlib.sha256()
+    for asset_name in ("blog.css", "blog.js"):
+        asset_path = BLOG_DIR / asset_name
+        if asset_path.is_file():
+            h.update(asset_path.read_bytes())
+    asset_ver = h.hexdigest()[:8]
+
     BLOG_DIR.mkdir(parents=True, exist_ok=True)
     clean_old_post_dirs({p.slug for p in posts})
 
     generated_docs: List[str] = []
-    index_html = build_index_page(posts, index_tpl)
+    index_html = build_index_page(posts, index_tpl, asset_ver)
     (BLOG_DIR / "index.html").write_text(index_html, encoding="utf-8")
     generated_docs.append(index_html)
 
@@ -1476,7 +1450,7 @@ def main() -> None:
         older = posts[idx + 1] if idx + 1 < len(posts) else None
         out_dir = BLOG_DIR / post.slug
         out_dir.mkdir(parents=True, exist_ok=True)
-        page_html = build_post_page(post, older, newer, post_tpl)
+        page_html = build_post_page(post, older, newer, post_tpl, asset_ver)
         (out_dir / "index.html").write_text(page_html, encoding="utf-8")
         generated_docs.append(page_html)
 

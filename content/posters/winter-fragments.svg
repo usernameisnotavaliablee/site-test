@@ -4,10 +4,6 @@
 
   <defs>
     <style>
-      .wf-root {
-        background: #efeae0;
-      }
-
       /* 6s seamless loop — Zone 1: #zone-draft (cold night wind causality) */
       .wf-leaf {
         transform-box: fill-box;
@@ -65,7 +61,7 @@
       }
 
       .wf-trail-a {
-        stroke-dasharray: 22;
+        stroke-dasharray: 20;
         animation: wf-trail-fade-a 6s ease-in-out infinite;
       }
 
@@ -74,7 +70,7 @@
       }
 
       .wf-trail-b {
-        stroke-dasharray: 20;
+        stroke-dasharray: 18;
         animation: wf-trail-fade-b 6s ease-in-out infinite;
       }
 

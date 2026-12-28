@@ -18,7 +18,7 @@
   } catch (_) {}
 })();
 </script>
-<link rel="stylesheet" href="../blog.css">
+<link rel="stylesheet" href="../blog.css?v=15415d9f">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
@@ -60,18 +60,14 @@
   </header>
 
   <div class="post-hero-cover reveal reveal-delay-1">
-    <div class="poster-host" data-poster-host><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="wf-title wf-desc" id="ph-root" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <div class="poster-host" data-poster-host><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" id="ph-root" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
   <title id="ph-wf-title">Winter Fragments — Diagonal Window Poster</title>
   <desc id="ph-wf-desc">An editorial looping poster split diagonally by an old slanted aluminum window frame between a deep slate winter night and a warm bone-white desk with an oversized stoneware mug, dying steam, an open lined notebook with a curled corner, a charcoal pencil, a blinking cursor, a minimal wall clock, and a small vermilion stamp.</desc>
 
   <defs>
     <style>
-      #ph-root .wf-root {
-        background: #efeae0;
-      }
-
-      /* 6s seamless loop — Zone 1: #ph-zone-draft (cold night wind causality) */
-      #ph-root .wf-leaf {
+      #ph-root /* 6s seamless loop — Zone 1: #zone-draft (cold night wind causality) */
+      .wf-leaf {
         transform-box: fill-box;
         transform-origin: center center;
         animation: ph-wf-leaf-fall 6s linear infinite;
@@ -97,8 +93,8 @@
         animation: ph-wf-corner-shade 6s ease-in-out infinite;
       }
 
-      /* 6s seamless loop — Zone 2: #ph-zone-steam-drops (fading warmth and condensation) */
-      #ph-root .wf-steam-1 {
+      #ph-root /* 6s seamless loop — Zone 2: #zone-steam-drops (fading warmth and condensation) */
+      .wf-steam-1 {
         transform-box: fill-box;
         transform-origin: center bottom;
         animation: ph-wf-steam-rise-1 6s ease-in-out infinite;
@@ -127,7 +123,7 @@
       }
 
       #ph-root .wf-trail-a {
-        stroke-dasharray: 22;
+        stroke-dasharray: 20;
         animation: ph-wf-trail-fade-a 6s ease-in-out infinite;
       }
 
@@ -136,12 +132,12 @@
       }
 
       #ph-root .wf-trail-b {
-        stroke-dasharray: 20;
+        stroke-dasharray: 18;
         animation: ph-wf-trail-fade-b 6s ease-in-out infinite;
       }
 
-      /* 6s seamless loop — Zone 3: #ph-zone-still-time (held stop-motion rhythm) */
-      #ph-root .wf-cursor {
+      #ph-root /* 6s seamless loop — Zone 3: #zone-still-time (held stop-motion rhythm) */
+      .wf-cursor {
         animation: ph-wf-cursor-blink 1.5s steps(1, end) infinite;
       }
 
@@ -154,7 +150,7 @@
         animation: ph-wf-lamp-breath 6s ease-in-out infinite;
       }
 
-      /* Keyframes: #ph-zone-draft */
+      #ph-root /* Keyframes: #zone-draft */
       @keyframes ph-wf-leaf-fall {
         0% {
           transform: translate(338px, -32px) rotate(-18deg);
@@ -253,7 +249,7 @@
         }
       }
 
-      /* Keyframes: #ph-zone-steam-drops */
+      #ph-root /* Keyframes: #zone-steam-drops */
       @keyframes ph-wf-steam-rise-1 {
         0% {
           transform: translate(0px, 8px) scaleY(0.86);
@@ -410,7 +406,7 @@
         }
       }
 
-      /* Keyframes: #ph-zone-still-time */
+      #ph-root /* Keyframes: #zone-still-time */
       @keyframes ph-wf-cursor-blink {
         0% {
           opacity: 1;
@@ -462,53 +458,65 @@
         }
       }
 
-      /* Reduced motion: calm legible still frame */
+      #ph-root /* Reduced motion: calm legible still frame */
       @media (prefers-reduced-motion: reduce) {
-        #ph-root .wf-leaf, #ph-root .wf-cord-sway, #ph-root .wf-ring-lag, #ph-root .wf-corner-flap, #ph-root .wf-corner-shadow, #ph-root .wf-steam-1, #ph-root .wf-steam-2, #ph-root .wf-steam-3, #ph-root .wf-steam-4, #ph-root .wf-drop-a, #ph-root .wf-trail-a, #ph-root .wf-drop-b, #ph-root .wf-trail-b, #ph-root .wf-cursor, #ph-root .wf-pendulum, #ph-root .wf-lamp-glow {
+        .wf-leaf,
+        .wf-cord-sway,
+        .wf-ring-lag,
+        .wf-corner-flap,
+        .wf-corner-shadow,
+        .wf-steam-1,
+        .wf-steam-2,
+        .wf-steam-3,
+        .wf-steam-4,
+        .wf-drop-a,
+        .wf-trail-a,
+        .wf-drop-b,
+        .wf-trail-b,
+        .wf-cursor,
+        .wf-pendulum,
+        .wf-lamp-glow {
           animation: none !important;
         }
 
-        #ph-root .wf-leaf {
+        .wf-leaf {
           transform: translate(274px, 152px) rotate(-18deg);
           opacity: 0.96;
         }
 
-        #ph-root .wf-corner-flap {
+        .wf-corner-flap {
           transform: scaleY(0.92);
         }
 
-        #ph-root .wf-corner-shadow {
+        .wf-corner-shadow {
           transform: scaleY(1.1);
           opacity: 0.28;
         }
 
-        #ph-root .wf-steam-1 { opacity: 0.36; }
-        #ph-root .wf-steam-2 { opacity: 0.28; }
-        #ph-root .wf-steam-3 { opacity: 0.22; }
-        #ph-root .wf-steam-4 { opacity: 0.25; }
+        .wf-steam-1 { opacity: 0.36; }
+        .wf-steam-2 { opacity: 0.28; }
+        .wf-steam-3 { opacity: 0.22; }
+        .wf-steam-4 { opacity: 0.25; }
 
-        #ph-root .wf-drop-a { transform: translateY(11px); opacity: 0.9; }
-        #ph-root .wf-trail-a { stroke-dashoffset: 10; opacity: 0.32; }
-        #ph-root .wf-drop-b { transform: translateY(8px); opacity: 0.85; }
-        #ph-root .wf-trail-b { stroke-dashoffset: 10; opacity: 0.28; }
+        .wf-drop-a { transform: translateY(11px); opacity: 0.9; }
+        .wf-trail-a { stroke-dashoffset: 10; opacity: 0.32; }
+        .wf-drop-b { transform: translateY(8px); opacity: 0.85; }
+        .wf-trail-b { stroke-dashoffset: 10; opacity: 0.28; }
 
-        #ph-root .wf-cursor { opacity: 1; }
-        #ph-root .wf-pendulum { transform: rotate(0deg); }
-        #ph-root .wf-lamp-glow { opacity: 0.84; }
+        .wf-cursor { opacity: 1; }
+        .wf-pendulum { transform: rotate(0deg); }
+        .wf-lamp-glow { opacity: 0.84; }
       }
     </style>
 
-    <!-- Exact interior glass clipping shape (~41.7% glass; ~44.5% with frame) -->
     <clipPath id="ph-wf-night-clip">
       <polygon points="0,0 588,0 268,378 0,416" />
     </clipPath>
 
-    <!-- Clip for mug ceramic specks -->
     <clipPath id="ph-wf-mug-body-clip">
       <path d="M -26,336 L -22,456 C -16,477 118,477 124,456 L 128,336 Z" />
     </clipPath>
 
-    <!-- Gradients -->
     <linearGradient id="ph-wf-sky-grad" x1="0%" y1="0%" x2="32%" y2="100%">
       <stop offset="0%" stop-color="#1f2730" />
       <stop offset="52%" stop-color="#28323b" />
@@ -556,7 +564,6 @@
       <stop offset="100%" stop-color="#d9d0c0" />
     </linearGradient>
 
-    <!-- Halftone patterns: night grain & diagonal window-frame cast shadow -->
     <pattern id="ph-wf-night-halftone" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
       <circle cx="2" cy="2" r="0.85" fill="#182027" fill-opacity="0.46" />
       <circle cx="6" cy="6" r="0.65" fill="#465563" fill-opacity="0.22" />
@@ -571,7 +578,6 @@
       <circle cx="2" cy="2" r="0.65" fill="#5b6268" fill-opacity="0.2" />
     </pattern>
 
-    <!-- Local filters ONLY for paper fiber, dry shadow edge, and carved vermilion stamp -->
     <filter id="ph-wf-paper-grain" x="0%" y="0%" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="0.72 0.16" numOctaves="3" seed="11" result="wfNoise" />
       <feColorMatrix type="matrix" values="
@@ -593,36 +599,28 @@
     </filter>
   </defs>
 
-  <!-- 1. Warm bone-white indoor wall & desk field (~56%) -->
   <g id="ph-wf-interior-field">
     <rect x="0" y="0" width="800" height="500" fill="url(#ph-wf-wall-grad)" />
 
-    <!-- Subtle wall-to-desk architectural horizon crease -->
     <path d="M 426,226 L 800,256 L 800,500 L 0,500 L 0,444 L 284,404 Z" fill="#eae4d8" />
     <line x1="428" y1="226" x2="800" y2="256" stroke="#c8c0b1" stroke-width="1" stroke-opacity="0.7" />
 
-    <!-- Soft pale window light wash across tabletop -->
     <polygon points="292,412 630,0 742,0 706,242 548,500 220,500" fill="url(#ph-wf-desk-cast)" />
 
-    <!-- Local paper-fiber grain patch across desk field -->
     <rect x="0" y="0" width="800" height="500" fill="#8b7f6e" filter="url(#ph-wf-paper-grain)" opacity="0.9" />
 
-    <!-- Diagonal halftone window-frame interior cast shadow -->
     <polygon points="632,0 668,0 326,424 290,412" fill="url(#ph-wf-halftone-shadow)" />
     <polygon points="668,0 694,0 356,432 326,424" fill="url(#ph-wf-halftone-shadow-soft)" />
     <polygon points="0,454 290,412 318,438 0,486" fill="url(#ph-wf-halftone-shadow)" />
     <polygon points="0,484 318,438 332,452 0,500" fill="url(#ph-wf-halftone-shadow-soft)" />
   </g>
 
-  <!-- 2. Cold winter night exterior scene (clipped to exact glass opening) -->
   <g id="ph-wf-night-backdrop" clip-path="url(#ph-wf-night-clip)">
     <rect x="0" y="0" width="600" height="430" fill="url(#ph-wf-sky-grad)" />
     <rect x="0" y="0" width="600" height="430" fill="url(#ph-wf-night-halftone)" />
 
-    <!-- Faint cold lower sky mist band -->
     <polygon points="0,332 410,272 280,420 0,420" fill="#3a4855" fill-opacity="0.34" />
 
-    <!-- Distant warm streetlamp silhouette & gentle 6s voltage glow -->
     <g id="ph-wf-streetlamp">
       <circle class="wf-lamp-glow" cx="210" cy="198" r="118" fill="url(#ph-wf-lamp-core)" />
       <circle class="wf-lamp-glow" cx="210" cy="198" r="34" fill="#e9c87a" fill-opacity="0.16" />
@@ -631,14 +629,12 @@
       <ellipse class="wf-lamp-glow" cx="210" cy="200" rx="5.5" ry="3.2" fill="#f7e4ad" />
     </g>
 
-    <!-- Diagonal sagging utility wires -->
     <g id="ph-wf-utility-wires" fill="none" stroke="#151c23" stroke-linecap="round">
       <path d="M -12,110 Q 242,166 560,84" stroke-width="1.25" stroke-opacity="0.78" />
       <path d="M -12,128 Q 252,184 574,100" stroke-width="0.85" stroke-opacity="0.58" />
       <path d="M 22,-4 Q 218,64 504,18" stroke-width="0.7" stroke-opacity="0.42" />
     </g>
 
-    <!-- Sparse bare winter sycamore branches reaching from upper-left -->
     <g id="ph-wf-branches" fill="none" stroke="#151c23" stroke-linecap="round" stroke-linejoin="round">
       <path d="M -8,36 C 48,38 92,62 138,88 C 166,104 190,118 214,132" stroke-width="4.4" />
       <path d="M 68,52 C 92,34 114,20 132,-4" stroke-width="2.6" />
@@ -648,13 +644,12 @@
       <path d="M 114,20 C 132,18 152,22 170,12" stroke-width="1.2" />
       <path d="M 164,56 C 176,68 188,74 202,78" stroke-width="1" />
       <path d="M 214,132 C 228,136 240,142 250,148" stroke-width="0.9" />
-      <!-- Lower-left distant twig cluster -->
+
       <path d="M -6,178 C 28,168 56,162 84,154" stroke-width="2.8" />
       <path d="M 38,166 C 52,144 62,134 74,122" stroke-width="1.3" />
       <path d="M 56,162 C 74,170 86,176 98,184" stroke-width="1.1" />
     </g>
 
-    <!-- 12 static interior-glass condensation micro droplets -->
     <g id="ph-wf-drops-static">
       <g transform="translate(48,224)">
         <ellipse rx="2.1" ry="2.7" fill="#dce5ec" fill-opacity="0.22" stroke="#182128" stroke-width="0.5" stroke-opacity="0.6" />
@@ -707,18 +702,15 @@
     </g>
   </g>
 
-  <!-- 3. Slanted vintage aluminum window frame (double-line metal, rivets, casement clasp) -->
   <g id="ph-wf-aluminum-frame">
-    <!-- Outer depth lip returning to wall & sill -->
+
     <polygon points="625,0 633,0 291,414 283,404" fill="#5e666c" />
     <polygon points="0,444 283,404 291,414 0,456" fill="#687076" />
 
-    <!-- Right diagonal sash face -->
     <polygon points="588,0 625,0 283,404 268,378" fill="#929aa0" />
-    <!-- Bottom sill rail face -->
+
     <polygon points="0,416 268,378 283,404 0,444" fill="#899197" />
 
-    <!-- Crisp inner highlight bevels & double-line groove -->
     <line x1="588" y1="0" x2="268" y2="378" stroke="#2d343a" stroke-width="1.8" />
     <line x1="0" y1="416" x2="268" y2="378" stroke="#2d343a" stroke-width="1.8" />
     <line x1="595" y1="0" x2="271" y2="383" stroke="#bdc4c8" stroke-width="1.1" />
@@ -728,10 +720,8 @@
     <line x1="625" y1="0" x2="283" y2="404" stroke="#474e54" stroke-width="1.3" />
     <line x1="0" y1="444" x2="283" y2="404" stroke="#474e54" stroke-width="1.3" />
 
-    <!-- Corner miter joint seam -->
     <line x1="268" y1="378" x2="283" y2="404" stroke="#3f464c" stroke-width="1.2" />
 
-    <!-- Structural aluminum rivets -->
     <g fill="#464d53" stroke="#c3cacd" stroke-width="0.45">
       <circle cx="603" cy="14" r="1.55" />
       <circle cx="613" cy="20" r="1.55" />
@@ -743,7 +733,6 @@
       <circle cx="174" cy="402" r="1.45" />
     </g>
 
-    <!-- Vintage casement latch clasp on slanted right sash -->
     <g id="ph-wf-window-clasp" transform="translate(432,206) rotate(-49.8)">
       <rect x="-15" y="-5" width="30" height="10" rx="2" fill="#6f777d" stroke="#2f353a" stroke-width="1" />
       <line x1="-10" y1="0" x2="-10" y2="0.1" stroke="#c9d0d4" stroke-width="1.8" stroke-linecap="round" />
@@ -752,42 +741,33 @@
       <circle cx="0" cy="0.5" r="2.2" fill="#4f565c" stroke="#cfd5d8" stroke-width="0.5" />
     </g>
 
-    <!-- Small metal cord headrail bracket pinned at top edge -->
     <g id="ph-wf-cord-bracket">
       <rect x="377" y="0" width="14" height="8" rx="1.2" fill="#828a90" stroke="#363c42" stroke-width="1" />
       <circle cx="384" cy="4" r="1.8" fill="#c7ced2" stroke="#33393e" stroke-width="0.6" />
     </g>
   </g>
 
-  <!-- 4. Static base of slanted open lined notebook (with cleanly exposed sheet under corner fold) -->
   <g id="ph-wf-notebook-base" transform="translate(582,368) rotate(-8)">
-    <!-- Soft grounding shadow -->
+
     <rect x="-161" y="-89" width="332" height="192" rx="4" fill="#6e6659" fill-opacity="0.22" filter="url(#ph-wf-crayon-shadow)" />
 
-    <!-- Hardcover charcoal linen border -->
     <rect x="-166" y="-96" width="332" height="192" rx="3" fill="#3a3e42" stroke="#24272a" stroke-width="1.2" />
 
-    <!-- Stacked page thickness edges -->
     <path d="M -160,90 L 160,90 L 160,-90 L 162,-87 L 162,92 L -158,92 Z" fill="#cfc7b7" />
     <line x1="-157" y1="91" x2="161" y2="91" stroke="#b3aa99" stroke-width="0.7" />
     <line x1="161" y1="-88" x2="161" y2="91" stroke="#b3aa99" stroke-width="0.7" />
 
-    <!-- Left spread page -->
     <path d="M -160,-90 L 0,-90 L 0,90 L -160,90 Z" fill="#f7f3ea" stroke="#d4ccbc" stroke-width="0.8" />
 
-    <!-- Right spread page: exposed secondary sheet underneath curled corner -->
     <path d="M 118,-90 L 160,-90 L 160,-48 Z" fill="#e6dfd1" stroke="#cbc3b2" stroke-width="0.7" />
     <line x1="128" y1="-77" x2="159" y2="-77" stroke="#c3cbd0" stroke-width="0.55" />
     <line x1="141" y1="-64" x2="159" y2="-64" stroke="#c3cbd0" stroke-width="0.55" />
     <line x1="154" y1="-51" x2="159" y2="-51" stroke="#c3cbd0" stroke-width="0.55" />
 
-    <!-- Main right spread page (clean diagonal cut where corner lifts) -->
     <path d="M 0,-90 L 118,-90 L 160,-48 L 160,90 L 0,90 Z" fill="#f8f4ec" stroke="#d4ccbc" stroke-width="0.8" />
 
-    <!-- Subtle paper fiber on notebook spread -->
     <rect x="-159" y="-89" width="318" height="178" fill="#8b7f6e" filter="url(#ph-wf-paper-grain)" opacity="0.65" />
 
-    <!-- Horizontal ruled lines on left page -->
     <g stroke="#c8d0d4" stroke-width="0.75">
       <line x1="-148" y1="-64" x2="-8" y2="-64" />
       <line x1="-148" y1="-51" x2="-8" y2="-51" />
@@ -801,10 +781,9 @@
       <line x1="-148" y1="53" x2="-8" y2="53" />
       <line x1="-148" y1="66" x2="-8" y2="66" />
     </g>
-    <!-- Muted vermilion margin line on left page -->
+
     <line x1="-130" y1="-89" x2="-130" y2="89" stroke="#d6a79c" stroke-width="0.7" stroke-opacity="0.75" />
 
-    <!-- Horizontal ruled lines on right page (clipped short of fold) -->
     <g stroke="#c8d0d4" stroke-width="0.75">
       <line x1="10" y1="-64" x2="143" y2="-64" />
       <line x1="10" y1="-51" x2="150" y2="-51" />
@@ -819,7 +798,6 @@
       <line x1="10" y1="66" x2="118" y2="66" />
     </g>
 
-    <!-- Spine gutter shade & center stitch dots -->
     <rect x="-26" y="-90" width="52" height="180" fill="url(#ph-wf-spine-grad)" />
     <line x1="0" y1="-90" x2="0" y2="90" stroke="#7d7669" stroke-width="0.85" stroke-opacity="0.6" />
     <g fill="#5b554b" fill-opacity="0.6">
@@ -828,10 +806,8 @@
       <rect x="-1" y="52" width="2" height="6" rx="0.6" />
     </g>
 
-    <!-- Tiny editorial index mark on left page top edge -->
     <text x="-124" y="-73" fill="#6f6a60" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="6.4" letter-spacing="0.14em">NO. 03 / DEC</text>
 
-    <!-- Minimal text ruler on right page bottom -->
     <g id="ph-wf-text-ruler">
       <line x1="14" y1="66" x2="112" y2="66" stroke="#3c4248" stroke-width="0.7" />
       <g stroke="#3c4248" stroke-width="0.65">
@@ -850,10 +826,9 @@
       <text x="14" y="57.5" fill="#23282d" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="7.2" letter-spacing="0.06em">WINTER FRAGMENTS</text>
     </g>
 
-    <!-- Tiny hand-carved vermilion / terracotta stamp seal with dry-ink edge -->
     <g id="ph-wf-stamp-seal" transform="translate(125,52)" filter="url(#ph-wf-stamp-ink)">
       <path d="M 1,0 L 21,0.6 C 22,1 22.2,20.5 21,21.5 L 0.8,22 C 0,21.2 -0.2,1.5 1,0 Z" fill="#b84a39" />
-      <!-- Dry ink notch cutouts & abstract window-grid motif -->
+
       <path d="M 3.4,3.6 L 18.6,3.6 L 18.6,18.4 L 3.4,18.4 Z" fill="none" stroke="#f8f4ec" stroke-width="1.05" stroke-dasharray="14 2 18 1.5 12" />
       <line x1="13.2" y1="3.6" x2="6.2" y2="18.4" stroke="#f8f4ec" stroke-width="1.35" />
       <line x1="3.4" y1="12.6" x2="18.6" y2="12.6" stroke="#f8f4ec" stroke-width="1.05" />
@@ -862,52 +837,46 @@
       <rect x="19.6" y="4.2" width="2.4" height="1.6" fill="#f8f4ec" fill-opacity="0.65" />
     </g>
 
-    <!-- Subtle faint graphite contact mark right beside pencil tip -->
     <path d="M -11,46 L -3,50.5" stroke="#2c3135" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.68" />
 
-    <!-- Wooden sharpened charcoal pencil leading eye toward right page -->
     <g id="ph-wf-charcoal-pencil" transform="translate(-138,-28) rotate(30.4)">
-      <!-- Soft grounding contact shadow -->
+
       <polygon points="1,4.5 138,6.5 147,3 137,0.5 0,0" fill="#5e574c" fill-opacity="0.26" />
-      <!-- End wooden cap & ferrule band -->
+
       <rect x="0" y="-3.8" width="6" height="7.6" rx="1" fill="#c1a27e" stroke="#36322d" stroke-width="0.6" />
       <rect x="6" y="-4" width="6.5" height="8" fill="#8f979d" stroke="#2b3035" stroke-width="0.6" />
       <line x1="9.2" y1="-3.8" x2="9.2" y2="3.8" stroke="#c8d0d4" stroke-width="0.6" />
-      <!-- Hexagonal matte charcoal-wood barrel -->
+
       <rect x="12.5" y="-4.1" width="106" height="2.7" fill="#51575b" />
       <rect x="12.5" y="-1.4" width="106" height="3.0" fill="#373c40" />
       <rect x="12.5" y="1.6" width="106" height="2.5" fill="#23272a" />
       <line x1="12.5" y1="-4.1" x2="118.5" y2="-4.1" stroke="#1f2326" stroke-width="0.6" />
       <line x1="12.5" y1="4.1" x2="118.5" y2="4.1" stroke="#1f2326" stroke-width="0.6" />
-      <!-- Freshly sharpened raw cedar wood cone -->
+
       <path d="M 118.5,-4.1 L 122,-3.2 L 120.5,0 L 122.2,2.8 L 118.5,4.1 L 140,0 Z" fill="#cfb088" stroke="#3c3124" stroke-width="0.5" />
       <path d="M 120.5,0 L 122.2,2.8 L 118.5,4.1 L 140,0 Z" fill="#aa865c" />
-      <!-- Crisp dark charcoal core tip -->
+
       <polygon points="139,-1.0 147,0 139,1.0" fill="#181b1e" />
     </g>
   </g>
 
-  <!-- 5. Oversized raw white stoneware cold mug (left-edge & sill cropped foreground) -->
   <g id="ph-wf-stoneware-mug">
-    <!-- Long dry-crayon contact shadow onto sill/desk -->
+
     <path d="M 6,466 C 84,480 184,492 258,488 C 232,464 176,448 118,448 Z" fill="#6d665b" fill-opacity="0.22" filter="url(#ph-wf-crayon-shadow)" />
 
-    <!-- Hand-thrown ceramic C-handle (true hollow profile) -->
     <path d="M 122,368 C 169,362 172,436 117,440" fill="none" stroke="#2e2b27" stroke-width="18.5" stroke-linecap="round" />
     <path d="M 122,368 C 169,362 172,436 117,440" fill="none" stroke="#e9e3d7" stroke-width="15.5" stroke-linecap="round" />
     <path d="M 122,372 C 161,368 164,432 118,435" fill="none" stroke="#cbc2b3" stroke-width="4.6" stroke-linecap="round" opacity="0.58" />
     <path d="M 123,365 C 165,360 168,426 121,434" fill="none" stroke="#f7f3eb" stroke-width="2.1" stroke-linecap="round" opacity="0.72" />
 
-    <!-- Mug outer cylinder body -->
     <path d="M -26,336 L -22,456 C -16,477 118,477 124,456 L 128,336 Z" fill="url(#ph-wf-mug-grad)" stroke="#2e2b27" stroke-width="1.5" />
 
-    <!-- Unglazed raw clay foot ring & stoneware iron speckles -->
     <g clip-path="url(#ph-wf-mug-body-clip)">
       <path d="M -28,452 C 18,464 88,464 132,452 L 132,482 L -28,482 Z" fill="#c2b7a5" />
       <path d="M -28,452 C 18,464 88,464 132,452" fill="none" stroke="#857b6c" stroke-width="0.9" stroke-opacity="0.7" />
-      <!-- Subtle cool reflection on lower-left facing cold glass -->
+
       <path d="M -26,336 L 26,336 L 22,468 L -26,468 Z" fill="#70808c" fill-opacity="0.08" />
-      <!-- Scattered raw stoneware speckles -->
+
       <g fill="#5b544c" fill-opacity="0.52">
         <circle cx="14" cy="378" r="1.05" />
         <circle cx="38" cy="392" r="0.85" />
@@ -926,15 +895,13 @@
       </g>
     </g>
 
-    <!-- Thick glazed rim lip & dark cold tea surface inside -->
     <ellipse cx="51" cy="336" rx="77" ry="18" fill="#f5f1e8" stroke="#2e2b27" stroke-width="1.5" />
     <ellipse cx="51" cy="337.5" rx="67" ry="12.5" fill="#2e2926" />
     <path d="M 10,337 C 28,331 58,331 82,334" fill="none" stroke="#626e78" stroke-width="1.4" stroke-opacity="0.55" stroke-linecap="round" />
   </g>
 
-  <!-- 6. MOTION ZONE 1: #zone-draft (falling leaf + blind cord/ring lag + curled corner) -->
   <g id="ph-zone-draft">
-    <!-- Falling dry sycamore leaf clipped strictly to night glass -->
+
     <g clip-path="url(#ph-wf-night-clip)">
       <g class="wf-leaf">
         <path d="M 0,-13 L 3,-5 L 12,-7 L 7,1 L 13,6 L 4,7 L 2,13 L 0,9 L -2,13 L -4,7 L -13,6 L -7,1 L -12,-7 L -3,-5 Z" fill="#8b563c" stroke="#231712" stroke-width="0.9" stroke-linejoin="round" />
@@ -942,7 +909,6 @@
       </g>
     </g>
 
-    <!-- Indoor venetian blind cord & phase-lagged metal pull ring (nested pivot keeps connection unbroken) -->
     <g class="wf-cord-sway">
       <line x1="382.9" y1="6" x2="382.9" y2="174" stroke="#474f56" stroke-width="1.5" />
       <line x1="384.6" y1="6" x2="384.6" y2="174" stroke="#dcd6ca" stroke-width="1.3" />
@@ -955,7 +921,6 @@
       </g>
     </g>
 
-    <!-- Curled top-right notebook corner & synchronized shadow (hinge locked on 45-degree fold line) -->
     <g transform="translate(582,368) rotate(-8)">
       <g transform="translate(139,-69) rotate(45)">
         <path class="wf-corner-shadow" d="M -29.7,0 C -21,18 -11,36 1,42 C 13,38 23,18 29.7,0 Z" fill="#5e574c" fill-opacity="0.24" />
@@ -964,9 +929,8 @@
     </g>
   </g>
 
-  <!-- 7. MOTION ZONE 2: #zone-steam-drops (4 varied dying steam wisps + 2 sliding droplets with trails) -->
   <g id="ph-zone-steam-drops">
-    <!-- 2 active condensation droplets sliding at staggered phases (0-3s & 3-6s) -->
+
     <g clip-path="url(#ph-wf-night-clip)">
       <line class="wf-trail-a" x1="248" y1="286" x2="248" y2="306" stroke="#d9e4ec" stroke-width="0.9" stroke-linecap="round" />
       <g class="wf-drop-a">
@@ -985,7 +949,6 @@
       </g>
     </g>
 
-    <!-- 4 dying steam wisps (differing in start X, curvature, stroke width, rise height, opacity, and phase) -->
     <g fill="none" stroke-linecap="round">
       <path class="wf-steam-1" d="M 22,334 C 10,304 38,278 18,244 C 4,218 24,198 16,178" stroke="#efe9de" stroke-width="1.6" />
       <path class="wf-steam-2" d="M 54,336 C 72,300 42,266 66,232 C 82,208 56,182 68,158" stroke="#f3eee6" stroke-width="1.1" />
@@ -994,21 +957,18 @@
     </g>
   </g>
 
-  <!-- 8. MOTION ZONE 3: #zone-still-time (minimal clock pendulum + blinking cursor; pairs with lamp breath) -->
   <g id="ph-zone-still-time">
-    <!-- Minimal hand-drawn round wall clock with held stop-motion pendulum -->
+
     <g id="ph-wf-wall-clock">
-      <!-- Subtle soft wall shadow for clock & pendulum -->
+
       <circle cx="709" cy="98" r="34" fill="#6f685c" fill-opacity="0.14" />
 
-      <!-- Quiet hanging pendulum (symmetric 6-step held swing over 6s) -->
       <g class="wf-pendulum">
         <line x1="706" y1="122" x2="706" y2="184" stroke="#45413b" stroke-width="1.25" />
         <circle cx="706" cy="186" r="6.4" fill="#b79b6f" stroke="#2c3035" stroke-width="1.15" />
         <circle cx="704" cy="184" r="1.4" fill="#e6d3ad" fill-opacity="0.85" />
       </g>
 
-      <!-- Minimal clock dial (zero numbers; 4 short ticks only) -->
       <circle cx="706" cy="94" r="34" fill="#f7f3eb" stroke="#2b3035" stroke-width="1.8" />
       <circle cx="706" cy="94" r="31.2" fill="none" stroke="#857e72" stroke-width="0.65" stroke-opacity="0.62" />
       <g stroke="#2b3035" stroke-width="1.5" stroke-linecap="round">
@@ -1017,13 +977,12 @@
         <line x1="706" y1="124" x2="706" y2="118.5" />
         <line x1="676" y1="94" x2="681.5" y2="94" />
       </g>
-      <!-- Two slender static clock hands (late winter night ~11:16) -->
+
       <line x1="706" y1="94" x2="697" y2="78" stroke="#23282d" stroke-width="1.75" stroke-linecap="round" />
       <line x1="706" y1="94" x2="727.5" y2="85.5" stroke="#23282d" stroke-width="1.15" stroke-linecap="round" />
       <circle cx="706" cy="94" r="2.2" fill="#23282d" />
     </g>
 
-    <!-- Crisp stop-motion blinking rectangular cursor (4 cycles of 1.5s in 6s) -->
     <g transform="translate(582,368) rotate(-8)">
       <rect class="wf-cursor" x="100" y="49" width="4.8" height="10.2" fill="#23282d" />
     </g>
@@ -1097,6 +1056,6 @@
   </div>
 </div>
 
-<script src="../blog.js" defer></script>
+<script src="../blog.js?v=15415d9f" defer></script>
 </body>
 </html>

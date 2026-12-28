@@ -470,8 +470,8 @@
       .psf-disp-b,
       .psf-sheen,
       .psf-lens-shadow,
-      [class^="psf-iso-"],
-      [class^="psf-arr-"] {
+      [class*="psf-iso-"],
+      [class*="psf-arr-"] {
         animation: none !important;
       }
       .psf-live-stroke {
