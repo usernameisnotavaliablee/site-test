@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN" data-search-url="../../search.json">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{PAGE_TITLE}}</title>
+<meta name="description" content="{{PAGE_DESC}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{PAGE_DESC}}">
+<meta property="og:type" content="article">
+<link rel="alternate" type="application/rss+xml" title="hzyyyyy Blog RSS" href="../../rss.xml">
+<script>
+(() => {
+  try {
+    const saved = localStorage.getItem('hzy_blog_theme');
+    if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+    else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
+  } catch (_) {}
+})();
+</script>
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand-group">
+      <a class="brand-mark" href="../../">hzyyyyy</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <a class="brand-section" href="../">Blog</a>
+    </div>
+    <nav class="header-actions" aria-label="博客工具栏">
+      <button class="nav-btn nav-btn-search" type="button" data-search-open aria-haspopup="dialog" aria-label="搜索文章">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <span class="nav-btn-label">搜索</span>
+        <span class="kbd-hint" aria-hidden="true">⌘K</span>
+      </button>
+      <a class="nav-link" href="../../rss.xml">RSS</a>
+      <button class="nav-btn" type="button" data-theme-toggle aria-label="切换主题"></button>
+    </nav>
+  </div>
+  <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+</header>
+
+<main class="post-page-wrap" id="main-content">
+  <a class="post-back" href="../">← 返回文章列表</a>
+
+  <header class="post-header reveal">
+    <div class="post-header-meta">
+      <span class="channel-tag">{{CHANNEL_LABEL}}</span>
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <time class="meta-date" datetime="{{DATE}}">{{DATE}}</time>
+      {{UPDATED_HTML}}
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <span class="meta-date">约 {{READ_MIN}} 分钟</span>
+    </div>
+    <h1 class="post-hero-title">{{TITLE}}</h1>
+    {{LEAD_HTML}}
+    {{TAGS_HTML}}
+  </header>
+
+  <div class="post-hero-cover reveal reveal-delay-1">
+    {{COVER_SVG}}
+  </div>
+
+  {{META_BAR_HTML}}
+
+  <div class="post-layout">
+    <aside class="post-rail" aria-label="文章目录与工具">
+      {{TOC_DESKTOP_HTML}}
+      <div class="rail-actions">
+        <button class="rail-action-btn" type="button" data-copy-link>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
+          <span>复制链接</span>
+        </button>
+        <button class="rail-action-btn" type="button" data-back-top>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          <span>回到顶部</span>
+        </button>
+      </div>
+    </aside>
+
+    <article class="prose" data-article-body>
+      {{TOC_MOBILE_HTML}}
+      {{TLDR_HTML}}
+      {{ARTICLE_HTML}}
+    </article>
+  </div>
+
+  {{PREV_NEXT_HTML}}
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">hzyyyyy</div>
+      <p class="footer-note">静态预渲染 · 本地 Markdown 归档</p>
+    </div>
+    <div class="footer-links">
+      <a href="../../">返回首页</a>
+      <a href="../">全部文章</a>
+      <a href="../../rss.xml">RSS 订阅</a>
+    </div>
+  </div>
+</footer>
+
+<div class="search-backdrop" data-search-backdrop hidden role="dialog" aria-modal="true" aria-label="搜索文章">
+  <div class="search-dialog">
+    <div class="search-input-row">
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input class="search-input" type="search" data-search-input aria-label="搜索文章" placeholder="搜索标题、摘要、标签或正文…" autocomplete="off" spellcheck="false">
+      <button class="search-close-btn" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+    <div class="search-results" data-search-results></div>
+    <div class="search-footer">
+      <span>↑↓ 选择</span>
+      <span>Enter 打开</span>
+      <span>Esc 关闭</span>
+    </div>
+  </div>
+</div>
+
+<script src="../blog.js" defer></script>
+</body>
+</html>

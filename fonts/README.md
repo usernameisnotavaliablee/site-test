@@ -10,3 +10,7 @@ pyftsubset fonts/source/MacintoshSkeletalFilled.otf --text=hzy --flavor=woff2 --
 ```
 
 `probe/extract_glyph.py` 单独读取 `source/MacintoshSkeletalVariable.otf` 的多个字重来计算中心线。运行网站无需执行该脚本。
+
+## 博客字体子集
+
+`web/anthropic-serif-regular.woff2` 与 `web/anthropic-serif-bold.woff2` 分别由 `source/A-full.ttf` 和 `source/A-bold.ttf` 经过 `python3 scripts/build_blog.py` 自动按需子集化生成，覆盖博客全部生成 HTML 的可见字符与动态界面文案。可使用 `python3 scripts/build_blog.py --skip-fonts` 跳过字体重新生成。

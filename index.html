@@ -21,11 +21,57 @@
   #fb .rim { stroke: #fff; opacity: .55; }   /* 垫在字下面、略宽一圈,充当高光边 */
   #fb .ink { stroke: #fff; opacity: .62; }
   @media (prefers-reduced-motion: reduce) { #fb .blob { animation: none; } }
+  /* ---- 右上角博客入口 ---- */
+  .site-nav {
+    position: fixed;
+    top: 24px;
+    right: 28px;
+    z-index: 10;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .site-nav.is-peek {
+    opacity: 0.52;
+    pointer-events: auto;
+  }
+  .site-nav.is-visible {
+    opacity: 0.88;
+    pointer-events: auto;
+  }
+  .site-nav a {
+    color: #6f6660;
+    text-decoration: none;
+    padding: 6px 2px;
+    border-bottom: 1px solid transparent;
+    transition: color 0.18s ease, border-color 0.18s ease;
+  }
+  .site-nav a:hover,
+  .site-nav a:focus-visible {
+    color: #141413;
+    border-bottom-color: #d97757;
+    outline: none;
+  }
+  .site-nav a:focus-visible {
+    outline: 2px solid #d97757;
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+  @media (max-width: 639px) {
+    .site-nav { top: 18px; right: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-nav { transition: none; }
+  }
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div id="fb"></div>
+<nav class="site-nav" aria-label="站点导航"><a href="./blog/">Blog</a></nav>
 <script>
 'use strict';
 // 路径数据来自 test-animation/hzyyyyy.html(由 MacintoshSkeletalVariable 字体还原的笔画中心线),路径与笔宽原样保留
@@ -591,6 +637,19 @@ const T_FREEZE = Q.get("t") !== null ? +Q.get("t") : null;     // 定格在正�
 const AT = Q.get("at") !== null ? +Q.get("at") : null;          // 定格在整条时间线(从加载算起)的第几秒
 const TH_PREVIEW = Q.get("th") !== null ? +Q.get("th") : null;  // 预览写完若干秒后的配色状态
 const introStart = CFG.LOAD_DELAY, nameStart = introStart + INTRO_DUR;
+const siteNav = document.querySelector(".site-nav");
+const isFreezeMode = AT !== null || T_FREEZE !== null || TH_PREVIEW !== null;
+if (siteNav && !isFreezeMode) {
+  if (REDUCED) {
+    siteNav.classList.add("is-visible");
+  } else {
+    setTimeout(() => siteNav.classList.add("is-peek"), 1200);
+    setTimeout(() => {
+      siteNav.classList.remove("is-peek");
+      siteNav.classList.add("is-visible");
+    }, Math.round((nameStart + WRITE_TOTAL) * 1000));
+  }
+}
 const t0 = performance.now();
 if (glOK) applyTheme(themeState(0)); else buildFallback();
 function frame(now) {

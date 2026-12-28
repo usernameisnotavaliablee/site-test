@@ -1,0 +1,580 @@
+'use strict';
+
+(() => {
+  const THEME_KEY = 'hzy_blog_theme';
+  const VIEW_KEY = 'hzy_blog_view';
+  const root = document.documentElement;
+  const searchUrl = root.dataset.searchUrl || '../search.json';
+
+  // ---- 主题切换（浅色 / 深色） ----
+  const themeBtn = document.querySelector('[data-theme-toggle]');
+  const sunIcon = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
+  const moonIcon = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>';
+
+  const syncThemeBtn = () => {
+    if (!themeBtn) return;
+    const isDark = root.dataset.theme === 'dark';
+    themeBtn.innerHTML = `${isDark ? sunIcon : moonIcon}<span class="nav-btn-label">${isDark ? '浅色' : '深色'}</span>`;
+    themeBtn.setAttribute('aria-label', isDark ? '切换为浅色主题' : '切换为深色主题');
+    themeBtn.setAttribute('title', isDark ? '切换为浅色主题（快捷键 t）' : '切换为深色主题（快捷键 t）');
+  };
+
+  const toggleTheme = () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+    syncThemeBtn();
+  };
+
+  if (themeBtn) {
+    syncThemeBtn();
+    themeBtn.addEventListener('click', toggleTheme);
+  }
+
+  const safeDecode = str => {
+    try { return decodeURIComponent(str); } catch (_) { return ''; }
+  };
+
+  const isTypingTarget = target => {
+    if (!target) return false;
+    const tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+  };
+
+  // ---- 列表页：分类筛选与视图切换 ----
+  const collection = document.querySelector('[data-post-collection]');
+  if (collection) {
+    const pills = Array.from(document.querySelectorAll('[data-filter-channel]'));
+    const items = Array.from(collection.querySelectorAll('[data-channel]'));
+    const featured = document.querySelector('[data-featured-section]');
+    const visibleCountEl = document.querySelector('[data-visible-count]');
+    const emptyEl = document.querySelector('[data-empty-state]');
+    const viewBtns = Array.from(document.querySelectorAll('[data-view-btn]'));
+
+    const applyView = view => {
+      const safeView = view === 'grid' ? 'grid' : 'list';
+      collection.dataset.view = safeView;
+      viewBtns.forEach(btn => {
+        const active = btn.dataset.viewBtn === safeView;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    };
+
+    try {
+      const savedView = localStorage.getItem(VIEW_KEY);
+      if (savedView === 'grid' || savedView === 'list') applyView(savedView);
+    } catch (_) {}
+
+    viewBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.viewBtn;
+        applyView(v);
+        try { localStorage.setItem(VIEW_KEY, v); } catch (_) {}
+      });
+    });
+
+    const applyFilter = (channel, updateHash = false) => {
+      const target = channel || 'all';
+      let count = 0;
+      pills.forEach(pill => {
+        const active = pill.dataset.filterChannel === target;
+        pill.classList.toggle('is-active', active);
+        pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      items.forEach(item => {
+        const match = target === 'all' || item.dataset.channel === target;
+        item.hidden = !match;
+        if (match) count += 1;
+      });
+      if (featured) {
+        featured.hidden = target !== 'all';
+      }
+      if (visibleCountEl) {
+        visibleCountEl.textContent = `${count} 篇`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = count > 0;
+      }
+      if (updateHash) {
+        const nextHash = target === 'all' ? '' : `#${encodeURIComponent(target)}`;
+        history.replaceState(null, '', nextHash || location.pathname + location.search);
+      }
+    };
+
+    pills.forEach(pill => {
+      pill.addEventListener('click', () => applyFilter(pill.dataset.filterChannel, true));
+    });
+
+    const postIndexEl = document.getElementById('post-index');
+    document.querySelectorAll('.editorial-band [data-jump-channel]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const ch = btn.dataset.jumpChannel;
+        if (!ch) return;
+        if (btn.tagName === 'A') e.preventDefault();
+        applyFilter(ch, true);
+        if (postIndexEl) {
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          postIndexEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    const initHash = safeDecode(location.hash.replace(/^#/, ''));
+    const validChannels = new Set(pills.map(p => p.dataset.filterChannel));
+    applyFilter(validChannels.has(initHash) ? initHash : 'all', false);
+  }
+
+  // ---- 动态海报：离开视口自动暂停与手动切换 ----
+  const posterHosts = Array.from(document.querySelectorAll('[data-poster-host]'));
+  if (posterHosts.length > 0 && 'IntersectionObserver' in window) {
+    const posterObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+      });
+    }, { threshold: 0.05 });
+    posterHosts.forEach(host => posterObserver.observe(host));
+  }
+
+  const syncPosterToggle = (btn, paused, updateText = true) => {
+    btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    btn.setAttribute('aria-label', paused ? '播放封面动画' : '暂停封面动画');
+    if (updateText) {
+      btn.textContent = paused ? '▶ 播放' : '❚❚ 暂停';
+    }
+  };
+
+  document.querySelectorAll('[data-poster-toggle]').forEach(btn => {
+    const host = btn.closest('[data-poster-host]');
+    if (!host) return;
+    syncPosterToggle(btn, host.classList.contains('is-paused'), !btn.textContent.trim());
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const paused = host.classList.toggle('is-paused');
+      syncPosterToggle(btn, paused, true);
+    });
+  });
+
+  // ---- 全局快捷键：t 切换主题 ----
+  document.addEventListener('keydown', e => {
+    if (e.isComposing || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (isTypingTarget(e.target)) return;
+    const activeModal = document.querySelector('[data-search-backdrop].is-open');
+    if (activeModal) return;
+    if (e.key.toLowerCase() === 't' && themeBtn) {
+      toggleTheme();
+    }
+  });
+
+  // ---- 文章页：阅读进度条 ----
+  const progressBar = document.querySelector('[data-reading-progress]');
+  const articleEl = document.querySelector('[data-article-body]');
+  if (progressBar && articleEl) {
+    let ticking = false;
+    const updateProgress = () => {
+      ticking = false;
+      const rect = articleEl.getBoundingClientRect();
+      const total = Math.max(1, articleEl.offsetHeight - window.innerHeight * 0.65);
+      const passed = Math.min(total, Math.max(0, -rect.top + 80));
+      progressBar.style.transform = `scaleX(${(passed / total).toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    updateProgress();
+  }
+
+  // ---- 文章页：目录当前章节高亮 ----
+  const tocLinks = Array.from(document.querySelectorAll('.toc-list a[href^="#"]'));
+  if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+    const headings = Array.from(document.querySelectorAll('.prose h2[id], .prose h3[id]'));
+    const setActiveToc = id => {
+      tocLinks.forEach(link => {
+        const active = link.getAttribute('href') === `#${id}`;
+        link.classList.toggle('is-active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const syncTocByScroll = () => {
+      if (headings.length === 0) return;
+      const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (nearBottom) {
+        setActiveToc(headings[headings.length - 1].id);
+        return;
+      }
+      let current = headings[0];
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top <= 130) current = h;
+        else break;
+      }
+      setActiveToc(current.id);
+    };
+    if (headings.length > 0) {
+      setActiveToc(headings[0].id);
+      const observer = new IntersectionObserver(entries => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) setActiveToc(visible[0].target.id);
+        else syncTocByScroll();
+      }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
+      headings.forEach(h => observer.observe(h));
+      window.addEventListener('scroll', syncTocByScroll, { passive: true });
+    }
+  }
+
+  // ---- 剪贴板复制 helper ----
+  const writeClipboard = async text => {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.setAttribute('aria-hidden', 'true');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    if (!ok) throw new Error('copy failed');
+  };
+
+  // ---- 代码块一键复制 ----
+  document.querySelectorAll('.code-copy-btn').forEach(btn => {
+    const origin = btn.textContent;
+    let timer = null;
+    btn.addEventListener('click', async () => {
+      const code = btn.closest('.code-block')?.querySelector('pre code');
+      if (!code) return;
+      clearTimeout(timer);
+      try {
+        await writeClipboard(code.textContent || '');
+        btn.textContent = '已复制';
+      } catch (_) {
+        btn.textContent = '复制失败';
+      }
+      timer = setTimeout(() => { btn.textContent = origin; }, 1600);
+    });
+  });
+
+  // ---- 复制文章链接与回到顶部 ----
+  const copyLinkBtn = document.querySelector('[data-copy-link]');
+  if (copyLinkBtn) {
+    const label = copyLinkBtn.querySelector('span') || copyLinkBtn;
+    const origin = label.textContent;
+    let timer = null;
+    copyLinkBtn.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try {
+        await writeClipboard(location.href.split('#')[0]);
+        label.textContent = '已复制链接';
+      } catch (_) {
+        label.textContent = '复制失败';
+      }
+      timer = setTimeout(() => { label.textContent = origin; }, 1600);
+    });
+  }
+
+  const backTopBtn = document.querySelector('[data-back-top]');
+  if (backTopBtn) {
+    backTopBtn.addEventListener('click', () => {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    });
+  }
+
+  // ---- 脚注内联气泡预览 ----
+  const fnRefs = Array.from(document.querySelectorAll('a.fn-ref'));
+  let closeFnPop = () => {};
+  if (fnRefs.length > 0) {
+    const pop = document.createElement('div');
+    pop.className = 'fn-popover';
+    pop.id = 'fn-popover-active';
+    pop.setAttribute('role', 'tooltip');
+    document.body.appendChild(pop);
+
+    let activeRef = null;
+    let hideTimer = null;
+    let openScrollY = 0;
+
+    const closePop = () => {
+      if (activeRef) activeRef.removeAttribute('aria-describedby');
+      pop.classList.remove('is-open');
+      activeRef = null;
+    };
+    closeFnPop = closePop;
+
+    const canHover = () => window.matchMedia('(hover: hover)').matches;
+
+    const showPop = ref => {
+      clearTimeout(hideTimer);
+      if (activeRef && activeRef !== ref) activeRef.removeAttribute('aria-describedby');
+      const targetId = ref.getAttribute('href')?.replace(/^#/, '');
+      if (!targetId) return;
+      const fnItem = document.getElementById(targetId);
+      if (!fnItem) return;
+      const clone = fnItem.cloneNode(true);
+      clone.querySelectorAll('.fn-back').forEach(el => el.remove());
+      pop.innerHTML = `<div class="fn-popover-head">注释 ${ref.textContent}</div><div>${clone.innerHTML}</div>`;
+      pop.classList.add('is-open');
+      activeRef = ref;
+      openScrollY = window.scrollY;
+      ref.setAttribute('aria-describedby', pop.id);
+
+      const r = ref.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      const left = Math.min(Math.max(12, r.left - pr.width / 2 + r.width / 2), window.innerWidth - pr.width - 12);
+      const aboveTop = r.top - pr.height - 10;
+      const rawTop = aboveTop > 12 ? aboveTop : r.bottom + 10;
+      const top = Math.max(12, Math.min(window.innerHeight - pr.height - 12, rawTop));
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    };
+
+    fnRefs.forEach(ref => {
+      ref.addEventListener('mouseenter', () => {
+        if (canHover()) showPop(ref);
+      });
+      ref.addEventListener('mouseleave', () => {
+        if (canHover()) hideTimer = setTimeout(closePop, 180);
+      });
+      ref.addEventListener('focus', () => showPop(ref));
+      ref.addEventListener('blur', () => {
+        hideTimer = setTimeout(closePop, 160);
+      });
+      ref.addEventListener('click', e => {
+        if ((!canHover() || window.innerWidth < 860) && activeRef !== ref) {
+          e.preventDefault();
+          showPop(ref);
+          return;
+        }
+        closePop();
+      });
+    });
+
+    pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    pop.addEventListener('mouseleave', () => { hideTimer = setTimeout(closePop, 160); });
+    document.addEventListener('click', e => {
+      if (activeRef && !pop.contains(e.target) && !activeRef.contains(e.target)) closePop();
+    });
+    window.addEventListener('scroll', () => {
+      if (activeRef && Math.abs(window.scrollY - openScrollY) > 120) closePop();
+    }, { passive: true });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && activeRef && !document.querySelector('[data-search-backdrop].is-open')) {
+        closePop();
+      }
+    });
+  }
+
+  // ---- 全站本地检索弹窗（⌘K / Ctrl+K / /） ----
+  const searchOpenBtn = document.querySelector('[data-search-open]');
+  const backdrop = document.querySelector('[data-search-backdrop]');
+  if (backdrop) {
+    const input = backdrop.querySelector('[data-search-input]');
+    const resultsEl = backdrop.querySelector('[data-search-results]');
+    const closeBtn = backdrop.querySelector('[data-search-close]');
+    let indexData = null;
+    let loadingPromise = null;
+    let selectedIdx = 0;
+    let currentMatches = [];
+    let lastFocused = null;
+
+    const escapeHtml = str => String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    const highlightText = (text, query) => {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return safe.replace(new RegExp(`(${escapedQ})`, 'ig'), '<mark>$1</mark>');
+    };
+
+    const resolvePostUrl = rawUrl => {
+      const cleaned = rawUrl.replace(/^\/+/, '');
+      try {
+        return new URL(cleaned, new URL(searchUrl, location.href)).href;
+      } catch (_) {
+        return cleaned;
+      }
+    };
+
+    const loadIndex = () => {
+      if (indexData) return Promise.resolve(indexData);
+      if (!loadingPromise) {
+        loadingPromise = fetch(searchUrl)
+          .then(res => {
+            if (!res.ok) throw new Error('index fetch failed');
+            return res.json();
+          })
+          .then(data => {
+            indexData = Array.isArray(data) ? data : [];
+            return indexData;
+          })
+          .catch(() => {
+            loadingPromise = null;
+            return null;
+          });
+      }
+      return loadingPromise;
+    };
+
+    const pickSnippet = (item, query) => {
+      const summary = item.summary || '';
+      const excerpt = item.excerpt || '';
+      if (!query) return summary || excerpt;
+      const lowerQ = query.toLowerCase();
+      if (summary.toLowerCase().includes(lowerQ)) return summary;
+      const pos = excerpt.toLowerCase().indexOf(lowerQ);
+      if (pos === -1) return summary || excerpt;
+      const start = Math.max(0, pos - 28);
+      const end = Math.min(excerpt.length, pos + query.length + 52);
+      return `${start > 0 ? '…' : ''}${excerpt.slice(start, end)}${end < excerpt.length ? '…' : ''}`;
+    };
+
+    const renderResults = (query, failed = false) => {
+      const q = query.trim();
+      const lower = q.toLowerCase();
+      if (failed) {
+        currentMatches = [];
+        resultsEl.innerHTML = '<div class="search-empty">索引载入失败，请稍后重试</div>';
+        return;
+      }
+      const list = indexData || [];
+      currentMatches = !lower
+        ? list
+        : list.filter(item => {
+            const hay = `${item.title} ${item.summary} ${item.channel_label} ${(item.tags || []).join(' ')} ${item.excerpt || ''}`.toLowerCase();
+            return hay.includes(lower);
+          });
+      selectedIdx = 0;
+      if (currentMatches.length === 0) {
+        resultsEl.innerHTML = `<div class="search-empty">${q ? '无匹配结果' : '暂无可检索文章'}</div>`;
+        return;
+      }
+      resultsEl.innerHTML = currentMatches.map((item, idx) => {
+        const snippet = pickSnippet(item, q);
+        return `<a class="search-result-item${idx === 0 ? ' is-selected' : ''}" href="${escapeHtml(resolvePostUrl(item.url))}" data-search-idx="${idx}">` +
+          `<div class="search-result-meta"><span class="search-result-channel">${escapeHtml(item.channel_label || item.channel)}</span><span>${escapeHtml(item.date)}</span></div>` +
+          `<div class="search-result-title">${highlightText(item.title, q)}</div>` +
+          `<div class="search-result-excerpt">${highlightText(snippet, q)}</div>` +
+          `</a>`;
+      }).join('');
+    };
+
+    const updateSelected = () => {
+      const nodes = resultsEl.querySelectorAll('.search-result-item');
+      nodes.forEach((node, i) => {
+        node.classList.toggle('is-selected', i === selectedIdx);
+        if (i === selectedIdx) node.scrollIntoView({ block: 'nearest' });
+      });
+    };
+
+    let hideSearchTimer = null;
+    const isSearchOpen = () => backdrop.classList.contains('is-open');
+
+    const openSearch = () => {
+      closeFnPop();
+      clearTimeout(hideSearchTimer);
+      lastFocused = document.activeElement;
+      backdrop.hidden = false;
+      requestAnimationFrame(() => backdrop.classList.add('is-open'));
+      document.body.style.overflow = 'hidden';
+      input.focus();
+      if (!indexData) {
+        resultsEl.innerHTML = '<div class="search-empty">正在载入索引…</div>';
+      }
+      loadIndex().then(data => renderResults(input.value, data === null));
+    };
+
+    const closeSearch = () => {
+      backdrop.classList.remove('is-open');
+      document.body.style.overflow = '';
+      clearTimeout(hideSearchTimer);
+      hideSearchTimer = setTimeout(() => {
+        if (!isSearchOpen()) backdrop.hidden = true;
+      }, 180);
+      if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    };
+
+    const getFocusableInModal = () => Array.from(
+      backdrop.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(el => el.offsetParent !== null);
+
+    if (searchOpenBtn) searchOpenBtn.addEventListener('click', openSearch);
+    if (closeBtn) closeBtn.addEventListener('click', closeSearch);
+    backdrop.addEventListener('click', e => {
+      if (e.target === backdrop) closeSearch();
+    });
+    input.addEventListener('input', () => renderResults(input.value));
+    input.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (currentMatches.length > 0) {
+          selectedIdx = (selectedIdx + 1) % currentMatches.length;
+          updateSelected();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (currentMatches.length > 0) {
+          selectedIdx = (selectedIdx - 1 + currentMatches.length) % currentMatches.length;
+          updateSelected();
+        }
+      } else if (e.key === 'Enter' && currentMatches.length > 0) {
+        e.preventDefault();
+        location.href = resolvePostUrl(currentMatches[selectedIdx].url);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeSearch();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (isSearchOpen()) closeSearch();
+        else openSearch();
+        return;
+      }
+      if (isSearchOpen()) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeSearch();
+          return;
+        }
+        if (e.key === 'Tab') {
+          const focusables = getFocusableInModal();
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
+      if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        openSearch();
+      }
+    });
+  }
+})();
