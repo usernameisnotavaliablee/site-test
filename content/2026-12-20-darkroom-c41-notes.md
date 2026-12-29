@@ -1,5 +1,6 @@
 ---
 title: C-41 彩色负片居家恒温冲洗记录
+title_break: 居家
 slug: darkroom-c41-notes
 date: 2026-12-20
 channel: photo
@@ -9,6 +10,7 @@ camera: Sony NEX-5T
 lens: E 16-50mm
 film: 135 Color Negative
 process: C-41 · 38℃
+illustration: film
 cover_motif: horizon
 cover_poster: posters/darkroom-c41-notes.svg
 ---

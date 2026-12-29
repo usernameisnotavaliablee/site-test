@@ -15,7 +15,6 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
-from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -62,14 +61,6 @@ DYNAMIC_UI_CHARS = (
     "“”‘’—…·「」『』《》（）、：；？！，。℃±×÷→←↑↓⌘＋－"
 )
 
-CHANNEL_DESCRIPTIONS: Dict[str, Tuple[str, str, str]] = {
-    "tech": ("01 / Engineering", "工程与渲染", "拆解距离场着色器、协议分析、工具链设计与可复现实现。"),
-    "writing": ("02 / Writing", "文字归档", "安静纸面上的短篇随笔、俳句与零散夜间记录。"),
-    "photo": ("03 / Darkroom", "胶片与暗房", "记录恒温冲洗工艺、显影时间表与去色罩扫描基线。"),
-    "notes": ("04 / Notes", "设计备忘", "样式标本、终端调优与日常实验参数摘录。"),
-}
-
-
 @dataclass
 class Post:
     slug: str
@@ -88,6 +79,7 @@ class Post:
     cover_poster: str
     photo_meta: List[Tuple[str, str]]
     body_md: str
+    title_break: str = ""
     body_html: str = ""
     plain_text: str = ""
     toc: List[Tuple[int, str, str]] = field(default_factory=list)
@@ -550,14 +542,14 @@ class MarkdownRenderer:
             else:
                 aligns.append("")
         ths = "".join(
-            f"<th{aligns[i] if i < len(aligns) else ''}>{self._render_inline(cell)}</th>"
+            f"<th scope=\"col\"{aligns[i] if i < len(aligns) else ''}>{self._render_inline(cell)}</th>"
             for i, cell in enumerate(headers)
         )
         rows_html: List[str] = []
         for row_line in body_lines:
             cells = self._split_table_row(row_line)
             tds = "".join(
-                f"<td{aligns[i] if i < len(aligns) else ''}>{self._render_inline(cells[i] if i < len(cells) else '')}</td>"
+                f"<td data-label=\"{esc(headers[i])}\"{aligns[i] if i < len(aligns) else ''}>{self._render_inline(cells[i] if i < len(cells) else '')}</td>"
                 for i in range(len(headers))
             )
             rows_html.append(f"<tr>{tds}</tr>")
@@ -1124,6 +1116,7 @@ def load_posts() -> List[Post]:
                 cover_poster=cover_poster,
                 photo_meta=photo_meta,
                 body_md=body,
+                title_break=str(meta.get('title_break', '')),
                 body_html=body_html,
                 plain_text=plain,
                 toc=renderer.toc,
@@ -1158,7 +1151,7 @@ def render_template(template: str, replacements: Dict[str, str]) -> str:
 
 def footer_signature() -> str:
     """从首页取回笔迹与字母分段，保证页脚和开场共用同一份字形。"""
-    home = (ROOT / "index.html").read_text(encoding="utf-8")
+    home = (ROOT / "stage/glass.js").read_text(encoding="utf-8")
 
     def constant(name: str):
         match = re.search(rf"^const {name}\s*=\s*(.+?);", home, re.MULTILINE)
@@ -1198,38 +1191,6 @@ def build_cover_markup(post: Post, prefix: str, scope_prefix: str) -> str:
     return f'<div class="poster-host" data-poster-host>{scoped_svg}</div>'
 
 
-def build_channel_band(counts: Dict[str, int]) -> str:
-    active_keys = [k for k in ("tech", "writing", "photo", "notes") if counts.get(k, 0) > 0]
-    if not active_keys:
-        return ""
-    cards: List[str] = []
-    for key in active_keys:
-        index_label, title, desc = CHANNEL_DESCRIPTIONS[key]
-        cards.append(
-            f'<button class="band-card" type="button" data-jump-channel="{esc(key)}">'
-            '<div class="band-card-meta">'
-            f'<span class="band-card-index">{esc(index_label)}</span>'
-            f'<span>{esc(CHANNELS[key])}</span>'
-            '</div>'
-            f'<h2 class="band-card-title">{esc(title)}</h2>'
-            f'<p class="band-card-desc">{esc(desc)}</p>'
-            '<div class="band-card-foot">'
-            f'<span>{counts[key]} 篇</span>'
-            '<span class="band-card-arrow" aria-hidden="true">→</span>'
-            '</div>'
-            '</button>'
-        )
-    grid_cls = "band-grid band-grid-3" if len(active_keys) == 3 else "band-grid"
-    return (
-        '<section class="editorial-band" aria-label="按领域浏览">'
-        '<div class="editorial-band-inner">'
-        '<h2 class="band-title">按领域浏览</h2>'
-        f'<div class="{grid_cls}">{"".join(cards)}</div>'
-        '</div>'
-        '</section>'
-    )
-
-
 def build_index_page(
     posts: List[Post],
     template: str,
@@ -1263,7 +1224,6 @@ def build_index_page(
     for p in posts:
         counts[p.channel] = counts.get(p.channel, 0) + 1
 
-    channel_band_html = build_channel_band(counts)
 
     pills: List[str] = [
         f'<button class="filter-pill is-active" type="button" data-filter-channel="all" aria-pressed="true">'
@@ -1286,8 +1246,18 @@ def build_index_page(
                 f'<img class="card-poster-img" src="./posters/{esc(p.slug)}.svg?v={poster_vers[p.slug]}" '
                 'width="800" height="500" alt="" aria-hidden="true" loading="lazy" decoding="async">'
             )
+        corner = ""
+        if p.illustration == "glass-writing":
+            glass = (TEMPLATES_DIR / "illustrations/glass-writing.svg").read_text(encoding="utf-8")
+            corner = f'<span class="glass-corner">{scope_svg_ids(glass, f"j{idx}-")}</span>'
+        elif p.illustration:
+            small = (TEMPLATES_DIR / "illustrations" / f"{p.illustration}.svg").read_text(encoding="utf-8")
+            corner = small.strip().replace('film-window', f'film-window-{idx}')
+        else:
+            corner = f'<div class="poster-corner">{cover}</div>'
+        pin = ' data-featured-copy' if p is featured_post else ''
         entries_html.append(
-            f'<article class="post-item" data-channel="{esc(p.channel)}">'
+            f'<article class="post-item" data-channel="{esc(p.channel)}"{pin}>'
             f'<a class="post-link" href="./{esc(p.slug)}/">'
             f'<div class="card-cover">{cover}</div>'
             '<div class="post-meta-top">'
@@ -1298,12 +1268,11 @@ def build_index_page(
             f'<h2 class="post-title">{esc(p.title)}</h2>'
             f'<p class="post-summary">{esc(p.summary)}</p>'
             '</div>'
-            '<span class="post-arrow" aria-hidden="true">→</span>'
+            f'{corner}<span class="post-arrow" aria-hidden="true">→</span>'
             '</a>'
             '</article>'
         )
 
-    updated_date = posts[0].date if posts else datetime.now().strftime("%Y-%m-%d")
     return render_template(
         template,
         {
@@ -1311,9 +1280,8 @@ def build_index_page(
             "PAGE_TITLE": esc(BLOG_TITLE),
             "PAGE_DESC": esc(BLOG_DESC),
             "TOTAL_COUNT": str(len(posts)),
-            "UPDATED_DATE": updated_date,
             "FEATURED_HTML": featured_html,
-            "CHANNEL_BAND_HTML": channel_band_html,
+            "JOURNAL_ICON": (TEMPLATES_DIR / "illustrations/paper.svg").read_text(encoding="utf-8").strip(),
             "FILTER_PILLS_HTML": "\n        ".join(pills),
             "POST_LIST_HTML": "\n      ".join(entries_html),
         },
@@ -1357,12 +1325,20 @@ def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[P
         # 文章题图单独加载。列表卡片继续使用横向封面。
         name = post.illustration
         icon = (TEMPLATES_DIR / "illustrations" / f"{name}.svg").read_text(encoding="utf-8")
-        version = hashlib.sha256((BLOG_DIR / f"{name}.js").read_bytes()).hexdigest()[:8]
-        illustration_html = (
-            '<button class="post-illustration" type="button" aria-label="播放题图动画" disabled>'
-            f'{icon.strip()}</button>'
-        )
-        illustration_script = f'<script src="../{name}.js?v={version}" defer></script>'
+        script = BLOG_DIR / f"{name}.js"
+        if script.is_file():
+            version = hashlib.sha256(script.read_bytes()).hexdigest()[:8]
+            illustration_script = f'<script src="../{name}.js?v={version}" defer></script>'
+            illustration_html = (
+                '<button class="post-illustration" type="button" aria-label="播放题图动画" disabled>'
+                f'{icon.strip()}</button>'
+            )
+        else:
+            label = {"film": "走片动画", "winter": "窗边动画"}.get(name, "题图动画")
+            illustration_html = (
+                f'<button class="post-illustration ink-tile" type="button" data-illustration="{label}" '
+                f'aria-label="播放{label}" disabled>{icon.strip()}</button>'
+            )
     else:
         cover = build_cover_markup(post, "../../", "ph-")
         cover_html = f'<div class="post-hero-cover reveal reveal-delay-1">{cover}</div>'
@@ -1383,13 +1359,18 @@ def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[P
         )
     prev_next_html = f'<nav class="prev-next" aria-label="相邻文章">{pn_left}{pn_right}</nav>' if (prev_post or next_post) else ""
 
+    # 可选的语义断行仅影响视觉标题，索引、检索和分享元数据始终使用原文。
+    heading = esc(post.title)
+    if post.title_break and post.title_break in post.title:
+        left, right = post.title.split(post.title_break, 1)
+        heading = f'<span>{esc(left)}</span><wbr><span>{esc(post.title_break + right)}</span>'
     return render_template(
         template,
         {
             "ASSET_VER": asset_ver,
             "PAGE_TITLE": esc(f"{post.title} — hzyyyyy"),
             "PAGE_DESC": esc(post.summary or BLOG_DESC),
-            "TITLE": esc(post.title),
+            "TITLE": heading,
             "CHANNEL_LABEL": esc(CHANNELS[post.channel]),
             "DATE": esc(post.date),
             "UPDATED_HTML": updated_html,
@@ -1419,7 +1400,7 @@ def build_search_index(posts: List[Post]) -> str:
             "channel_label": CHANNELS[p.channel],
             "summary": p.summary,
             "tags": p.tags,
-            "excerpt": p.plain_text[:280],
+            "excerpt": p.plain_text,
         }
         for p in posts
     ]
@@ -1532,7 +1513,7 @@ def clean_old_posters(active_slugs: set[str]) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="构建 hzyyyyy 静态博客与字体子集")
+    parser = argparse.ArgumentParser(description="构建 hzyyyyy 个人站、博客与字体子集")
     parser.add_argument("--skip-fonts", action="store_true", help="跳过 WOFF2 字体子集化")
     args = parser.parse_args()
 
@@ -1541,6 +1522,11 @@ def main() -> None:
     index_tpl = (TEMPLATES_DIR / "blog-index.html").read_text(encoding="utf-8")
     post_tpl = (TEMPLATES_DIR / "blog-post.html").read_text(encoding="utf-8")
 
+    # 直接双击 HTML 时浏览器不允许 fetch(file:)，内嵌同一份只读索引。
+    search_data = build_search_index(posts).replace("<", "\\u003c")
+    offline = f'<script type="application/json" id="offline-search">{search_data}</script>'
+    index_tpl = index_tpl.replace("{{OFFLINE}}", offline)
+    post_tpl = post_tpl.replace("{{OFFLINE}}", offline)
     index_tpl = index_tpl.replace("{{FOOTER_SIGNATURE}}", signature)
     post_tpl = post_tpl.replace("{{FOOTER_SIGNATURE}}", signature)
 
@@ -1549,6 +1535,10 @@ def main() -> None:
         asset_path = BLOG_DIR / asset_name
         if asset_path.is_file():
             h.update(asset_path.read_bytes())
+    for directory in ("assets", "stage"):
+        for asset in sorted((ROOT / directory).rglob("*")):
+            if asset.suffix in {".js", ".css"}:
+                h.update(asset.read_bytes())
     asset_ver = h.hexdigest()[:8]
 
     BLOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -1583,6 +1573,11 @@ def main() -> None:
     (ROOT / "search.json").write_text(build_search_index(posts), encoding="utf-8")
     print(f"build {len(posts)} posts -> blog/, search.json")
 
+    if __package__:
+        from .portfolio import build_portfolio
+    else:
+        from portfolio import build_portfolio
+    generated_docs.extend(build_portfolio(posts, signature, asset_ver))
     if not args.skip_fonts:
         subset_fonts(generated_docs)
 

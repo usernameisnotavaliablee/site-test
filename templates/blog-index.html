@@ -19,15 +19,16 @@
   } catch (_) {}
 })();
 </script>
-<link rel="preload" href="../fonts/web/anthropic-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./blog.css?v={{ASSET_VER}}">
+<link rel="stylesheet" href="../assets/ink.css?v={{ASSET_VER}}">
+<noscript><style>.reveal { opacity: 1; animation: none; } .header-actions, .view-switch, .filter-bar { display: none; } .featured-section:hover .featured-card { transform: none; transition: none; }</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
 <header class="site-header">
   <div class="header-inner">
     <div class="brand-group">
-      <a class="brand-mark" href="../">hzyyyyy</a>
+      <a class="brand-mark" href="../#works">hzyyyyy</a>
       <span class="brand-sep" aria-hidden="true">/</span>
       <a class="brand-section" href="./">Blog</a>
     </div>
@@ -40,86 +41,38 @@
   </div>
 </header>
 
-<main id="main-content">
-  <div class="index-wrap index-wrap-top">
-    <section class="masthead reveal" aria-labelledby="blog-title">
-      <h1 class="masthead-title" id="blog-title">Blog</h1>
-      <div class="masthead-aside">
-        <p class="masthead-desc">记录图形渲染、工程拆解、暗房冲洗参数与零散短文。</p>
-        <div class="masthead-meta">
-          <span>{{TOTAL_COUNT}} 篇文章</span>
-          <span>{{UPDATED_DATE}} 更新</span>
-        </div>
+<main id="main-content" class="journal">
+  <aside class="journal-rail" aria-labelledby="blog-title">
+    <div class="journal-heading">
+      <div class="paper-mark">{{JOURNAL_ICON}}</div>
+      <h1 id="blog-title">Blog</h1>
+    </div>
+    <div class="filter-bar">
+      <div class="pill-group" role="group" aria-label="按栏目筛选">
+        {{FILTER_PILLS_HTML}}
       </div>
-    </section>
-
+    </div>
+  </aside>
+  <div class="journal-body">
+    <div class="index-tools">
+      <h2 data-journal-title>文章</h2>
+      <span class="sr-only" data-visible-count aria-live="polite">{{TOTAL_COUNT}} 篇</span>
+      <div class="view-switch" role="group" aria-label="视图切换">
+        <button class="view-btn is-active" type="button" data-view-btn="grid" aria-label="卡片" aria-pressed="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>
+        </button>
+        <button class="view-btn" type="button" data-view-btn="list" aria-label="列表" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 4h3m2 0h13M1 10h3m2 0h13M1 16h3m2 0h13"/></svg>
+        </button>
+      </div>
+    </div>
     {{FEATURED_HTML}}
-  </div>
-
-  {{CHANNEL_BAND_HTML}}
-
-  <div class="index-wrap index-wrap-bottom">
-    <section id="post-index" aria-label="文章索引">
-      <div class="filter-bar">
-        <div class="pill-group" role="group" aria-label="按频道筛选">
-          {{FILTER_PILLS_HTML}}
-        </div>
-        <div class="toolbar-right">
-          <span class="visible-count" data-visible-count aria-live="polite">{{TOTAL_COUNT}} 篇</span>
-          <div class="view-switch" role="group" aria-label="视图切换">
-            <button class="view-btn is-active" type="button" data-view-btn="list" aria-pressed="true">列表</button>
-            <button class="view-btn" type="button" data-view-btn="grid" aria-pressed="false">卡片</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="post-collection" data-post-collection data-view="list">
-        {{POST_LIST_HTML}}
-      </div>
-
-      <p class="empty-state" data-empty-state hidden aria-live="polite">该频道暂无文章。</p>
-    </section>
-    <script>
-    (() => {
-      try {
-        const col = document.querySelector('[data-post-collection]');
-        try {
-          const rawHash = decodeURIComponent(location.hash.replace(/^#/, ''));
-          const pills = Array.from(document.querySelectorAll('[data-filter-channel]'));
-          if (rawHash && rawHash !== 'all' && pills.some((btn) => btn.dataset.filterChannel === rawHash)) {
-            pills.forEach((btn) => {
-              const active = btn.dataset.filterChannel === rawHash;
-              btn.classList.toggle('is-active', active);
-              btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
-            let count = 0;
-            document.querySelectorAll('[data-post-collection] [data-channel]').forEach((item) => {
-              const match = item.dataset.channel === rawHash;
-              item.hidden = !match;
-              if (match) count += 1;
-            });
-            const featured = document.querySelector('[data-featured-section]');
-            if (featured) featured.hidden = true;
-            const visibleCount = document.querySelector('[data-visible-count]');
-            if (visibleCount) visibleCount.textContent = `${count} 篇`;
-            const emptyState = document.querySelector('[data-empty-state]');
-            if (emptyState) emptyState.hidden = count > 0;
-          }
-        } catch (_) {}
-        if (localStorage.getItem('hzy_blog_view') === 'grid') {
-          if (col) col.dataset.view = 'grid';
-          document.querySelectorAll('[data-view-btn]').forEach((btn) => {
-            const active = btn.dataset.viewBtn === 'grid';
-            btn.classList.toggle('is-active', active);
-            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-          });
-        }
-      } catch (_) {}
-    })();
-    </script>
+    <div class="post-collection" data-post-collection data-view="grid">
+      {{POST_LIST_HTML}}
+    </div>
+    <p data-empty-state hidden>还没有文章。</p>
   </div>
 </main>
-
 <footer class="site-footer">
   {{FOOTER_SIGNATURE}}
 </footer>
@@ -141,5 +94,7 @@
 </div>
 
 <script src="./blog.js?v={{ASSET_VER}}" defer></script>
+{{OFFLINE}}
+<script src="../assets/ink.js?v={{ASSET_VER}}" defer></script>
 </body>
 </html>

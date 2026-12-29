@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ink-drawing" data-sketch="paper" viewBox="0 0 144 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 41L11 43L10 116Q31 111 70 121Q99 111 134 112L133 37L129 37"/>
+  <path fill="var(--sheet)" d="M70 112Q44 102 18 107L19 33C38 31 59 33 70 42C88 29 111 29 126 30L127 105Q92 103 70 112Z"/>
+  <path d="M70 42L70 112M31 54Q46 52 58 59M31 67Q45 66 56 70M31 80L48 81"/>
+  <path data-part="line1" pathLength="1" d="M80 56Q94 50 111 51"/>
+  <path data-part="line2" pathLength="1" d="M81 70Q92 65 113 66"/>
+  <path data-part="line3" pathLength="1" d="M81 82Q92 78 102 79"/>
+  <path data-part="page" fill="var(--paint)" stroke="var(--paint)" stroke-width="2" d="M72 41Q84 20 93 17L95 84Q80 93 72 110Z"/>
+  <path data-part="edge" stroke-width="3.1" d="M70 41Q81 22 93 16L95 84Q82 91 70 111"/>
+</svg>

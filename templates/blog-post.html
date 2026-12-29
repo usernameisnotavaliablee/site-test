@@ -19,15 +19,16 @@
   } catch (_) {}
 })();
 </script>
-<link rel="preload" href="../../fonts/web/anthropic-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../blog.css?v={{ASSET_VER}}">
+<link rel="stylesheet" href="../../assets/ink.css?v={{ASSET_VER}}">
+<noscript><style>.reveal { opacity: 1; animation: none; } .header-actions, .code-copy-btn { display: none; } .fn-popover[hidden] { display: block; position: static; margin-block: 12px; width: auto; box-shadow: none; }</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
 <header class="site-header">
   <div class="header-inner">
     <div class="brand-group">
-      <a class="brand-mark" href="../../">hzyyyyy</a>
+      <a class="brand-mark" href="../../#works">hzyyyyy</a>
       <span class="brand-sep" aria-hidden="true">/</span>
       <a class="brand-section" href="../">Blog</a>
     </div>
@@ -100,5 +101,7 @@
 
 <script src="../blog.js?v={{ASSET_VER}}" defer></script>
 {{ILLUSTRATION_SCRIPT}}
+{{OFFLINE}}
+<script src="../../assets/ink.js?v={{ASSET_VER}}" defer></script>
 </body>
 </html>

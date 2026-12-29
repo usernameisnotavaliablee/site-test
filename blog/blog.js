@@ -8,8 +8,9 @@
 
   // file: 预览时，目录链接也要能直接打开对应的静态 HTML。
   if (location.protocol === 'file:') {
-    document.querySelectorAll('a[href^="."][href$="/"]').forEach(link => {
-      link.href += 'index.html';
+    document.querySelectorAll('a[href^="."]').forEach(link => {
+      const url = new URL(link.href);
+      if (url.pathname.endsWith('/')) { url.pathname += 'index.html'; link.href = url.href; }
     });
   }
 
@@ -146,14 +147,15 @@
       });
     });
 
-    const filterBar = document.querySelector('.filter-bar');
+    const heading = document.querySelector('[data-journal-title]');
 
-    const applyFilter = (channel, updateHash = false, compensateScroll = false) => {
+    const applyFilter = (channel, updateHash = false) => {
       const target = channel || 'all';
-      const beforeTop = compensateScroll && filterBar ? filterBar.getBoundingClientRect().top : 0;
+
       let count = 0;
       pills.forEach(pill => {
         const active = pill.dataset.filterChannel === target;
+        if (active && heading) heading.textContent = target === 'all' ? '文章' : pill.firstChild.textContent.trim();
         pill.classList.toggle('is-active', active);
         pill.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
@@ -175,37 +177,17 @@
         const nextHash = target === 'all' ? '' : `#${encodeURIComponent(target)}`;
         history.replaceState(null, '', nextHash || location.pathname + location.search);
       }
-      if (compensateScroll && filterBar) {
-        const afterTop = filterBar.getBoundingClientRect().top;
-        if (Math.abs(afterTop - beforeTop) > 1) {
-          window.scrollBy({ top: afterTop - beforeTop, behavior: 'instant' });
-        }
-      }
+      if (updateHash) window.scrollTo({ top: 0, behavior: 'instant' });
     };
 
-    pills.forEach(pill => {
-      pill.addEventListener('click', () => applyFilter(pill.dataset.filterChannel, true, true));
-    });
-
-    const postIndexEl = document.getElementById('post-index');
-    document.querySelectorAll('.editorial-band [data-jump-channel]').forEach(btn => {
-      btn.addEventListener('click', e => {
-        const ch = btn.dataset.jumpChannel;
-        if (!ch) return;
-        if (btn.tagName === 'A') e.preventDefault();
-        applyFilter(ch, true, false);
-        if (postIndexEl) {
-          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          requestAnimationFrame(() => {
-            postIndexEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-          });
-        }
-      });
-    });
-
-    const initHash = safeDecode(location.hash.replace(/^#/, ''));
+    pills.forEach(pill => pill.addEventListener('click', () => applyFilter(pill.dataset.filterChannel, true)));
     const validChannels = new Set(pills.map(p => p.dataset.filterChannel));
-    applyFilter(validChannels.has(initHash) ? initHash : 'all', false, false);
+    function readChannel() {
+      const key = safeDecode(location.hash.slice(1));
+      applyFilter(validChannels.has(key) ? key : 'all');
+    }
+    readChannel();
+    window.addEventListener('hashchange', readChannel);
   }
 
   // ---- 动态海报：离开视口自动暂停 ----
@@ -588,7 +570,9 @@
     const resolvePostUrl = rawUrl => {
       const cleaned = rawUrl.replace(/^\/+/, '');
       try {
-        return new URL(cleaned, new URL(searchUrl, location.href)).href;
+        const target = new URL(cleaned, new URL(searchUrl, location.href));
+        if (target.protocol === 'file:' && target.pathname.endsWith('/')) target.pathname += 'index.html';
+        return target.href;
       } catch (_) {
         return cleaned;
       }
@@ -597,11 +581,14 @@
     const loadIndex = () => {
       if (indexData) return Promise.resolve(indexData);
       if (!loadingPromise) {
-        loadingPromise = fetch(searchUrl)
-          .then(res => {
-            if (!res.ok) throw new Error('index fetch failed');
-            return res.json();
-          })
+        const embedded = document.getElementById('offline-search');
+        const local = () => JSON.parse(embedded.textContent);
+        loadingPromise = (embedded && location.protocol === 'file:'
+          ? Promise.resolve().then(local)
+          : fetch(searchUrl).then(res => {
+              if (!res.ok) throw new Error('index fetch failed');
+              return res.json();
+            }).catch(local))
           .then(data => {
             indexData = Array.isArray(data)
               ? data.map(item => ({

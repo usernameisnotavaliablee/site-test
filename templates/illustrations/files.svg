@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ink-drawing" data-sketch="files" viewBox="0 0 144 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="var(--sheet)" d="M19 115Q14 79 13 36L51 35L61 46Q96 43 123 45L126 106Z"/>
+  <g data-part="folio-back">
+    <path fill="var(--paint)" stroke="none" d="M49 26L110 14L122 81L64 91Z"/>
+    <path d="M50 29L107 17L119 69"/>
+    <path stroke-width="3.1" d="M65 39L97 32M67 48L89 43"/>
+  </g>
+  <g data-part="folio-top">
+    <path fill="var(--sheet)" d="M34 39L81 31L95 44L101 99L40 109Q39 76 34 39Z"/>
+    <path d="M82 33L82 47L95 44M49 56L74 52M50 65L64 63"/>
+  </g>
+  <path data-part="lip" fill="var(--sheet)" d="M19 115Q29 85 35 69Q72 66 132 64L119 112Q63 117 19 115Z"/>
+  <g data-part="bars" stroke-width="5.1">
+    <path data-part="bar1" pathLength="1" d="M50 82L104 79"/>
+    <path data-part="bar2" pathLength="1" stroke="var(--key-ink)" d="M48 91L84 89"/>
+    <path data-part="bar3" pathLength="1" d="M45 101L67 100"/>
+  </g>
+</svg>

@@ -1,0 +1,124 @@
+@font-face { font-family: A; src: url(../fonts/web/a.woff2) format("woff2"); font-display: block; }
+@font-face {
+  font-family: "Cascadia Mono";
+  src: url(../fonts/web/cascadia-mono-latin.woff2) format("woff2");
+  font-weight: 200 700;
+  font-display: block;
+}
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* ---- 降级版(没有 WebGL2 时):CSS 弥散色团 + 半透明磨砂字 ---- */
+  #fb { display: none; position: absolute; inset: 0; overflow: hidden; }
+  body.fallback #gl { display: none; }
+  body.fallback #fb { display: block; }
+  #fb .blob { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+    animation: drift 28s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate(14vw, -10vh) scale(1.12); } }
+  #fb svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: visible; }
+  /* 不透明度加在组上:同一层里的路径重叠时不会叠出更白的斢点 */
+  #fb g { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  #fb .sh  { stroke: #50465a; opacity: .38; filter: blur(10px); }
+  #fb .rim { stroke: #fff; opacity: .55; }   /* 垫在字下面、略宽一圈,充当高光边 */
+  #fb .ink { stroke: #fff; opacity: .62; }
+  @media (prefers-reduced-motion: reduce) { #fb .blob { animation: none; } }
+#terminal { font-family: Consolas, "Cascadia Mono", monospace; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, #13151b 0%, #07080a 65%, #030304 100%); }
+.window {
+  width: min(90vw, 1040px); height: min(74vh, 600px); min-height: min(280px, 96vh);
+  border-radius: 26px; corner-shape: squircle; overflow: hidden;
+  background: rgba(16,16,20,.86); backdrop-filter: blur(36px) saturate(165%);
+  box-shadow: 0 34px 90px rgba(0,0,0,.78), 0 12px 30px rgba(0,0,0,.38), 0 0 0 .5px rgba(255,255,255,.22);
+}
+.window::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; corner-shape: inherit; box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 0 0 1px rgba(255,255,255,.09); }
+.titlebar { height: 40px; display: flex; align-items: center; gap: 14px; padding: 0 18px; background: linear-gradient(#2a2a2d,#242427); color: #fffc; font-size: 13px; white-space: nowrap; }
+.lights { display: flex; gap: 8px; }
+.lights i { height: 12px; width: 12px; border-radius: 50%; text-align: center; color: transparent; font-size: 9px; font-style: normal; line-height: 12px; background: #ff5f57; }
+.lights i:nth-child(2) { background: #ffbd2e; }
+.lights i:last-child { background: #28c840; }
+.lights svg { width: 8px; height: 8px; vertical-align: middle; }
+.lights:hover i { color: #222b; }
+#code { height: calc(100% - 40px); background: #09090c; cursor: crosshair; }
+.plate { font-synthesis-weight: none; container-type: size; display: grid; place-items: center; }
+.art { background: var(--illustration) var(--focus-x) center / cover; }
+.art canvas { display: block; width: 100%; height: 100%; }
+#print::after { display: none; }
+.type { position: absolute; left: var(--x); top: var(--y); font: 400 var(--size)/1 A, serif; transform: translate(-50%, -56%); white-space: nowrap; }
+.grid {
+  position: absolute; width: var(--length); height: calc(var(--size) * 1.07);
+  left: var(--x); top: var(--y); transform: translate(-50%,-50%);
+  border-block: 1px solid; opacity: .17;
+}
+.grid::before { content: ""; position: absolute; inset: 23% 0 25%; border-block: 1px solid; }
+#darkroom { container-type: size; background: #07080a; }
+/* 动态画面与同机位的首帧共用取景中心，窄屏只裁两侧。 */
+.film { background: #07080a var(--poster) var(--film-focus) center / cover no-repeat; }
+.film video {
+  width: 100%; height: 100%; display: block; object-fit: cover;
+  object-position: var(--film-focus) center; pointer-events: none;
+  opacity: 0;
+}
+.film video.playing { opacity: 1; }
+#darkroom .film { filter: brightness(var(--film-level)) saturate(.93); }
+#darkroom::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(transparent 20%, #08061236 51%, transparent 79%);
+}
+@media (max-aspect-ratio: 3/4) {
+  #print .type { font-size: 20cqw; }
+  #print .grid { width: 90%; left: 50%; height: 22cqw; }
+}
+
+[data-edition="tide"] {
+  --ink: #173f9b; --paper: #f8f3e6; --print-accent: #f95632;
+  --cue: #44587a; --cover: #dae5eb;
+  --illustration: url(tide/print.webp);
+  --poster: url(tide/film.webp);
+}
+[data-edition="tide"] .plate { --x: 50%; --y: 46%; --size: min(17.8cqw, 32cqh); --length: 86%; --focus-x: 73%; }
+
+[data-edition="tide"] { --film-focus: 11%; --film-level: 0.95; }
+
+[data-edition="bloom"] {
+  --ink: #462244; --paper: #faf0e4; --print-accent: #c25a85;
+  --cue: #836675; --cover: #efe2e0;
+  --illustration: url(bloom/print.webp);
+  --poster: url(bloom/film.webp);
+}
+[data-edition="bloom"] .plate { --x: 38%; --y: 43%; --size: min(15.6cqw, 27cqh); --length: 68%; --focus-x: 63%; }
+[data-edition="bloom"] .type { font-style: italic; }
+@media (max-aspect-ratio: 3/4) {
+  [data-edition="bloom"] #print .plate { --x: 50%; --y: 43%; }
+}
+
+[data-edition="bloom"] { --film-focus: 14%; --film-level: 0.93; }
+
+[data-edition="umbra"] {
+  --ink: #201612; --paper: #f2ebda; --print-accent: #ff4319;
+  --cue: #75615d; --cover: #f1ece4;
+  --illustration: url(umbra/print.webp);
+  --poster: url(umbra/film.webp);
+}
+[data-edition="umbra"] .plate { --x: 41%; --y: 64%; --size: min(17cqw, 30cqh); --length: 73%; --focus-x: 82%; }
+@media (min-aspect-ratio: 19/10) {
+  [data-edition="umbra"] #print .plate { --x: 36%; --y: 74%; --length: 65%; }
+}
+@media (max-aspect-ratio: 3/4) {
+  [data-edition="umbra"] #print .plate { --x: 50%; --y: 65%; }
+}
+
+[data-edition="umbra"] { --film-focus: 82%; --film-level: 0.82; }
+
+[data-edition="flux"] {
+  --page: #101613; --brand: #d4ff41;
+  --ink: #15231f; --paper: #f3f0df; --print-accent: #a7d700;
+  --cue: #374f46; --cover: #b7c8b6;
+  --illustration: url(flux/print.webp);
+  --poster: url(flux/film.webp);
+}
+[data-edition="flux"] .plate { --x: 50%; --y: 55%; --size: min(18.2cqw, 31cqh); --length: 89%; --focus-x: 28%; }
+@media (min-aspect-ratio: 2/1) {
+  [data-edition="flux"] #print .plate { --y: 61%; }
+}
+@media (max-aspect-ratio: 3/4) {
+  [data-edition="flux"] #print .plate { --y: 51%; }
+}
+
+[data-edition="flux"] { --film-focus: 86%; --film-level: 0.95; }

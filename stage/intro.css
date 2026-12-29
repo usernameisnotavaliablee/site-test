@@ -1,0 +1,81 @@
+/* 无脚本和正文深链不需要载入任何一幕。 */
+#journey { display: none; }
+html:has(.page-home) { scroll-behavior: auto; scrollbar-gutter: auto; }
+html[data-intro] { scrollbar-width: none; }
+html[data-intro]::-webkit-scrollbar { display: none; }
+html[data-intro] { overflow-anchor: none; }
+html[data-intro="full"] #journey {
+  display: block;
+  height: 380vh;
+  height: calc(280svh + 100dvh);
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+}
+#stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  background: #09090c;
+  overflow: hidden;
+}
+#stage > .skip-link:focus, .scene:not([inert]) { pointer-events: auto; }
+.scene, .plate, .art, .film { position: absolute; inset: 0; overflow: hidden; }
+.scene:not(#opening) { visibility: hidden; }
+#opening { background: #f1ece4; color: #403b36; }
+#opening[inert] .blob { animation-play-state: paused; }
+#terminal { color: #fff; }
+#code { width: 100%; display: block; }
+#print { background: var(--paper); color: var(--ink); }
+.scene-links {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(var(--edge), env(safe-area-inset-right));
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  opacity: .84;
+}
+.scene-links a { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.scene-links a:hover { text-decoration: underline; text-underline-offset: 5px; }
+#next {
+  position: absolute;
+  bottom: max(4.4%, env(safe-area-inset-bottom));
+  left: calc(50% - 26px);
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  opacity: .38;
+  transition: opacity .55s ease;
+}
+#next svg { width: 30px; transition: transform .23s ease-out; }
+.written #next, #next:hover, #next:focus-visible { opacity: 1; }
+#next:hover svg { transform: translateY(3px); }
+.inspect .scene-links, .inspect #next { display: none; }
+[data-intro="full"] #folio {
+  margin-top: -100vh;
+  margin-top: -100dvh;
+}
+[data-intro] #folio, [data-intro] #bar { visibility: hidden; }
+[data-intro] #bar { position: fixed; left: 0; right: 0; }
+[data-intro] #folio { padding-top: var(--bar); }
+[data-intro] #bar[inert] { background: none; border-color: transparent; pointer-events: none; }
+[data-intro] #bar[inert] #signature { filter: drop-shadow(0 1px 2px #0a0e1755); }
+[data-intro="short"] #bar { visibility: visible; }
+[data-intro="short"] #folio { opacity: 0; }
+[data-intro="short"] body { background: var(--bg-canvas); }
+[data-intro="short"] #bar > *:not(.autograph) { opacity: 0; }
+[data-intro="short"] #bar { background: none; border-color: transparent; }
+@media (max-width:720px) {
+  .lights { gap: 5px; }
+  .titlebar { gap: 10px; padding: 0 12px; font-size: 11px; }
+  .window { height: min(59vh, 98vw); }
+  .scene-links { gap: 4px; top: max(8px, env(safe-area-inset-top)); }
+}
+@media (max-height:390px) { .window { height: 84vh; min-height: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #next { opacity: .9; }
+  .scene, .window, .plate, #signature { transition: none; }
+}

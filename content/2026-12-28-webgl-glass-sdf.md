@@ -1,5 +1,6 @@
 ---
 title: 用精确距离场与 WebGL2 渲染连续液态玻璃书写
+title_break: 渲染连续
 slug: webgl-glass-sdf
 date: 2026-12-28
 channel: tech
@@ -11,7 +12,7 @@ cover_motif: prism
 cover_poster: posters/webgl-glass-sdf.svg
 ---
 
-本站首页开场动画需要在浏览器里完成一段连续过程：先写出标准问号，再让笔画汇入底部圆点并形成玻璃珠，最后沿三次贝塞尔曲线切入 `h` 的起笔点，一口气连写出 `hzyyyyy`。整段效果不依赖外部渲染库，全部逻辑内嵌在单文件 `index.html` 中。
+本站首页开场动画需要在浏览器里完成一段连续过程：先写出标准问号，再让笔画汇入底部圆点并形成玻璃珠，最后沿三次贝塞尔曲线切入 `h` 的起笔点，一口气连写出 `hzyyyyy`。整段效果不依赖外部渲染库，笔迹、时间表和着色器都在 `stage/glass.js` 中。
 
 ## 为什么放弃光栅化遮罩
 

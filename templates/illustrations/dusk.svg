@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ink-drawing" data-sketch="dusk" viewBox="0 0 144 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M14 29Q50 27 129 28L130 115L14 117Q12 54 14 29Z"/>
+  <defs><clipPath id="daylight"><path d="M15 29H127V86H15Z"/></clipPath></defs>
+  <g clip-path="url(#daylight)">
+    <path data-part="sun" fill="var(--paint)" stroke="none" d="M75 38C93 29 110 40 113 52Q119 70 104 81Q87 93 72 80Q57 68 63 53Q65 44 75 38Z"/>
+  </g>
+  <path fill="var(--sheet)" d="M15 83Q25 80 40 64C50 58 65 76 71 76L97 58L111 68Q121 57 129 59L130 99L15 100Z"/>
+  <path d="M23 83Q33 76 43 75L59 80L74 75L86 80L98 77M117 72L128 66"/>
+  <path fill="var(--sheet)" stroke="none" d="M16 88L128 84L128 112L16 114Z"/>
+  <path d="M15 88Q62 86 128 86"/>
+  <g stroke-width="3.2">
+    <path data-part="ref1" d="M55 94Q82 92 105 94"/>
+    <path data-part="ref2" d="M69 101L98 101"/>
+    <path data-part="ref3" d="M73 109L85 108"/>
+  </g>
+</svg>

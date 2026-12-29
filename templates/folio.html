@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN" data-version="{{VERSION}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="{{BASE}}favicon.svg">
+  <link rel="icon" href="{{BASE}}favicon.ico" sizes="32x32">
+  <script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('hzy_blog_theme');
+      if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  })();
+  </script>
+  {{VISIT}}
+  <link rel="stylesheet" href="{{BASE}}blog/blog.css?v={{VERSION}}">
+  <link rel="stylesheet" href="{{BASE}}assets/folio.css?v={{VERSION}}">
+  <link rel="stylesheet" href="{{BASE}}assets/ink.css?v={{VERSION}}">
+  {{STAGE_STYLES}}
+<noscript><style>.nav-btn, .editions, .periods { display: none; }</style></noscript>
+</head>
+<body class="portfolio page-{{TYPE}}">
+  {{INTRO}}
+  <header id="bar">
+    <a class="autograph" aria-label="hzyyyyy 首页" href="{{BASE}}#works">{{MARK}}</a>
+    <nav aria-label="站点导航">
+      <a href="{{BASE}}#projects">作品</a>
+      <a href="{{BASE}}photos/">摄影</a>
+      <a href="{{BASE}}blog/">Blog</a>
+      <a href="{{BASE}}about/">关于</a>
+      <button class="nav-btn" type="button" data-theme-toggle aria-label="切换主题"></button>
+    </nav>
+  </header>
+  <div id="folio">
+    <main id="works" tabindex="-1">
+      {{BODY}}
+    </main>
+    <footer class="site-footer">
+      {{FOOTER}}
+    </footer>
+  </div>
+  {{STAGE_SCRIPT}}
+  <script src="{{BASE}}blog/blog.js?v={{VERSION}}" defer></script>
+  <script src="{{BASE}}assets/folio.js?v={{VERSION}}" defer></script>
+  <script src="{{BASE}}assets/ink.js?v={{VERSION}}" defer></script>
+</body>
+</html>

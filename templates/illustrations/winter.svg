@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ink-drawing" data-sketch="winter" viewBox="0 0 144 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+  <g data-part="steam" stroke-width="3.45">
+    <path data-part="steam-a" d="M38 58C42 52 29 47 38 39Q43 33 38 27"/>
+    <path data-part="steam-b" d="M55 56C67 45 46 36 57 27Q63 22 58 15"/>
+    <path data-part="steam-c" d="M75 54C82 46 65 40 76 31"/>
+  </g>
+  <g data-part="leaf">
+    <path fill="var(--paint)" stroke="none" d="M81 24Q102 10 113 19L109 22L128 29L124 34L135 40Q123 50 105 46L103 42L99 45Q90 45 81 24Z"/>
+    <path stroke-width="3.5" d="M72 16C81 27 95 34 117 36M98 32L104 26M108 35L114 41"/>
+  </g>
+  <path d="M100 77C134 60 136 103 99 105M103 86C118 76 125 93 100 97"/>
+  <path fill="var(--sheet)" d="M22 68Q62 56 103 66Q104 112 80 117C39 126 24 107 22 68Z"/>
+  <path d="M22 68C31 77 85 79 103 66M35 72Q60 65 90 72M15 121Q76 125 119 119M31 87Q34 102 44 105"/>
+  <path fill="currentColor" stroke="none" d="M42 73Q64 67 88 72Q68 78 42 73Z"/>
+</svg>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>C-41 彩色负片居家恒温冲洗记录 — hzyyyyy</title>
 <meta name="description" content="整理 38℃ 水浴条件下的 C-41 显影、漂定、水洗步骤，以及去色罩反相扫描时的基线校正流程。">
-<meta property="og:title" content="C-41 彩色负片居家恒温冲洗记录">
+<meta property="og:title" content="<span>C-41 彩色负片</span><wbr><span>居家恒温冲洗记录</span>">
 <meta property="og:description" content="整理 38℃ 水浴条件下的 C-41 显影、漂定、水洗步骤，以及去色罩反相扫描时的基线校正流程。">
 <meta property="og:type" content="article">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
@@ -19,15 +19,16 @@
   } catch (_) {}
 })();
 </script>
-<link rel="preload" href="../../fonts/web/anthropic-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../blog.css?v=367a0eda">
+<link rel="stylesheet" href="../blog.css?v=f1938e71">
+<link rel="stylesheet" href="../../assets/ink.css?v=f1938e71">
+<noscript><style>.reveal { opacity: 1; animation: none; } .header-actions, .code-copy-btn { display: none; } .fn-popover[hidden] { display: block; position: static; margin-block: 12px; width: auto; box-shadow: none; }</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
 <header class="site-header">
   <div class="header-inner">
     <div class="brand-group">
-      <a class="brand-mark" href="../../">hzyyyyy</a>
+      <a class="brand-mark" href="../../#works">hzyyyyy</a>
       <span class="brand-sep" aria-hidden="true">/</span>
       <a class="brand-section" href="../">Blog</a>
     </div>
@@ -41,7 +42,7 @@
   <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
 </header>
 
-<main class="post-page-wrap" id="main-content">
+<main class="post-page-wrap has-illustration" id="main-content">
   <a class="post-back" href="../">← 返回文章列表</a>
 
   <header class="post-header reveal">
@@ -52,784 +53,34 @@
       <span class="meta-dot" aria-hidden="true">·</span>
       <span class="meta-date">约 2 分钟</span>
     </div>
-    <h1 class="post-hero-title">C-41 彩色负片居家恒温冲洗记录</h1>
+    <button class="post-illustration ink-tile" type="button" data-illustration="走片动画" aria-label="播放走片动画" disabled><svg xmlns="http://www.w3.org/2000/svg" class="ink-drawing" data-sketch="film" viewBox="0 0 144 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <clipPath id="film-window">
+      <path d="M40 49Q82 57 124 30L125 94Q80 121 42 110Z"/>
+    </clipPath>
+  </defs>
+  <path fill="var(--paint)" stroke="none" d="M39 46Q84 58 125 26L129 96Q84 124 39 111Z"/>
+  <g clip-path="url(#film-window)">
+    <g data-part="frames" transform="matrix(1 -.19 0 1 0 15)">
+      <path stroke-width="3.1" d="M1 56H218M1 98H218M13 58V98M51 58V98M89 58V98M127 58V98M165 58V98M203 58V98"/>
+      <path stroke-width="3" d="M15 88L25 76L33 83L40 79L50 88M91 88L101 76L109 83L116 79L126 88M167 88L177 76L185 83L192 79L202 88"/>
+      <path stroke-width="3" fill="currentColor" d="M41 69a3.1 3.1 0 1 1-6.2 0a3.1 3.1 0 1 1 6.2 0M117 69a3.1 3.1 0 1 1-6.2 0a3.1 3.1 0 1 1 6.2 0M193 69a3.1 3.1 0 1 1-6.2 0a3.1 3.1 0 1 1 6.2 0"/>
+      <path fill="currentColor" stroke="none" d="M51 56H89V98H51ZM127 56H165V98H127Z"/>
+      <path stroke="var(--paint)" d="M55 88L65 76L73 83L80 79L86 87M131 88L141 76L149 83L156 79L162 87"/>
+      <path stroke="var(--paint)" stroke-width="6.4" d="M77 68h.15M153 68h.15"/>
+      <path stroke-dasharray="2 7.5" d="M10 49L219 49M10 105L219 105"/>
+    </g>
+  </g>
+  <path d="M39 49Q82 57 124 30L125 94Q80 121 42 110"/>
+  <path fill="var(--sheet)" d="M14 39Q16 21 39 25Q55 28 55 36L54 111C52 123 24 127 15 114Z"/>
+  <path d="M15 36C16 48 52 48 55 36M15 100Q36 110 54 99M26 57Q27 76 26 88"/>
+  <path fill="var(--sheet)" d="M25 33L26 22Q36 16 44 22L44 33Q37 39 25 33Z"/>
+  <path data-part="spool" stroke-width="3.1" d="M30 22L41 23M34 27L34 33"/>
+</svg></button>
+    <h1 class="post-hero-title"><span>C-41 彩色负片</span><wbr><span>居家恒温冲洗记录</span></h1>
     <p class="post-lead">整理 38℃ 水浴条件下的 C-41 显影、漂定、水洗步骤，以及去色罩反相扫描时的基线校正流程。</p>
   </header>
 
-  <div class="post-hero-cover reveal reveal-delay-1"><div class="poster-host" data-poster-host><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" id="ph-root" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-  <title id="ph-dr-svg-title">C-41 彩色负片居家恒温冲洗记录海报</title>
-  <desc id="ph-dr-svg-desc">暖暗灰纸底与陶土红安全灯半调光晕下，38.0℃恒温水浴槽中的显影罐顶旋钮按机械节拍旋转，驱动一条斜向35mm彩色负片带穿过奶白剪纸边检片灯箱光窗，窗内即时显现正片风景，右上角金属晾片夹携微翘干胶片轻摆。</desc>
-
-  <defs>
-
-    <filter id="ph-dr-paper-grain" x="0%" y="0%" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="17" result="dr-noise"/>
-      <feColorMatrix type="matrix" in="dr-noise" values="
-        0 0 0 0 0.25
-        0 0 0 0 0.21
-        0 0 0 0 0.17
-        0 0 0 0.22 0" result="dr-tint"/>
-      <feComposite in="dr-tint" in2="SourceGraphic" operator="over"/>
-    </filter>
-
-    <filter id="ph-dr-card-shadow" x="-12%" y="-12%" width="128%" height="132%">
-      <feDropShadow dx="3" dy="6" stdDeviation="5" flood-color="#24211d" flood-opacity="0.16"/>
-    </filter>
-
-    <pattern id="ph-dr-halftone-red" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
-      <circle cx="2.75" cy="2.75" r="2.1" fill="#c86446" fill-opacity="0.62"/>
-      <circle cx="8.25" cy="8.25" r="1.55" fill="#b44f33" fill-opacity="0.46"/>
-    </pattern>
-
-    <pattern id="ph-dr-halftone-ink" width="6" height="6" patternUnits="userSpaceOnUse">
-      <circle cx="1.8" cy="1.8" r="0.85" fill="#24211d" fill-opacity="0.22"/>
-      <circle cx="4.8" cy="4.8" r="0.65" fill="#24211d" fill-opacity="0.14"/>
-    </pattern>
-
-    <radialGradient id="ph-dr-paper-vignette" cx="46%" cy="48%" r="72%">
-      <stop offset="0%" stop-color="#e3dcd1"/>
-      <stop offset="62%" stop-color="#d8d0c4"/>
-      <stop offset="100%" stop-color="#c8beb0"/>
-    </radialGradient>
-
-    <radialGradient id="ph-dr-safelight-grad" cx="13%" cy="10%" r="44%">
-      <stop offset="0%" stop-color="#c86446" stop-opacity="0.44"/>
-      <stop offset="36%" stop-color="#c86446" stop-opacity="0.22"/>
-      <stop offset="72%" stop-color="#c86446" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#c86446" stop-opacity="0"/>
-    </radialGradient>
-
-    <radialGradient id="ph-dr-safelight-mask-grad" cx="13%" cy="10%" r="36%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.52"/>
-      <stop offset="82%" stop-color="#ffffff" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
-
-    <mask id="ph-dr-safelight-mask">
-      <rect x="0" y="0" width="800" height="500" fill="url(#ph-dr-safelight-mask-grad)"/>
-    </mask>
-
-    <radialGradient id="ph-dr-lightbox-glow" cx="50%" cy="48%" r="62%">
-      <stop offset="0%" stop-color="#fffdf8"/>
-      <stop offset="72%" stop-color="#faf7ef"/>
-      <stop offset="100%" stop-color="#efe9dc"/>
-    </radialGradient>
-
-    <linearGradient id="ph-dr-water-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#a8c3d4" stop-opacity="0.46"/>
-      <stop offset="52%" stop-color="#7c9db2" stop-opacity="0.42"/>
-      <stop offset="100%" stop-color="#5d7f94" stop-opacity="0.52"/>
-    </linearGradient>
-
-    <linearGradient id="ph-dr-sky-pos" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#7ea1bd"/>
-      <stop offset="68%" stop-color="#a2bdd1"/>
-      <stop offset="100%" stop-color="#efe5d5"/>
-    </linearGradient>
-
-    <linearGradient id="ph-dr-sky-neg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#8b482f"/>
-      <stop offset="70%" stop-color="#9f5838"/>
-      <stop offset="100%" stop-color="#b46b45"/>
-    </linearGradient>
-
-    <linearGradient id="ph-dr-lake-pos" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#b8cad6"/>
-      <stop offset="100%" stop-color="#87a9c4"/>
-    </linearGradient>
-
-    <linearGradient id="ph-dr-dev-liquid" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#d28b5b" stop-opacity="0.64"/>
-      <stop offset="100%" stop-color="#a75933" stop-opacity="0.80"/>
-    </linearGradient>
-
-    <linearGradient id="ph-dr-metal-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#6d6963"/>
-      <stop offset="42%" stop-color="#a49f96"/>
-      <stop offset="68%" stop-color="#7f7a73"/>
-      <stop offset="100%" stop-color="#57534d"/>
-    </linearGradient>
-
-    <clipPath id="ph-dr-lightbox-clip">
-      <rect x="348" y="114" width="254" height="178" rx="3"/>
-    </clipPath>
-
-    <clipPath id="ph-dr-bath-clip">
-      <rect x="52" y="368" width="246" height="94" rx="7"/>
-    </clipPath>
-
-    <g id="ph-dr-sprocket-row">
-      <rect x="9" y="0" width="12" height="10.5" rx="2.2"/>
-      <rect x="39" y="0" width="12" height="10.5" rx="2.2"/>
-      <rect x="69" y="0" width="12" height="10.5" rx="2.2"/>
-      <rect x="99" y="0" width="12" height="10.5" rx="2.2"/>
-      <rect x="129" y="0" width="12" height="10.5" rx="2.2"/>
-      <rect x="159" y="0" width="12" height="10.5" rx="2.2"/>
-    </g>
-
-    <g id="ph-dr-frame-neg">
-
-      <rect x="1.5" y="-50.5" width="180" height="104" fill="#4f7e94" fill-opacity="0.22"/>
-      <rect x="-1.2" y="-53.2" width="180" height="104" fill="#c86446" fill-opacity="0.26"/>
-
-      <rect x="0" y="-52" width="180" height="104" fill="#b96c45"/>
-
-      <rect x="0" y="-52" width="180" height="18" fill="#a85c39"/>
-      <rect x="0" y="34" width="180" height="18" fill="#a85c39"/>
-      <line x1="0" y1="-51.5" x2="180" y2="-51.5" stroke="#6f3b26" stroke-width="1"/>
-      <line x1="0" y1="51.5" x2="180" y2="51.5" stroke="#6f3b26" stroke-width="1"/>
-
-      <g fill="#7c422a" opacity="0.72">
-        <rect x="28" y="-36.2" width="4" height="1.3"/>
-        <rect x="88" y="-36.2" width="4" height="1.3"/>
-        <rect x="148" y="-36.2" width="4" height="1.3"/>
-        <polygon points="86,35.6 90,34.4 90,36.8"/>
-        <rect x="116" y="35.1" width="12" height="1.2"/>
-        <circle cx="150" cy="35.7" r="1.1"/>
-      </g>
-
-      <g transform="translate(0 -48.5)" fill="#cfc6b8" stroke="#6f3b26" stroke-width="0.9">
-        <use href="#ph-dr-sprocket-row"/>
-      </g>
-      <g transform="translate(0 38)" fill="#cfc6b8" stroke="#6f3b26" stroke-width="0.9">
-        <use href="#ph-dr-sprocket-row"/>
-      </g>
-
-      <line x1="0" y1="-34" x2="0" y2="34" stroke="#6f3b26" stroke-width="1" stroke-opacity="0.45"/>
-
-      <g>
-        <rect x="6" y="-34" width="168" height="68" rx="1.8" fill="url(#ph-dr-sky-neg)"/>
-
-        <circle cx="136" cy="-16" r="8.5" fill="#4f7c7e" fill-opacity="0.78"/>
-        <path d="M18,-19 C32,-24 46,-23 64,-18 C72,-16 80,-19 88,-16 L88,-13 L18,-13 Z" fill="#6f3c2a" fill-opacity="0.76"/>
-        <path d="M104,-21 C116,-25 130,-23 144,-19 L144,-16 L104,-16 Z" fill="#693929" fill-opacity="0.62"/>
-        <path d="M62,-8 C74,-12 90,-10 108,-6 L108,-4 L62,-4 Z" fill="#77412d" fill-opacity="0.58"/>
-
-        <path d="M6,10 L32,-6 L56,4 L86,-10 L118,3 L146,-7 L174,8 L174,34 L6,34 Z" fill="#6e4b40"/>
-
-        <path d="M6,16 L36,2 L68,14 L104,0 L138,11 L174,2 L174,34 L6,34 Z" fill="#476667"/>
-
-        <rect x="6" y="18" width="168" height="16" fill="#7c4732"/>
-        <line x1="20" y1="22" x2="62" y2="22" stroke="#537272" stroke-width="1" stroke-opacity="0.55"/>
-        <line x1="94" y1="25" x2="144" y2="25" stroke="#537272" stroke-width="1" stroke-opacity="0.48"/>
-        <line x1="40" y1="29" x2="88" y2="29" stroke="#537272" stroke-width="0.9" stroke-opacity="0.44"/>
-
-        <path d="M6,15 C32,12 58,15 84,22 C108,28 142,27 174,21 L174,34 L6,34 Z" fill="#3a5253"/>
-
-        <path d="M31,15 L33.5,2 L36,15 Z" fill="#2e4244"/>
-        <path d="M39,16 L41,6 L43,16 Z" fill="#2e4244"/>
-
-        <rect x="108" y="8" width="22" height="14" fill="#3d575a"/>
-        <rect x="122" y="1" width="3.5" height="6" fill="#4c6b6d"/>
-        <polygon points="104,9 119,-2 134,9" fill="#466c71"/>
-        <rect x="112" y="12" width="4.5" height="5" fill="#26383b"/>
-        <rect x="121" y="13" width="4" height="9" fill="#26383b"/>
-
-        <path d="M6,16 L36,2 L68,14 L104,0 L138,11 L174,2" fill="none" stroke="#452418" stroke-width="0.9" stroke-opacity="0.55"/>
-        <rect x="6" y="-34" width="168" height="68" rx="1.8" fill="#b96c45" fill-opacity="0.22" stroke="#6f3b26" stroke-width="1"/>
-      </g>
-    </g>
-
-    <g id="ph-dr-frame-pos">
-
-      <rect x="0" y="-52" width="180" height="104" fill="#2d2925"/>
-      <rect x="0" y="-52" width="180" height="18" fill="#231f1c"/>
-      <rect x="0" y="34" width="180" height="18" fill="#231f1c"/>
-
-      <g fill="#cfc6b8" opacity="0.58">
-        <rect x="28" y="-36.2" width="4" height="1.3"/>
-        <rect x="88" y="-36.2" width="4" height="1.3"/>
-        <rect x="148" y="-36.2" width="4" height="1.3"/>
-        <polygon points="86,35.6 90,34.4 90,36.8"/>
-        <rect x="116" y="35.1" width="12" height="1.2"/>
-        <circle cx="150" cy="35.7" r="1.1"/>
-      </g>
-
-      <g transform="translate(0 -48.5)" fill="#faf9f5" stroke="#181512" stroke-width="0.8">
-        <use href="#ph-dr-sprocket-row"/>
-      </g>
-      <g transform="translate(0 38)" fill="#faf9f5" stroke="#181512" stroke-width="0.8">
-        <use href="#ph-dr-sprocket-row"/>
-      </g>
-
-      <g>
-        <rect x="6" y="-34" width="168" height="68" rx="1.8" fill="url(#ph-dr-sky-pos)"/>
-
-        <circle cx="136" cy="-16" r="8.5" fill="#faf9f5" fill-opacity="0.96"/>
-        <path d="M18,-19 C32,-24 46,-23 64,-18 C72,-16 80,-19 88,-16 L88,-13 L18,-13 Z" fill="#e5ab93" fill-opacity="0.86"/>
-        <path d="M104,-21 C116,-25 130,-23 144,-19 L144,-16 L104,-16 Z" fill="#e8bba6" fill-opacity="0.72"/>
-        <path d="M62,-8 C74,-12 90,-10 108,-6 L108,-4 L62,-4 Z" fill="#dfa086" fill-opacity="0.78"/>
-
-        <path d="M6,10 L32,-6 L56,4 L86,-10 L118,3 L146,-7 L174,8 L174,34 L6,34 Z" fill="#a2b4c2"/>
-
-        <path d="M6,16 L36,2 L68,14 L104,0 L138,11 L174,2 L174,34 L6,34 Z" fill="#788c5d"/>
-
-        <rect x="6" y="18" width="168" height="16" fill="url(#ph-dr-lake-pos)"/>
-        <line x1="20" y1="22" x2="62" y2="22" stroke="#faf9f5" stroke-width="1.15" stroke-opacity="0.76"/>
-        <line x1="94" y1="25" x2="144" y2="25" stroke="#faf9f5" stroke-width="1.05" stroke-opacity="0.68"/>
-        <line x1="40" y1="29" x2="88" y2="29" stroke="#f0d9c8" stroke-width="0.95" stroke-opacity="0.72"/>
-
-        <path d="M6,15 C32,12 58,15 84,22 C108,28 142,27 174,21 L174,34 L6,34 Z" fill="#5e7045"/>
-
-        <path d="M31,15 L33.5,2 L36,15 Z" fill="#3a472c"/>
-        <path d="M39,16 L41,6 L43,16 Z" fill="#3a472c"/>
-
-        <rect x="108" y="8" width="22" height="14" fill="#faf9f5" stroke="#24211d" stroke-width="1.1"/>
-        <rect x="122" y="1" width="3.5" height="6" fill="#c86446" stroke="#24211d" stroke-width="0.9"/>
-        <polygon points="104,9 119,-2 134,9" fill="#c86446" stroke="#24211d" stroke-width="1.1" stroke-linejoin="round"/>
-        <rect x="112" y="12" width="4.5" height="5" fill="#f7df9d" stroke="#24211d" stroke-width="0.9"/>
-        <rect x="121" y="13" width="4" height="9" fill="#6f4c3b" stroke="#24211d" stroke-width="0.9"/>
-
-        <path d="M6,10 L32,-6 L56,4 L86,-10 L118,3 L146,-7 L174,8" fill="none" stroke="#24211d" stroke-width="0.65" stroke-opacity="0.34"/>
-        <path d="M6,16 L36,2 L68,14 L104,0 L138,11 L174,2" fill="none" stroke="#24211d" stroke-width="1.05" stroke-linejoin="round"/>
-        <path d="M6,15 C32,12 58,15 84,22 C108,28 142,27 174,21" fill="none" stroke="#24211d" stroke-width="1.05"/>
-
-        <rect x="6" y="-34" width="168" height="68" rx="1.8" fill="none" stroke="#24211d" stroke-width="1.2"/>
-      </g>
-    </g>
-  </defs>
-
-  <style>
-    #ph-root .dr-font-sans {
-      font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-    }
-    #ph-root .dr-font-serif {
-      font-family: "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
-    }
-    #ph-root .dr-font-mono {
-      font-family: "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
-    }
-
-    /* ================================================================
-       ZONE 1: #zone-film-reel (6s seamless causal loop)
-       Knob clicks 12 mechanical steps while film glides +180px (1 exact
-       period) right into the lightbox gate, then both hold steady.
-       ================================================================ */
-    @keyframes ph-dr-film-advance {
-      0% {
-        transform: translateX(0px);
-        animation-timing-function: cubic-bezier(0.36, 0.06, 0.22, 1);
-      }
-      82% {
-        transform: translateX(180px);
-        animation-timing-function: linear;
-      }
-      100% {
-        transform: translateX(180px);
-      }
-    }
-
-    @keyframes ph-dr-knob-step {
-      0% {
-        transform: rotate(0deg);
-        animation-timing-function: steps(12, end);
-      }
-      82% {
-        transform: rotate(360deg);
-        animation-timing-function: linear;
-      }
-      100% {
-        transform: rotate(360deg);
-      }
-    }
-
-    @keyframes ph-dr-pilot-lock {
-      0%, 76% { opacity: 0.28; }
-      82%, 96% { opacity: 1; }
-      100% { opacity: 0.28; }
-    }
-
-    #ph-root .dr-film-track {
-      animation: ph-dr-film-advance 6s infinite;
-      will-change: transform;
-    }
-
-    #ph-root .dr-knob-rotor {
-      animation: ph-dr-knob-step 6s infinite;
-      will-change: transform;
-    }
-
-    #ph-root .dr-pilot-led {
-      animation: ph-dr-pilot-lock 6s ease-in-out infinite;
-    }
-
-    /* ================================================================
-       ZONE 2: #zone-water-bath (integer divisors of 6s: 3s and 6s)
-       Alternating ripple phases/amplitudes, rising bubbles, 38.0C pulse.
-       ================================================================ */
-    @keyframes ph-dr-ripple-a {
-      0%, 100% { transform: translateX(-2.2px); }
-      50% { transform: translateX(2.2px); }
-    }
-    @keyframes ph-dr-ripple-b {
-      0%, 100% { transform: translateX(4.8px); }
-      50% { transform: translateX(-4.8px); }
-    }
-    @keyframes ph-dr-ripple-c {
-      0%, 100% { transform: translateX(-3.4px); }
-      50% { transform: translateX(3.4px); }
-    }
-    @keyframes ph-dr-ripple-d {
-      0%, 100% { transform: translateX(5.6px); }
-      50% { transform: translateX(-5.6px); }
-    }
-    @keyframes ph-dr-ripple-e {
-      0%, 100% { transform: translateX(-2.6px); }
-      50% { transform: translateX(2.6px); }
-    }
-    @keyframes ph-dr-ripple-f {
-      0%, 100% { transform: translateX(4.0px); }
-      50% { transform: translateX(-4.0px); }
-    }
-
-    #ph-root .dr-r1 { animation: ph-dr-ripple-a 6s ease-in-out -0.4s infinite; }
-    #ph-root .dr-r2 { animation: ph-dr-ripple-b 3s ease-in-out -1.1s infinite; }
-    #ph-root .dr-r3 { animation: ph-dr-ripple-c 6s ease-in-out -2.6s infinite; }
-    #ph-root .dr-r4 { animation: ph-dr-ripple-d 3s ease-in-out -0.7s infinite; }
-    #ph-root .dr-r5 { animation: ph-dr-ripple-e 6s ease-in-out -3.9s infinite; }
-    #ph-root .dr-r6 { animation: ph-dr-ripple-f 3s ease-in-out -1.9s infinite; }
-
-    @keyframes ph-dr-bubble-rise-l {
-      0% { transform: translate(0px, 0px) scale(0.75); opacity: 0; }
-      14% { opacity: 0.78; }
-      45% { transform: translate(-2.6px, -32px) scale(0.95); opacity: 0.72; }
-      78% { transform: translate(2.2px, -62px) scale(1.06); opacity: 0.48; }
-      100% { transform: translate(-1.2px, -84px) scale(1.12); opacity: 0; }
-    }
-
-    @keyframes ph-dr-bubble-rise-r {
-      0% { transform: translate(0px, 0px) scale(0.7); opacity: 0; }
-      16% { opacity: 0.82; }
-      48% { transform: translate(3.0px, -30px) scale(0.92); opacity: 0.68; }
-      80% { transform: translate(-2.0px, -58px) scale(1.05); opacity: 0.44; }
-      100% { transform: translate(1.5px, -80px) scale(1.1); opacity: 0; }
-    }
-
-    #ph-root .dr-b1 { animation: ph-dr-bubble-rise-l 6s ease-in -0.2s infinite; }
-    #ph-root .dr-b2 { animation: ph-dr-bubble-rise-r 3s ease-in -0.8s infinite; }
-    #ph-root .dr-b3 { animation: ph-dr-bubble-rise-l 6s ease-in -2.4s infinite; }
-    #ph-root .dr-b4 { animation: ph-dr-bubble-rise-r 6s ease-in -3.7s infinite; }
-    #ph-root .dr-b5 { animation: ph-dr-bubble-rise-l 3s ease-in -1.6s infinite; }
-    #ph-root .dr-b6 { animation: ph-dr-bubble-rise-r 6s ease-in -4.9s infinite; }
-    #ph-root .dr-b7 { animation: ph-dr-bubble-rise-l 6s ease-in -1.3s infinite; }
-    #ph-root .dr-b8 { animation: ph-dr-bubble-rise-r 3s ease-in -2.2s infinite; }
-
-    @keyframes ph-dr-mercury-breathe {
-      0%, 100% { transform: scaleY(0.981); }
-      50% { transform: scaleY(1.019); }
-    }
-
-    #ph-root .dr-mercury-col {
-      transform-origin: 0px 0px;
-      animation: ph-dr-mercury-breathe 3s ease-in-out infinite;
-    }
-
-    /* ================================================================
-       ZONE 3: #zone-darkroom-air (6s seamless ambient convection)
-       Hanging metal clip + curled film end sways gently; safelight
-       halftone glow breathes subtly.
-       ================================================================ */
-    @keyframes ph-dr-clip-pendulum {
-      0%, 100% { transform: rotate(-2.2deg); }
-      50% { transform: rotate(2.2deg); }
-    }
-
-    #ph-root .dr-clip-sway {
-      animation: ph-dr-clip-pendulum 6s ease-in-out infinite;
-      will-change: transform;
-    }
-
-    @keyframes ph-dr-safelight-pulse {
-      0%, 100% { opacity: 0.72; }
-      50% { opacity: 0.96; }
-    }
-
-    #ph-root .dr-safelight-glow {
-      animation: ph-dr-safelight-pulse 6s ease-in-out infinite;
-    }
-
-    /* ================================================================
-       REDUCED MOTION: lock all motion and center positive frame in gate
-       ================================================================ */
-    @media (prefers-reduced-motion: reduce) {
-      #ph-root .dr-film-track, #ph-root .dr-knob-rotor, #ph-root .dr-pilot-led, #ph-root .dr-r1, #ph-root .dr-r2, #ph-root .dr-r3, #ph-root .dr-r4, #ph-root .dr-r5, #ph-root .dr-r6, #ph-root .dr-b1, #ph-root .dr-b2, #ph-root .dr-b3, #ph-root .dr-b4, #ph-root .dr-b5, #ph-root .dr-b6, #ph-root .dr-b7, #ph-root .dr-b8, #ph-root .dr-mercury-col, #ph-root .dr-clip-sway, #ph-root .dr-safelight-glow {
-        animation: none !important;
-      }
-      #ph-root .dr-film-track { transform: translateX(0px); }
-      #ph-root .dr-knob-rotor { transform: rotate(0deg); }
-      #ph-root .dr-pilot-led { opacity: 1; }
-      #ph-root .dr-mercury-col { transform: scaleY(1); }
-      #ph-root .dr-clip-sway { transform: rotate(0deg); }
-      #ph-root .dr-safelight-glow { opacity: 0.86; }
-      #ph-root .dr-b1, #ph-root .dr-b2, #ph-root .dr-b3, #ph-root .dr-b4, #ph-root .dr-b5, #ph-root .dr-b6, #ph-root .dr-b7, #ph-root .dr-b8 {
-        opacity: 0.56;
-        transform: translate(0px, -24px);
-      }
-    }
-  </style>
-
-  <g id="ph-dr-paper-field">
-    <rect x="0" y="0" width="800" height="500" fill="url(#ph-dr-paper-vignette)"/>
-    <rect x="0" y="0" width="800" height="500" fill="#d8d0c4" fill-opacity="0.12" filter="url(#ph-dr-paper-grain)"/>
-
-    <rect x="20" y="20" width="760" height="460" fill="none" stroke="#24211d" stroke-opacity="0.11" stroke-width="0.8"/>
-
-    <g stroke="#24211d" stroke-opacity="0.34" stroke-width="0.9" fill="none">
-      <g transform="translate(34 466)">
-        <circle cx="0" cy="0" r="5"/>
-        <line x1="-8" y1="0" x2="8" y2="0"/>
-        <line x1="0" y1="-8" x2="0" y2="8"/>
-      </g>
-      <g transform="translate(756 462)">
-        <circle cx="0" cy="0" r="5.5"/>
-        <line x1="-9" y1="0" x2="9" y2="0"/>
-        <line x1="0" y1="-9" x2="0" y2="9"/>
-      </g>
-    </g>
-
-    <circle cx="757.5" cy="462" r="5.5" fill="none" stroke="#4f7e94" stroke-opacity="0.38" stroke-width="0.8"/>
-    <circle cx="754.5" cy="463.2" r="5.5" fill="none" stroke="#c86446" stroke-opacity="0.4" stroke-width="0.8"/>
-
-    <g transform="translate(658 456)">
-      <rect x="0" y="0" width="12" height="10" fill="#c86446"/>
-      <rect x="14" y="0" width="12" height="10" fill="#b96c45"/>
-      <rect x="28" y="0" width="12" height="10" fill="#788c5d"/>
-      <rect x="42" y="0" width="12" height="10" fill="#87a9c4"/>
-      <rect x="56" y="0" width="12" height="10" fill="#24211d"/>
-      <rect x="70" y="0" width="12" height="10" fill="#faf9f5" stroke="#24211d" stroke-width="0.7"/>
-      <text x="0" y="-5" class="dr-font-mono" font-size="7" letter-spacing="1.2" fill="#6b6055">C-41 PATCH</text>
-    </g>
-  </g>
-
-  <g id="ph-zone-darkroom-air-lamp">
-
-    <g class="dr-safelight-glow">
-      <rect x="0" y="0" width="520" height="390" fill="url(#ph-dr-safelight-grad)"/>
-      <rect x="0" y="0" width="460" height="360" fill="url(#ph-dr-halftone-red)" mask="url(#ph-dr-safelight-mask)"/>
-    </g>
-
-    <g transform="translate(18 0)">
-      <path d="M56,0 L56,16 C56,22 61,25 67,25" fill="none" stroke="#24211d" stroke-width="2.2"/>
-
-      <g transform="translate(70 30) rotate(-32)">
-        <rect x="-12" y="-12" width="24" height="12" rx="4" fill="#3a3530" stroke="#24211d" stroke-width="1.3"/>
-        <path d="M-24,0 L24,0 L34,26 L-34,26 Z" fill="#2b2622" stroke="#24211d" stroke-width="1.4" stroke-linejoin="round"/>
-        <ellipse cx="0" cy="26" rx="34" ry="7.5" fill="#c86446" stroke="#24211d" stroke-width="1.3"/>
-        <ellipse cx="0" cy="26" rx="22" ry="4.5" fill="#e58869"/>
-        <ellipse cx="-6" cy="25" rx="7" ry="1.8" fill="#f7cbb7" fill-opacity="0.72"/>
-
-        <line x1="-22" y1="18" x2="22" y2="18" stroke="#c86446" stroke-opacity="0.45" stroke-width="1.2"/>
-      </g>
-    </g>
-  </g>
-
-  <g id="ph-dr-lightbox-housing" filter="url(#ph-dr-card-shadow)">
-
-    <path d="M333,99 L618,98 L621,172 L619,311 L617,327 L334,329 L331,206 Z"
-          fill="none" stroke="#4f7e94" stroke-opacity="0.28" stroke-width="1.4"/>
-    <path d="M329,95 L615,96 L618,195 L615,324 L331,325 L328,220 Z"
-          fill="none" stroke="#c86446" stroke-opacity="0.28" stroke-width="1.2"/>
-
-    <path d="M332,98 L412,96 L534,97 L618,96 L620,174 L618,266 L619,324 L548,326 L422,325 L331,326 L330,248 L332,164 Z"
-          fill="#faf9f5" stroke="#24211d" stroke-width="1.35" stroke-linejoin="round"/>
-
-    <rect x="348" y="114" width="254" height="178" rx="3" fill="url(#ph-dr-lightbox-glow)" stroke="#c8bfb0" stroke-width="1.1"/>
-
-    <path d="M318,112 L352,90 L360,101 L326,123 Z" fill="#dfd3bc" fill-opacity="0.86" stroke="#24211d" stroke-opacity="0.32" stroke-width="0.7"/>
-    <path d="M598,92 L630,113 L622,124 L590,103 Z" fill="#dfd3bc" fill-opacity="0.86" stroke="#24211d" stroke-opacity="0.32" stroke-width="0.7"/>
-
-    <text x="350" y="108.5" class="dr-font-mono" font-size="7.6" letter-spacing="1.3" fill="#6d6258">LIGHTBOX · 5000K</text>
-    <text x="560" y="108.5" class="dr-font-mono" font-size="7" letter-spacing="1" fill="#6d6258">GATE</text>
-
-    <g transform="translate(350 307)">
-      <line x1="0" y1="-6" x2="250" y2="-6" stroke="#24211d" stroke-opacity="0.2" stroke-width="0.8"/>
-      <text x="20" y="7" class="dr-font-mono" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#8b7f73">34A</text>
-      <text x="64" y="6.5" class="dr-font-mono" font-size="8.5" fill="#c86446">|</text>
-      <text x="114" y="7" class="dr-font-mono" font-size="9.5" font-weight="700" letter-spacing="1.1" fill="#24211d">35A</text>
-      <text x="164" y="6.5" class="dr-font-mono" font-size="8.5" fill="#c86446">|</text>
-      <text x="206" y="7" class="dr-font-mono" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#8b7f73">36A</text>
-
-      <polygon points="124,-10 128,-5 120,-5" fill="#c86446"/>
-    </g>
-  </g>
-
-  <circle cx="595" cy="106" r="2.7" class="dr-pilot-led" fill="#c86446"/>
-
-  <g id="ph-zone-film-reel">
-
-    <g transform="translate(460 198) rotate(-11)">
-      <rect x="-800" y="-46" width="1600" height="104" fill="#2b211a" fill-opacity="0.16"/>
-      <g class="dr-film-track">
-        <use href="#ph-dr-frame-neg" x="-795"/>
-        <use href="#ph-dr-frame-neg" x="-615"/>
-        <use href="#ph-dr-frame-neg" x="-435"/>
-        <use href="#ph-dr-frame-neg" x="-255"/>
-        <use href="#ph-dr-frame-neg" x="-75"/>
-        <use href="#ph-dr-frame-neg" x="105"/>
-        <use href="#ph-dr-frame-neg" x="285"/>
-        <use href="#ph-dr-frame-neg" x="465"/>
-      </g>
-    </g>
-
-    <g clip-path="url(#ph-dr-lightbox-clip)">
-
-      <rect x="348" y="114" width="254" height="178" fill="url(#ph-dr-lightbox-glow)"/>
-      <g transform="translate(460 198) rotate(-11)">
-        <g class="dr-film-track">
-          <use href="#ph-dr-frame-pos" x="-795"/>
-          <use href="#ph-dr-frame-pos" x="-615"/>
-          <use href="#ph-dr-frame-pos" x="-435"/>
-          <use href="#ph-dr-frame-pos" x="-255"/>
-          <use href="#ph-dr-frame-pos" x="-75"/>
-          <use href="#ph-dr-frame-pos" x="105"/>
-          <use href="#ph-dr-frame-pos" x="285"/>
-          <use href="#ph-dr-frame-pos" x="465"/>
-        </g>
-      </g>
-    </g>
-
-    <rect x="348" y="114" width="254" height="178" rx="3" fill="none" stroke="#24211d" stroke-width="1.3"/>
-
-    <line x1="348" y1="112" x2="348" y2="294" stroke="#c86446" stroke-opacity="0.7" stroke-width="1.1"/>
-    <line x1="602" y1="112" x2="602" y2="294" stroke="#c86446" stroke-opacity="0.7" stroke-width="1.1"/>
-
-    <g transform="translate(466 105)" fill="none" stroke="#a64a30" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M0,2.5 L60,-1.5"/>
-      <path d="M55,-4.5 L61,-1.5 L56,2.2"/>
-    </g>
-  </g>
-
-  <g id="ph-zone-water-bath">
-
-    <ellipse cx="176" cy="470" rx="134" ry="7" fill="#24211d" fill-opacity="0.14"/>
-
-    <rect x="48" y="348" width="254" height="118" rx="9" fill="#ece6da" fill-opacity="0.45" stroke="#24211d" stroke-opacity="0.52" stroke-width="1.2"/>
-
-    <g clip-path="url(#ph-dr-bath-clip)">
-      <rect x="52" y="368" width="246" height="94" fill="url(#ph-dr-water-grad)"/>
-
-      <g fill="none" stroke-linecap="round">
-        <path class="dr-r1" d="M40,378 Q92,374 148,378 T268,378 T320,378" stroke="#faf9f5" stroke-opacity="0.62" stroke-width="1.2"/>
-        <path class="dr-r2" d="M40,391 Q104,395 168,391 T272,391 T320,391" stroke="#eef5f8" stroke-opacity="0.48" stroke-width="1.05"/>
-        <path class="dr-r3" d="M40,406 Q86,401 154,406 T256,406 T320,406" stroke="#3c5e72" stroke-opacity="0.34" stroke-width="1.1"/>
-        <path class="dr-r4" d="M40,420 Q112,424 180,420 T282,420 T320,420" stroke="#faf9f5" stroke-opacity="0.42" stroke-width="0.95"/>
-        <path class="dr-r5" d="M40,435 Q96,431 162,435 T262,435 T320,435" stroke="#3c5e72" stroke-opacity="0.32" stroke-width="1"/>
-        <path class="dr-r6" d="M40,449 Q108,452 178,449 T288,449 T320,449" stroke="#eef5f8" stroke-opacity="0.46" stroke-width="0.9"/>
-      </g>
-
-      <g fill="#faf9f5" fill-opacity="0.58" stroke="#42677c" stroke-width="0.65">
-        <circle class="dr-b1" cx="74" cy="454" r="2.6"/>
-        <circle class="dr-b2" cx="84" cy="458" r="1.8"/>
-        <circle class="dr-b3" cx="218" cy="456" r="3.4"/>
-        <circle class="dr-b4" cx="232" cy="459" r="2.1"/>
-        <circle class="dr-b5" cx="209" cy="448" r="1.9"/>
-        <circle class="dr-b6" cx="268" cy="458" r="3.1"/>
-        <circle class="dr-b7" cx="279" cy="454" r="2.0"/>
-        <circle class="dr-b8" cx="68" cy="450" r="3.7"/>
-      </g>
-    </g>
-
-    <g id="ph-dr-dev-tank">
-
-      <rect x="94.5" y="346" width="110" height="106" rx="5" fill="#4f7e94" fill-opacity="0.22"/>
-
-      <rect x="92" y="345" width="110" height="106" rx="5" fill="#3a3631" stroke="#24211d" stroke-width="1.45"/>
-
-      <rect x="166" y="346" width="35" height="104" rx="4" fill="url(#ph-dr-halftone-ink)" opacity="0.9"/>
-      <rect x="98" y="348" width="10" height="100" rx="2" fill="#faf9f5" fill-opacity="0.12"/>
-
-      <line x1="92" y1="364" x2="202" y2="364" stroke="#1b1815" stroke-width="1.1"/>
-      <line x1="92" y1="435" x2="202" y2="435" stroke="#1b1815" stroke-width="1.1"/>
-
-      <text x="147" y="400" text-anchor="middle" class="dr-font-mono" font-size="8.2" letter-spacing="1.2" fill="#e6ddd0">CD · 3′15″</text>
-      <text x="147" y="413" text-anchor="middle" class="dr-font-mono" font-size="7" letter-spacing="0.8" fill="#b7aba0">INVERT 4×/30s</text>
-
-      <path d="M88,346 L206,346 L196,336 L98,336 Z" fill="#4d4841" stroke="#24211d" stroke-width="1.35" stroke-linejoin="round"/>
-
-      <g stroke="#24211d" stroke-width="0.9" stroke-opacity="0.72">
-        <line x1="106" y1="337" x2="103" y2="345"/>
-        <line x1="117" y1="337" x2="115" y2="345"/>
-        <line x1="128" y1="337" x2="127" y2="345"/>
-        <line x1="166" y1="337" x2="167" y2="345"/>
-        <line x1="177" y1="337" x2="179" y2="345"/>
-        <line x1="188" y1="337" x2="191" y2="345"/>
-      </g>
-
-      <rect x="132" y="328" width="30" height="10" fill="#2d2925" stroke="#24211d" stroke-width="1.2"/>
-
-      <circle cx="147" cy="316" r="24" fill="#d8d0c4" stroke="#24211d" stroke-opacity="0.22" stroke-width="0.8"/>
-
-      <g fill="none" stroke="#a64a30" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M124,302 A27,27 0 0,1 149,289"/>
-        <path d="M145,286 L151,289 L146,293"/>
-        <path d="M170,330 A27,27 0 0,1 146,343"/>
-      </g>
-
-      <g transform="translate(147 316)">
-        <g class="dr-knob-rotor">
-
-          <circle cx="0" cy="0" r="20.5" fill="#2f2a25" stroke="#24211d" stroke-width="1.35"/>
-          <circle cx="0" cy="0" r="15.8" fill="#443f38" stroke="#1b1815" stroke-width="0.9"/>
-
-          <g fill="#24211d">
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(30)"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(60)"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(90)"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(120)"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(150)"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(180)"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(210)"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(240)"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(270)"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(300)"/>
-            <rect x="-1.4" y="-21.4" width="2.8" height="3.8" rx="0.6" transform="rotate(330)"/>
-          </g>
-
-          <rect x="-11.5" y="-2.2" width="23" height="4.4" rx="1.6" fill="#231f1c"/>
-          <rect x="-2.2" y="-11.5" width="4.4" height="23" rx="1.6" fill="#231f1c"/>
-          <circle cx="0" cy="-12.4" r="2.6" fill="#c86446"/>
-          <circle cx="0" cy="0" r="3" fill="#b4aa9e" stroke="#24211d" stroke-width="0.8"/>
-        </g>
-      </g>
-    </g>
-
-    <g id="ph-dr-thermometer">
-
-      <rect x="242" y="302" width="12" height="138" rx="6" fill="#faf9f5" fill-opacity="0.72" stroke="#24211d" stroke-width="1.25"/>
-
-      <line x1="245.5" y1="308" x2="245.5" y2="430" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.82"/>
-
-      <g transform="translate(248 440)">
-        <rect x="-2.2" y="-76" width="4.4" height="76" rx="1.8" class="dr-mercury-col" fill="#c86446"/>
-      </g>
-
-      <circle cx="248" cy="444" r="7.8" fill="#c86446" stroke="#24211d" stroke-width="1.25"/>
-      <circle cx="245.5" cy="441.5" r="2.1" fill="#f2b8a3" fill-opacity="0.82"/>
-
-      <g stroke="#24211d" stroke-width="0.9">
-        <line x1="254" y1="330" x2="262" y2="330"/>
-        <line x1="254" y1="346" x2="259" y2="346"/>
-        <line x1="254" y1="364" x2="267" y2="364" stroke="#c86446" stroke-width="1.45"/>
-        <line x1="254" y1="382" x2="259" y2="382"/>
-        <line x1="254" y1="398" x2="262" y2="398"/>
-        <line x1="254" y1="414" x2="259" y2="414"/>
-      </g>
-      <text x="270" y="367.5" class="dr-font-mono" font-size="9.5" font-weight="700" fill="#a64a30">38.0℃</text>
-      <text x="265" y="333" class="dr-font-mono" font-size="7.5" fill="#5e544a">40°</text>
-      <text x="265" y="401" class="dr-font-mono" font-size="7.5" fill="#5e544a">36°</text>
-    </g>
-
-    <path d="M52,368 Q112,364 175,368 T298,368" fill="none" stroke="#faf9f5" stroke-width="2" stroke-opacity="0.82"/>
-    <path d="M52,369 Q112,365 175,369 T298,369" fill="none" stroke="#42677c" stroke-width="0.9" stroke-opacity="0.58"/>
-    <rect x="48" y="348" width="254" height="118" rx="9" fill="none" stroke="#24211d" stroke-width="1.45"/>
-
-    <line x1="58" y1="358" x2="58" y2="454" stroke="#faf9f5" stroke-width="2.2" stroke-opacity="0.48" stroke-linecap="round"/>
-    <line x1="292" y1="358" x2="292" y2="442" stroke="#faf9f5" stroke-width="1.4" stroke-opacity="0.32" stroke-linecap="round"/>
-
-    <text x="58" y="360" class="dr-font-mono" font-size="7.2" letter-spacing="1.1" fill="#465661">WATER BATH</text>
-
-    <g transform="translate(316 392)">
-      <ellipse cx="22" cy="76" rx="22" ry="3.5" fill="#24211d" fill-opacity="0.12"/>
-
-      <rect x="2.5" y="1.5" width="38" height="72" rx="4" fill="#4f7e94" fill-opacity="0.12"/>
-
-      <path d="M3,32 Q13,29 22,32 T41,32 L41,69 C41,72 39,74 36,74 L8,74 C5,74 3,72 3,69 Z" fill="url(#ph-dr-dev-liquid)"/>
-
-      <ellipse cx="22" cy="32" rx="18.8" ry="2.6" fill="#e2a87b" fill-opacity="0.62" stroke="#854424" stroke-width="0.7"/>
-
-      <path d="M-2,0 L3,6 L3,69 C3,72.5 5.5,74.5 9,74.5 L35,74.5 C38.5,74.5 41,72.5 41,69 L41,6 L43,0 Z"
-            fill="#faf9f5" fill-opacity="0.22" stroke="#24211d" stroke-width="1.25" stroke-linejoin="round"/>
-
-      <g stroke="#24211d" stroke-width="0.85" stroke-opacity="0.72">
-        <line x1="27" y1="18" x2="36" y2="18"/>
-        <line x1="30" y1="30" x2="36" y2="30"/>
-        <line x1="27" y1="42" x2="36" y2="42"/>
-        <line x1="30" y1="54" x2="36" y2="54"/>
-        <line x1="27" y1="64" x2="36" y2="64"/>
-      </g>
-      <text x="11" y="21" class="dr-font-mono" font-size="6.4" fill="#4f463d">300</text>
-      <text x="11" y="45" class="dr-font-mono" font-size="6.4" fill="#faf9f5">200</text>
-      <text x="11" y="67" class="dr-font-mono" font-size="6.4" fill="#faf9f5">100</text>
-      <line x1="8" y1="10" x2="8" y2="67" stroke="#faf9f5" stroke-width="1.5" stroke-opacity="0.58" stroke-linecap="round"/>
-    </g>
-  </g>
-
-  <g id="ph-zone-darkroom-air-clip">
-
-    <line x1="654" y1="10" x2="780" y2="10" stroke="#24211d" stroke-width="1.25" stroke-opacity="0.72"/>
-    <circle cx="722" cy="10" r="2.5" fill="#24211d"/>
-
-    <g transform="translate(722 10)">
-      <g class="dr-clip-sway">
-
-        <path d="M0,0 C-3.5,3 3.5,7 0,11 L0,15" fill="none" stroke="#24211d" stroke-width="1.35" stroke-linecap="round"/>
-        <circle cx="0" cy="16" r="3" fill="#a49f96" stroke="#24211d" stroke-width="1.05"/>
-
-        <g transform="translate(0 39)">
-
-          <path d="M-12,0 C-12,21 -9,40 4,56 C13,58 24,55 29,49 C20,37 16,19 16,0 Z"
-                fill="#24211d" fill-opacity="0.14"/>
-
-          <path d="M-16,0 L16,0 C16,22 19,38 25,49 C18,56 6,59 -6,54 C-14,40 -16,22 -16,0 Z"
-                fill="#b96c45" fill-opacity="0.90" stroke="#6f3b26" stroke-width="1.1" stroke-linejoin="round"/>
-
-          <rect x="-10" y="5" width="20" height="19" rx="1.2" fill="#824c38" stroke="#6f3b26" stroke-width="0.7"/>
-          <path d="M-10,17 L-3,12 L4,16 L10,11 L10,24 L-10,24 Z" fill="#4f6c6c"/>
-          <path d="M-8,29 L12,29 C14,37 16,43 18,47 L1,49 C-4,43 -6,37 -8,29 Z"
-                fill="#7f4b37" stroke="#6f3b26" stroke-width="0.7"/>
-
-          <g fill="#d8d0c4" stroke="#6f3b26" stroke-width="0.55">
-            <rect x="-14.2" y="6" width="2.8" height="3.8" rx="0.6"/>
-            <rect x="-14.2" y="14" width="2.8" height="3.8" rx="0.6"/>
-            <rect x="-14" y="22" width="2.8" height="3.8" rx="0.6"/>
-            <rect x="-13" y="30" width="2.8" height="3.8" rx="0.6"/>
-            <rect x="-11" y="38" width="2.8" height="3.8" rx="0.6"/>
-            <rect x="11.4" y="6" width="2.8" height="3.8" rx="0.6"/>
-            <rect x="11.4" y="14" width="2.8" height="3.8" rx="0.6"/>
-            <rect x="11.8" y="22" width="2.8" height="3.8" rx="0.6"/>
-            <rect x="13" y="30" width="2.8" height="3.8" rx="0.6"/>
-            <rect x="15" y="38" width="2.8" height="3.8" rx="0.6"/>
-          </g>
-
-          <path d="M-5,52 C6,56 17,54 23,48" fill="none" stroke="#e8b896" stroke-width="1.2" stroke-opacity="0.74" stroke-linecap="round"/>
-        </g>
-
-        <path d="M-11.5,19 L11.5,19 L18.5,39 L-18.5,39 Z" fill="url(#ph-dr-metal-grad)" stroke="#24211d" stroke-width="1.3" stroke-linejoin="round"/>
-
-        <rect x="-19.5" y="37" width="39" height="4.8" rx="1" fill="#4e4942" stroke="#24211d" stroke-width="1.15"/>
-
-        <circle cx="0" cy="28" r="2.8" fill="#3a3530" stroke="#24211d" stroke-width="0.9"/>
-        <circle cx="-0.8" cy="27.2" r="0.85" fill="#d8d0c4" fill-opacity="0.7"/>
-        <line x1="-10.5" y1="24.5" x2="10.5" y2="24.5" stroke="#faf9f5" stroke-opacity="0.4" stroke-width="0.9"/>
-      </g>
-    </g>
-  </g>
-
-  <g id="ph-dr-editorial-type">
-
-    <g transform="translate(182 48)">
-      <line x1="0" y1="0" x2="18" y2="0" stroke="#a64a30" stroke-width="1.2"/>
-      <text x="26" y="3.5" class="dr-font-mono" font-size="9.5" letter-spacing="1.6" fill="#63584e">LAB LOG · NO.04</text>
-      <text x="26" y="19" class="dr-font-mono" font-size="8.5" letter-spacing="0.9" fill="#81766b">135 COLOR NEGATIVE / 2026.12</text>
-    </g>
-
-    <g transform="translate(386 350)">
-
-      <rect x="0" y="0" width="16" height="2" fill="#c86446"/>
-      <text x="23" y="4.5" class="dr-font-mono" font-size="9.5" letter-spacing="1.6" fill="#a64a30">DARKROOM NOTE · C-41</text>
-
-      <text x="0" y="40" class="dr-font-serif" font-size="30" font-weight="700" letter-spacing="1.3" fill="#24211d">38.0℃ 恒温显影</text>
-
-      <text x="0" y="64" class="dr-font-sans" font-size="12.5" letter-spacing="0.25" fill="#4c453d">温度漂移不过半度，橙色色罩经光窗校直为正片。</text>
-
-      <line x1="0" y1="81" x2="246" y2="81" stroke="#24211d" stroke-opacity="0.24" stroke-width="0.9"/>
-      <text x="0" y="98" class="dr-font-mono" font-size="8.8" letter-spacing="0.65" fill="#63584e">CD 3′15″ · BLIX 6′30″ · WASH 3′00″</text>
-      <text x="0" y="113" class="dr-font-mono" font-size="8.2" letter-spacing="0.7" fill="#81766b">SONY NEX-5T · E 16-50mm · 135</text>
-    </g>
-  </g>
-</svg></div></div>
 
   <div class="photo-meta-bar" aria-label="拍摄与冲洗参数"><div class="photo-meta-item"><span class="photo-meta-label">Camera</span><span class="photo-meta-value">Sony NEX-5T</span></div><div class="photo-meta-item"><span class="photo-meta-label">Lens</span><span class="photo-meta-value">E 16-50mm</span></div><div class="photo-meta-item"><span class="photo-meta-label">Film</span><span class="photo-meta-value">135 Color Negative</span></div><div class="photo-meta-item"><span class="photo-meta-label">Process</span><span class="photo-meta-value">C-41 · 38℃</span></div></div>
 
@@ -844,7 +95,7 @@
         <p>在家冲洗 C-41 彩色负片的关键变量只有两个：<strong>温度一致性</strong>与<strong>药液倒置节奏</strong>。相比黑白显影（如 D-76）允许较宽的容差，彩负显影偏离目标温度 0.5℃ 就可能带来明显的青偏或品偏。</p>
 <h2 id="sec-1">标准水浴流程</h2>
 <p>开始前先把恒温箱预热到 39℃ 左右，提前半小时将装好药液的量瓶和显影罐一并浸入水中。以下是常规 38℃ 工艺的参考时间表：</p>
-<div class="table-wrap" tabindex="0"><table><thead><tr><th>工序</th><th>温度</th><th>时长</th><th>搅动方式</th><th>备注</th></tr></thead><tbody><tr><td>预湿</td><td>38.0℃</td><td>1 min</td><td>缓慢旋转</td><td>平衡片基与罐体温度</td></tr><tr><td>彩显（CD）</td><td>38.0℃ ± 0.3℃</td><td>3 min 15 s</td><td>前 30 秒连续，之后每 30 秒倒置 4 次</td><td>倒液计时包含 10 秒倾倒余量</td></tr><tr><td>漂定（Blix）</td><td>35–38℃</td><td>6 min 30 s</td><td>每 30 秒倒置 4 次</td><td>可先开盖排气一次</td></tr><tr><td>水洗</td><td>35–38℃</td><td>3 min</td><td>流水换水 5–6 次</td><td>水温差控制在 3℃ 以内</td></tr><tr><td>稳定剂</td><td>室温</td><td>1 min</td><td>轻柔浸泡，不冲洗</td><td>取出直接垂挂晾干</td></tr></tbody></table></div>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">工序</th><th scope="col">温度</th><th scope="col">时长</th><th scope="col">搅动方式</th><th scope="col">备注</th></tr></thead><tbody><tr><td data-label="工序">预湿</td><td data-label="温度">38.0℃</td><td data-label="时长">1 min</td><td data-label="搅动方式">缓慢旋转</td><td data-label="备注">平衡片基与罐体温度</td></tr><tr><td data-label="工序">彩显（CD）</td><td data-label="温度">38.0℃ ± 0.3℃</td><td data-label="时长">3 min 15 s</td><td data-label="搅动方式">前 30 秒连续，之后每 30 秒倒置 4 次</td><td data-label="备注">倒液计时包含 10 秒倾倒余量</td></tr><tr><td data-label="工序">漂定（Blix）</td><td data-label="温度">35–38℃</td><td data-label="时长">6 min 30 s</td><td data-label="搅动方式">每 30 秒倒置 4 次</td><td data-label="备注">可先开盖排气一次</td></tr><tr><td data-label="工序">水洗</td><td data-label="温度">35–38℃</td><td data-label="时长">3 min</td><td data-label="搅动方式">流水换水 5–6 次</td><td data-label="备注">水温差控制在 3℃ 以内</td></tr><tr><td data-label="工序">稳定剂</td><td data-label="温度">室温</td><td data-label="时长">1 min</td><td data-label="搅动方式">轻柔浸泡，不冲洗</td><td data-label="备注">取出直接垂挂晾干</td></tr></tbody></table></div>
 <h2 id="sec-2">翻拍与反相基线</h2>
 <p>用微距或翻拍架数字化负片时，先拍一帧<strong>未曝光的片头橙色色罩区域</strong>作为白平衡采样点。在 Lightroom 或 DaVinci Resolve 中按以下顺序处理：</p>
 <ol><li>对色罩采样区执行白平衡吸管校色，抵消橙色片基偏色。</li><li>分别拉直红、绿、蓝三条色阶曲线端点，对准直方图两侧有效信息起止点。</li><li>在线性反转后再微调中间调灰平衡，优先保证中性灰建筑与肤色区域不发绿。</li></ol>
@@ -897,6 +148,55 @@
   </div>
 </div>
 
-<script src="../blog.js?v=367a0eda" defer></script>
+<script src="../blog.js?v=f1938e71" defer></script>
+<script type="application/json" id="offline-search">[
+  {
+    "slug": "webgl-glass-sdf",
+    "url": "blog/webgl-glass-sdf/",
+    "title": "用精确距离场与 WebGL2 渲染连续液态玻璃书写",
+    "date": "2026-12-28",
+    "channel": "tech",
+    "channel_label": "工程",
+    "summary": "拆解本站开场动画背后的中心线距离场预处理、到达弧长显露机制、二次速度曲线以及三通道色散折射管线。",
+    "tags": [
+      "webgl2",
+      "glsl",
+      "sdf",
+      "animation"
+    ],
+    "excerpt": "本站首页开场动画需要在浏览器里完成一段连续过程：先写出标准问号，再让笔画汇入底部圆点并形成玻璃珠，最后沿三次贝塞尔曲线切入 h 的起笔点，一口气连写出 hzyyyyy。整段效果不依赖外部渲染库，笔迹、时间表和着色器都在 stage/glass.js 中。 为什么放弃光栅化遮罩 早期尝试直接把字体轮廓光栅化为位图，再对 alpha 通道做卷积求梯度，结果细线交界和斜向笔锋处出现了明显的串珠纹。玻璃折射对法线连续性非常敏感，哪怕 1 个像素的阶梯抖动，经过折射率放大后都会变成高光边缘的锯齿。 改用中心线折线距离场后，预处理阶段对每个贴图像素遍历线段，解析求解两项连续量[1]： 最短欧氏距离与指向法线：决定覆盖率抗锯齿、倒角进度和玻璃表面朝向。 最早到达弧长 ARR：记录笔尖半径扫过该像素的最小累计弧长，用于书写显露。 到达弧长与无停顿时间表 把 SVG 路径按固定间距 DS = 10（字体单位）打平为等距折线后，每一小段都可以直接解一元二次方程，算出像素中心距离线段不超过 Rr = B + 1.5（贴图像素单位，即半笔宽 B 外加 1.5 像素边缘余量）的最早参数 t： javascript复制 const bq = 2 * (wx * ex + wy * ey); const cq = wx * wx + wy * wy - Rr * Rr; const disc = bq * bq - 4 * L2 * cq; if (disc >= 0) { const sq = Math.sqrt(disc); const tl = (-bq - sq) / (2 * L2); const th = (-bq + sq) / (2 * L2); if (th >= 0 && tl \u003c= 1) { const s = (i + Math.max(0, tl)) * DS; if (s \u003c ARR[p]) ARR[p] = s; } } 书写时通过双线性采样 bil4(uArr, uv).x 与抗锯齿宽度 uAA 做软边显露（clamp((uArc - bil4(uArr, uv).x) / uAA + 1., 0., 1.)）。这种方式既不会在笔画交叉处重复提亮，也不会在折返或字母交界产生硬切。 端点速度衔接 为了避免问号滑行结束后突然停顿再起笔，滑行段和正文段共用了同一套三次位移函数 schedule(distance, seconds, startSpeed, endSpeed)。它的导数是一条二次速度曲线，把滑行末速设定为等于正文起笔速度 nameMotion.speedAt(0)，同时让滑行终点切线与 h 的起笔切线重合[2]。 关键光学与节奏参数 下表列出了当前 CFG 中对观感影响最直接的几组配置： 参数名 当前值 单位或含义 调整现象 WRITE_SECONDS 6 秒 正文总书写时长 Q_WRITE / Q_MORPH / Q_TRAVEL 1.5 / 0.85 / 0.9 秒 问号书写、流入圆点、滑行至起笔点时长 U 4 字体单位/像素 贴图分辨率，越小越细腻，预处理耗时增加 IOR 1.5 折射率 控制模拟玻璃材质弯曲背景色团的幅度 REFRACT 1.4 倍率 折射位移整体强度 DISPERSION 0.2 通道差 红蓝通道偏移差，决定边缘彩边强弱 LIFT / SPEC / RIM 0.14 / 0.9 / 0.22 比例 字面掺白、左上定向高光、环绕边缘高光 三通道色散与降级策略 在片元着色器 glass() 中，背景由五个慢速漂移的莫兰迪色团加微弱褶皱构成。bg(px) 接收画布像素坐标 px，依据凸 squircle 剖面和斯涅尔定律算出朝内法线方向的位移 d 后，分别为红、绿、蓝通道乘以 1 - DISPERSION、1、1 + DISPERSION（当前为 0.8 / 1.0 / 1.2）： glsl复制 float x = clamp(u, .001, .999), k = 1. - x, s4 = 1. - k*k*k*k; float t1 = atan(k*k*k * pow(s4, -.75)), t2 = asin(sin(t1) / ${f1(CFG.IOR)}); vec2 d = n * pow(s4, .25) * uB * tan(t1 - t2) * uDisp; vec3 g = vec3( bg(px + d * ${f1(1 - CFG.DISPERSION)}).r, bg(px + d).g, bg(px + d * ${f1(1 + CFG.DISPERSION)}).b ); 对于不支持 WebGL2 或传入 ?gl=0 的环境，页面会切换到 CSS 弥散色团加 SVG stroke-dashoffset 描边版本，复用完全相同的弧长表 pathStart 和 pathLen，保证两种渲染路径拥有一致的起止节奏。 预处理贴图分辨率由 CFG.U 控制，在 U = 4 下整行 hzyyyyy 的外框采样效率与桌面高分屏边缘锐度比较均衡。 启用 prefers-reduced-motion: reduce 时，开场动画跳过并直接呈现写完后的完整帧，背景停止流动以减少动态刺激。"
+  },
+  {
+    "slug": "winter-fragments",
+    "url": "blog/winter-fragments/",
+    "title": "十二月末的窗边与三则短句",
+    "date": "2026-12-24",
+    "channel": "writing",
+    "channel_label": "文字",
+    "summary": "几段写于降温夜间的零散记录，以及三则未定题的俳句。",
+    "tags": [
+      "essay",
+      "haiku"
+    ],
+    "excerpt": "桌上的水杯在九点半之前已经凉透。屏幕亮度调到最低一档，字符边缘仍带着一点发白的冷光，把键盘最左排的灰尘照得很清楚。 窗口关得很严，楼下电瓶车碾过井盖的声音还是会隔着双层玻璃传上来，闷成一下短短的低音。人坐在椅子里，既没有打算继续改那段脚本，也没有急着去关机。时间在这种时候显得很宽，宽到可以反复看同一行光标闪烁几十次，却不产生任何紧迫感。 所有未完成的事情一旦被写进列表，就获得了一种近乎安静的延期资格。 三则短句留在这里。 风过铝窗框 杯沿余温早散尽 光标数到十 旧灯亮在巷 鞋底碾碎干梧桐 影子短半寸 凌晨一点钟 键盘停在分号前 雨点敲空调 收尾的时候不需要给这一晚找一个合适的结论。把页面留给米白色的纸底，字体自然会承担起停顿。"
+  },
+  {
+    "slug": "darkroom-c41-notes",
+    "url": "blog/darkroom-c41-notes/",
+    "title": "C-41 彩色负片居家恒温冲洗记录",
+    "date": "2026-12-20",
+    "channel": "photo",
+    "channel_label": "暗房",
+    "summary": "整理 38℃ 水浴条件下的 C-41 显影、漂定、水洗步骤，以及去色罩反相扫描时的基线校正流程。",
+    "tags": [
+      "film",
+      "c41",
+      "darkroom"
+    ],
+    "excerpt": "在家冲洗 C-41 彩色负片的关键变量只有两个：温度一致性与药液倒置节奏。相比黑白显影（如 D-76）允许较宽的容差，彩负显影偏离目标温度 0.5℃ 就可能带来明显的青偏或品偏。 标准水浴流程 开始前先把恒温箱预热到 39℃ 左右，提前半小时将装好药液的量瓶和显影罐一并浸入水中。以下是常规 38℃ 工艺的参考时间表： 工序 温度 时长 搅动方式 备注 预湿 38.0℃ 1 min 缓慢旋转 平衡片基与罐体温度 彩显（CD） 38.0℃ ± 0.3℃ 3 min 15 s 前 30 秒连续，之后每 30 秒倒置 4 次 倒液计时包含 10 秒倾倒余量 漂定（Blix） 35–38℃ 6 min 30 s 每 30 秒倒置 4 次 可先开盖排气一次 水洗 35–38℃ 3 min 流水换水 5–6 次 水温差控制在 3℃ 以内 稳定剂 室温 1 min 轻柔浸泡，不冲洗 取出直接垂挂晾干 翻拍与反相基线 用微距或翻拍架数字化负片时，先拍一帧未曝光的片头橙色色罩区域作为白平衡采样点。在 Lightroom 或 DaVinci Resolve 中按以下顺序处理： 对色罩采样区执行白平衡吸管校色，抵消橙色片基偏色。 分别拉直红、绿、蓝三条色阶曲线端点，对准直方图两侧有效信息起止点。 在线性反转后再微调中间调灰平衡，优先保证中性灰建筑与肤色区域不发绿。 暗房里最耗时的不是显影那三分十五秒，而是等待片子完全干透、不粘上一粒灰尘的几个小时。"
+  }
+]
+</script>
+<script src="../../assets/ink.js?v=f1938e71" defer></script>
 </body>
 </html>

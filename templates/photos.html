@@ -1,0 +1,20 @@
+<div class="photo-book">
+  <header class="photo-top">
+    <h1>摄影</h1>
+    <nav aria-label="摄影系列"><a href="#garden">园子里的十二月</a><a href="#october">十月的湖边</a></nav>
+  </header>
+  {{SERIES}}
+</div>
+<dialog class="viewer" aria-label="浏览照片">
+  <div class="viewer-inner">
+    <button class="viewer-close" type="button" aria-label="关闭照片">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5L19 19M5 19L19 5"/></svg>
+    </button>
+    <img alt="">
+    <div class="viewer-toolbar">
+      <button type="button" data-step="-1" aria-label="上一张">{{BACK}}</button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-step="1" aria-label="下一张">{{ARROW}}</button>
+    </div>
+  </div>
+</dialog>

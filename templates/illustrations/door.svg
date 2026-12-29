@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ink-drawing" data-sketch="door" viewBox="0 0 144 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M17 116L18 26Q52 24 110 25L112 117M10 118L130 117"/>
+  <g data-part="chair">
+    <path fill="var(--paint)" stroke="none" d="M28 54Q46 49 61 51L61 75L34 77L30 68Z"/>
+    <path d="M33 91Q28 72 29 56Q29 53 35 53L56 52Q61 50 61 57L61 73Q45 74 33 74M58 74L58 89M32 90Q45 89 65 88L66 95L33 96ZM38 97L35 115M60 95L64 115"/>
+  </g>
+  <g data-part="panel">
+    <path data-part="panel-edge" fill="var(--sheet)" d="M108 26L66 15Q62 76 65 127L109 117Z"/>
+    <path data-part="panel-glass" d="M98 39L77 36L77 62L98 63ZM101 110L100 83"/>
+    <path data-part="handle" stroke-width="4.6" d="M74 77Q80 76 86 75"/>
+    <path data-part="lock" stroke-width="3" d="M75 76L74 85"/>
+  </g>
+</svg>

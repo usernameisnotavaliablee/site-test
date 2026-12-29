@@ -19,15 +19,16 @@
   } catch (_) {}
 })();
 </script>
-<link rel="preload" href="../../fonts/web/anthropic-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../blog.css?v=367a0eda">
+<link rel="stylesheet" href="../blog.css?v=f1938e71">
+<link rel="stylesheet" href="../../assets/ink.css?v=f1938e71">
+<noscript><style>.reveal { opacity: 1; animation: none; } .header-actions, .code-copy-btn { display: none; } .fn-popover[hidden] { display: block; position: static; margin-block: 12px; width: auto; box-shadow: none; }</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
 <header class="site-header">
   <div class="header-inner">
     <div class="brand-group">
-      <a class="brand-mark" href="../../">hzyyyyy</a>
+      <a class="brand-mark" href="../../#works">hzyyyyy</a>
       <span class="brand-sep" aria-hidden="true">/</span>
       <a class="brand-section" href="../">Blog</a>
     </div>
@@ -41,7 +42,7 @@
   <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
 </header>
 
-<main class="post-page-wrap" id="main-content">
+<main class="post-page-wrap has-illustration" id="main-content">
   <a class="post-back" href="../">← 返回文章列表</a>
 
   <header class="post-header reveal">
@@ -52,921 +53,25 @@
       <span class="meta-dot" aria-hidden="true">·</span>
       <span class="meta-date">约 1 分钟</span>
     </div>
+    <button class="post-illustration ink-tile" type="button" data-illustration="窗边动画" aria-label="播放窗边动画" disabled><svg xmlns="http://www.w3.org/2000/svg" class="ink-drawing" data-sketch="winter" viewBox="0 0 144 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+  <g data-part="steam" stroke-width="3.45">
+    <path data-part="steam-a" d="M38 58C42 52 29 47 38 39Q43 33 38 27"/>
+    <path data-part="steam-b" d="M55 56C67 45 46 36 57 27Q63 22 58 15"/>
+    <path data-part="steam-c" d="M75 54C82 46 65 40 76 31"/>
+  </g>
+  <g data-part="leaf">
+    <path fill="var(--paint)" stroke="none" d="M81 24Q102 10 113 19L109 22L128 29L124 34L135 40Q123 50 105 46L103 42L99 45Q90 45 81 24Z"/>
+    <path stroke-width="3.5" d="M72 16C81 27 95 34 117 36M98 32L104 26M108 35L114 41"/>
+  </g>
+  <path d="M100 77C134 60 136 103 99 105M103 86C118 76 125 93 100 97"/>
+  <path fill="var(--sheet)" d="M22 68Q62 56 103 66Q104 112 80 117C39 126 24 107 22 68Z"/>
+  <path d="M22 68C31 77 85 79 103 66M35 72Q60 65 90 72M15 121Q76 125 119 119M31 87Q34 102 44 105"/>
+  <path fill="currentColor" stroke="none" d="M42 73Q64 67 88 72Q68 78 42 73Z"/>
+</svg></button>
     <h1 class="post-hero-title">十二月末的窗边与三则短句</h1>
     <p class="post-lead">几段写于降温夜间的零散记录，以及三则未定题的俳句。</p>
   </header>
 
-  <div class="post-hero-cover reveal reveal-delay-1"><div class="poster-host" data-poster-host><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" id="ph-root" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-  <title id="ph-wf-title">Winter Fragments — Diagonal Window Poster</title>
-  <desc id="ph-wf-desc">An editorial looping poster split diagonally by an old slanted aluminum window frame between a deep slate winter night and a warm bone-white desk with an oversized stoneware mug, dying steam, an open lined notebook with a curled corner, a charcoal pencil, a blinking cursor, a minimal wall clock, and a small vermilion stamp.</desc>
-
-  <defs>
-    <style>
-      /* 6s seamless loop — Zone 1: #zone-draft (cold night wind causality) */
-      #ph-root .wf-leaf {
-        transform-box: fill-box;
-        transform-origin: center center;
-        animation: ph-wf-leaf-fall 6s linear infinite;
-      }
-
-      #ph-root .wf-cord-sway {
-        transform-origin: 384px 4px;
-        animation: ph-wf-cord-drift 6s ease-in-out infinite;
-      }
-
-      #ph-root .wf-ring-lag {
-        transform-origin: 384px 174px;
-        animation: ph-wf-ring-follow 6s ease-in-out infinite;
-      }
-
-      #ph-root .wf-corner-flap {
-        transform-origin: 0px 0px;
-        animation: ph-wf-corner-lift 6s ease-in-out infinite;
-      }
-
-      #ph-root .wf-corner-shadow {
-        transform-origin: 0px 0px;
-        animation: ph-wf-corner-shade 6s ease-in-out infinite;
-      }
-
-      /* 6s seamless loop — Zone 2: #zone-steam-drops (fading warmth and condensation) */
-      #ph-root .wf-steam-1 {
-        transform-box: fill-box;
-        transform-origin: center bottom;
-        animation: ph-wf-steam-rise-1 6s ease-in-out infinite;
-      }
-
-      #ph-root .wf-steam-2 {
-        transform-box: fill-box;
-        transform-origin: center bottom;
-        animation: ph-wf-steam-rise-2 6s ease-in-out -1.6s infinite;
-      }
-
-      #ph-root .wf-steam-3 {
-        transform-box: fill-box;
-        transform-origin: center bottom;
-        animation: ph-wf-steam-rise-3 6s ease-in-out -3.1s infinite;
-      }
-
-      #ph-root .wf-steam-4 {
-        transform-box: fill-box;
-        transform-origin: center bottom;
-        animation: ph-wf-steam-rise-4 6s ease-in-out -4.4s infinite;
-      }
-
-      #ph-root .wf-drop-a {
-        animation: ph-wf-drop-slide-a 6s ease-in-out infinite;
-      }
-
-      #ph-root .wf-trail-a {
-        stroke-dasharray: 20;
-        animation: ph-wf-trail-fade-a 6s ease-in-out infinite;
-      }
-
-      #ph-root .wf-drop-b {
-        animation: ph-wf-drop-slide-b 6s ease-in-out infinite;
-      }
-
-      #ph-root .wf-trail-b {
-        stroke-dasharray: 18;
-        animation: ph-wf-trail-fade-b 6s ease-in-out infinite;
-      }
-
-      /* 6s seamless loop — Zone 3: #zone-still-time (held stop-motion rhythm) */
-      #ph-root .wf-cursor {
-        animation: ph-wf-cursor-blink 1.5s steps(1, end) infinite;
-      }
-
-      #ph-root .wf-pendulum {
-        transform-origin: 706px 122px;
-        animation: ph-wf-pendulum-step 6s steps(1, end) infinite;
-      }
-
-      #ph-root .wf-lamp-glow {
-        animation: ph-wf-lamp-breath 6s ease-in-out infinite;
-      }
-
-      /* Keyframes: #zone-draft */
-      @keyframes ph-wf-leaf-fall {
-        0% {
-          transform: translate(338px, -32px) rotate(-18deg);
-          opacity: 0.92;
-        }
-        16% {
-          transform: translate(294px, 52px) rotate(14deg);
-          opacity: 0.95;
-        }
-        34% {
-          transform: translate(272px, 138px) rotate(-26deg);
-          opacity: 0.98;
-        }
-        54% {
-          transform: translate(298px, 224px) rotate(22deg);
-          opacity: 0.96;
-        }
-        76% {
-          transform: translate(236px, 316px) rotate(-20deg);
-          opacity: 0.94;
-        }
-        92% {
-          transform: translate(244px, 392px) rotate(12deg);
-          opacity: 0.92;
-        }
-        100% {
-          transform: translate(220px, 444px) rotate(24deg);
-          opacity: 0.9;
-        }
-      }
-
-      @keyframes ph-wf-cord-drift {
-        0%, 100% {
-          transform: rotate(0deg);
-        }
-        20% {
-          transform: rotate(1.7deg);
-        }
-        46% {
-          transform: rotate(-0.9deg);
-        }
-        72% {
-          transform: rotate(0.75deg);
-        }
-      }
-
-      @keyframes ph-wf-ring-follow {
-        0%, 100% {
-          transform: rotate(0deg);
-        }
-        12% {
-          transform: rotate(-0.8deg);
-        }
-        32% {
-          transform: rotate(-2.4deg);
-        }
-        58% {
-          transform: rotate(3.1deg);
-        }
-        84% {
-          transform: rotate(-1.3deg);
-        }
-      }
-
-      @keyframes ph-wf-corner-lift {
-        0%, 100% {
-          transform: scaleY(1);
-        }
-        24% {
-          transform: scaleY(0.84);
-        }
-        48% {
-          transform: scaleY(1.03);
-        }
-        72% {
-          transform: scaleY(0.91);
-        }
-      }
-
-      @keyframes ph-wf-corner-shade {
-        0%, 100% {
-          transform: scaleY(1);
-          opacity: 0.24;
-        }
-        24% {
-          transform: scaleY(1.22);
-          opacity: 0.36;
-        }
-        48% {
-          transform: scaleY(0.94);
-          opacity: 0.19;
-        }
-        72% {
-          transform: scaleY(1.12);
-          opacity: 0.3;
-        }
-      }
-
-      /* Keyframes: #zone-steam-drops */
-      @keyframes ph-wf-steam-rise-1 {
-        0% {
-          transform: translate(0px, 8px) scaleY(0.86);
-          opacity: 0;
-        }
-        24% {
-          opacity: 0.42;
-        }
-        68% {
-          transform: translate(-5px, -16px) scaleY(1.05);
-          opacity: 0.26;
-        }
-        100% {
-          transform: translate(3px, -28px) scaleY(1.12);
-          opacity: 0;
-        }
-      }
-
-      @keyframes ph-wf-steam-rise-2 {
-        0% {
-          transform: translate(0px, 10px) scaleY(0.84);
-          opacity: 0;
-        }
-        28% {
-          opacity: 0.34;
-        }
-        72% {
-          transform: translate(6px, -18px) scaleY(1.06);
-          opacity: 0.22;
-        }
-        100% {
-          transform: translate(-3px, -32px) scaleY(1.14);
-          opacity: 0;
-        }
-      }
-
-      @keyframes ph-wf-steam-rise-3 {
-        0% {
-          transform: translate(0px, 6px) scaleY(0.9);
-          opacity: 0;
-        }
-        22% {
-          opacity: 0.28;
-        }
-        66% {
-          transform: translate(4px, -12px) scaleY(1.03);
-          opacity: 0.16;
-        }
-        100% {
-          transform: translate(-2px, -22px) scaleY(1.08);
-          opacity: 0;
-        }
-      }
-
-      @keyframes ph-wf-steam-rise-4 {
-        0% {
-          transform: translate(0px, 8px) scaleY(0.85);
-          opacity: 0;
-        }
-        26% {
-          opacity: 0.31;
-        }
-        70% {
-          transform: translate(-4px, -15px) scaleY(1.04);
-          opacity: 0.18;
-        }
-        100% {
-          transform: translate(5px, -26px) scaleY(1.1);
-          opacity: 0;
-        }
-      }
-
-      @keyframes ph-wf-drop-slide-a {
-        0% {
-          transform: translateY(0px);
-          opacity: 0;
-        }
-        6% {
-          transform: translateY(0px);
-          opacity: 0.92;
-        }
-        44% {
-          transform: translateY(20px);
-          opacity: 0.92;
-        }
-        54% {
-          transform: translateY(20px);
-          opacity: 0;
-        }
-        100% {
-          transform: translateY(0px);
-          opacity: 0;
-        }
-      }
-
-      @keyframes ph-wf-trail-fade-a {
-        0% {
-          stroke-dashoffset: 22;
-          opacity: 0;
-        }
-        6% {
-          stroke-dashoffset: 22;
-          opacity: 0.42;
-        }
-        44% {
-          stroke-dashoffset: 0;
-          opacity: 0.42;
-        }
-        68% {
-          stroke-dashoffset: 0;
-          opacity: 0.14;
-        }
-        92%, 100% {
-          stroke-dashoffset: 0;
-          opacity: 0;
-        }
-      }
-
-      @keyframes ph-wf-drop-slide-b {
-        0%, 48% {
-          transform: translateY(0px);
-          opacity: 0;
-        }
-        54% {
-          transform: translateY(0px);
-          opacity: 0.88;
-        }
-        90% {
-          transform: translateY(18px);
-          opacity: 0.88;
-        }
-        98%, 100% {
-          transform: translateY(18px);
-          opacity: 0;
-        }
-      }
-
-      @keyframes ph-wf-trail-fade-b {
-        0%, 48% {
-          stroke-dashoffset: 20;
-          opacity: 0;
-        }
-        54% {
-          stroke-dashoffset: 20;
-          opacity: 0.36;
-        }
-        90% {
-          stroke-dashoffset: 0;
-          opacity: 0.36;
-        }
-        99%, 100% {
-          stroke-dashoffset: 0;
-          opacity: 0;
-        }
-      }
-
-      /* Keyframes: #zone-still-time */
-      @keyframes ph-wf-cursor-blink {
-        0% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0;
-        }
-        100% {
-          opacity: 1;
-        }
-      }
-
-      @keyframes ph-wf-pendulum-step {
-        0% {
-          transform: rotate(-3.8deg);
-        }
-        16.66% {
-          transform: rotate(-1.4deg);
-        }
-        33.33% {
-          transform: rotate(1.4deg);
-        }
-        50% {
-          transform: rotate(3.8deg);
-        }
-        66.66% {
-          transform: rotate(1.4deg);
-        }
-        83.33% {
-          transform: rotate(-1.4deg);
-        }
-        100% {
-          transform: rotate(-3.8deg);
-        }
-      }
-
-      @keyframes ph-wf-lamp-breath {
-        0%, 100% {
-          opacity: 0.78;
-        }
-        28% {
-          opacity: 0.96;
-        }
-        54% {
-          opacity: 0.68;
-        }
-        78% {
-          opacity: 0.9;
-        }
-      }
-
-      /* Reduced motion: calm legible still frame */
-      @media (prefers-reduced-motion: reduce) {
-        #ph-root .wf-leaf, #ph-root .wf-cord-sway, #ph-root .wf-ring-lag, #ph-root .wf-corner-flap, #ph-root .wf-corner-shadow, #ph-root .wf-steam-1, #ph-root .wf-steam-2, #ph-root .wf-steam-3, #ph-root .wf-steam-4, #ph-root .wf-drop-a, #ph-root .wf-trail-a, #ph-root .wf-drop-b, #ph-root .wf-trail-b, #ph-root .wf-cursor, #ph-root .wf-pendulum, #ph-root .wf-lamp-glow {
-          animation: none !important;
-        }
-
-        #ph-root .wf-leaf {
-          transform: translate(274px, 152px) rotate(-18deg);
-          opacity: 0.96;
-        }
-
-        #ph-root .wf-corner-flap {
-          transform: scaleY(0.92);
-        }
-
-        #ph-root .wf-corner-shadow {
-          transform: scaleY(1.1);
-          opacity: 0.28;
-        }
-
-        #ph-root .wf-steam-1 { opacity: 0.36; }
-        #ph-root .wf-steam-2 { opacity: 0.28; }
-        #ph-root .wf-steam-3 { opacity: 0.22; }
-        #ph-root .wf-steam-4 { opacity: 0.25; }
-
-        #ph-root .wf-drop-a { transform: translateY(11px); opacity: 0.9; }
-        #ph-root .wf-trail-a { stroke-dashoffset: 10; opacity: 0.32; }
-        #ph-root .wf-drop-b { transform: translateY(8px); opacity: 0.85; }
-        #ph-root .wf-trail-b { stroke-dashoffset: 10; opacity: 0.28; }
-
-        #ph-root .wf-cursor { opacity: 1; }
-        #ph-root .wf-pendulum { transform: rotate(0deg); }
-        #ph-root .wf-lamp-glow { opacity: 0.84; }
-      }
-    </style>
-
-    <clipPath id="ph-wf-night-clip">
-      <polygon points="0,0 588,0 268,378 0,416" />
-    </clipPath>
-
-    <clipPath id="ph-wf-mug-body-clip">
-      <path d="M -26,336 L -22,456 C -16,477 118,477 124,456 L 128,336 Z" />
-    </clipPath>
-
-    <linearGradient id="ph-wf-sky-grad" x1="0%" y1="0%" x2="32%" y2="100%">
-      <stop offset="0%" stop-color="#1f2730" />
-      <stop offset="52%" stop-color="#28323b" />
-      <stop offset="100%" stop-color="#33404b" />
-    </linearGradient>
-
-    <radialGradient id="ph-wf-lamp-core" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#f7e2a8" stop-opacity="0.72" />
-      <stop offset="24%" stop-color="#e9c87a" stop-opacity="0.34" />
-      <stop offset="58%" stop-color="#c99c52" stop-opacity="0.12" />
-      <stop offset="100%" stop-color="#28323b" stop-opacity="0" />
-    </radialGradient>
-
-    <linearGradient id="ph-wf-wall-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f3eee4" />
-      <stop offset="65%" stop-color="#efeae0" />
-      <stop offset="100%" stop-color="#e7e0d3" />
-    </linearGradient>
-
-    <linearGradient id="ph-wf-desk-cast" x1="12%" y1="8%" x2="88%" y2="92%">
-      <stop offset="0%" stop-color="#f8f4ec" stop-opacity="0.72" />
-      <stop offset="62%" stop-color="#f2ede3" stop-opacity="0.34" />
-      <stop offset="100%" stop-color="#efeae0" stop-opacity="0" />
-    </linearGradient>
-
-    <linearGradient id="ph-wf-mug-grad" x1="0%" y1="0%" x2="100%" y2="8%">
-      <stop offset="0%" stop-color="#d4cdc0" />
-      <stop offset="32%" stop-color="#e6e0d4" />
-      <stop offset="68%" stop-color="#f5f1e8" />
-      <stop offset="90%" stop-color="#ebe5d9" />
-      <stop offset="100%" stop-color="#cfc7b8" />
-    </linearGradient>
-
-    <linearGradient id="ph-wf-spine-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#f8f4ec" stop-opacity="0" />
-      <stop offset="46%" stop-color="#8b8273" stop-opacity="0.18" />
-      <stop offset="50%" stop-color="#5c564c" stop-opacity="0.3" />
-      <stop offset="56%" stop-color="#8b8273" stop-opacity="0.15" />
-      <stop offset="100%" stop-color="#f8f4ec" stop-opacity="0" />
-    </linearGradient>
-
-    <linearGradient id="ph-wf-curl-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fbf8f2" />
-      <stop offset="60%" stop-color="#ece5d8" />
-      <stop offset="100%" stop-color="#d9d0c0" />
-    </linearGradient>
-
-    <pattern id="ph-wf-night-halftone" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-      <circle cx="2" cy="2" r="0.85" fill="#182027" fill-opacity="0.46" />
-      <circle cx="6" cy="6" r="0.65" fill="#465563" fill-opacity="0.22" />
-    </pattern>
-
-    <pattern id="ph-wf-halftone-shadow" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
-      <circle cx="1.8" cy="1.8" r="1.05" fill="#4c535a" fill-opacity="0.34" />
-      <circle cx="4.8" cy="4.8" r="0.72" fill="#4c535a" fill-opacity="0.2" />
-    </pattern>
-
-    <pattern id="ph-wf-halftone-shadow-soft" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
-      <circle cx="2" cy="2" r="0.65" fill="#5b6268" fill-opacity="0.2" />
-    </pattern>
-
-    <filter id="ph-wf-paper-grain" x="0%" y="0%" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.72 0.16" numOctaves="2" seed="11" result="wfNoise" />
-      <feColorMatrix type="matrix" values="
-        0 0 0 0 0.42
-        0 0 0 0 0.37
-        0 0 0 0 0.30
-        0 0 0 0.08 0" in="wfNoise" result="wfTint" />
-      <feComposite in="wfTint" in2="SourceGraphic" operator="in" />
-    </filter>
-
-    <filter id="ph-wf-crayon-shadow" x="-12%" y="-12%" width="124%" height="124%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.14" numOctaves="2" seed="7" result="wfRough" />
-      <feDisplacementMap in="SourceGraphic" in2="wfRough" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
-    </filter>
-
-    <filter id="ph-wf-stamp-ink" x="-15%" y="-15%" width="130%" height="130%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.32" numOctaves="2" seed="19" result="wfInk" />
-      <feDisplacementMap in="SourceGraphic" in2="wfInk" scale="1.15" xChannelSelector="R" yChannelSelector="G" />
-    </filter>
-  </defs>
-
-  <g id="ph-wf-interior-field">
-    <rect x="0" y="0" width="800" height="500" fill="url(#ph-wf-wall-grad)" />
-
-    <path d="M 426,226 L 800,256 L 800,500 L 0,500 L 0,444 L 284,404 Z" fill="#eae4d8" />
-    <line x1="428" y1="226" x2="800" y2="256" stroke="#c8c0b1" stroke-width="1" stroke-opacity="0.7" />
-
-    <polygon points="292,412 630,0 742,0 706,242 548,500 220,500" fill="url(#ph-wf-desk-cast)" />
-
-    <rect x="0" y="0" width="800" height="500" fill="#8b7f6e" filter="url(#ph-wf-paper-grain)" opacity="0.9" />
-
-    <polygon points="632,0 668,0 326,424 290,412" fill="url(#ph-wf-halftone-shadow)" />
-    <polygon points="668,0 694,0 356,432 326,424" fill="url(#ph-wf-halftone-shadow-soft)" />
-    <polygon points="0,454 290,412 318,438 0,486" fill="url(#ph-wf-halftone-shadow)" />
-    <polygon points="0,484 318,438 332,452 0,500" fill="url(#ph-wf-halftone-shadow-soft)" />
-  </g>
-
-  <g id="ph-wf-night-backdrop" clip-path="url(#ph-wf-night-clip)">
-    <rect x="0" y="0" width="600" height="430" fill="url(#ph-wf-sky-grad)" />
-    <rect x="0" y="0" width="600" height="430" fill="url(#ph-wf-night-halftone)" />
-
-    <polygon points="0,332 410,272 280,420 0,420" fill="#3a4855" fill-opacity="0.34" />
-
-    <g id="ph-wf-streetlamp">
-      <circle class="wf-lamp-glow" cx="210" cy="198" r="118" fill="url(#ph-wf-lamp-core)" />
-      <circle class="wf-lamp-glow" cx="210" cy="198" r="34" fill="#e9c87a" fill-opacity="0.16" />
-      <path d="M 184,424 L 185,222 Q 186,198 208,197" fill="none" stroke="#182028" stroke-width="2.2" stroke-linecap="round" />
-      <path d="M 201,195 L 219,195 L 217,199 L 203,199 Z" fill="#171e26" />
-      <ellipse class="wf-lamp-glow" cx="210" cy="200" rx="5.5" ry="3.2" fill="#f7e4ad" />
-    </g>
-
-    <g id="ph-wf-utility-wires" fill="none" stroke="#151c23" stroke-linecap="round">
-      <path d="M -12,110 Q 242,166 560,84" stroke-width="1.25" stroke-opacity="0.78" />
-      <path d="M -12,128 Q 252,184 574,100" stroke-width="0.85" stroke-opacity="0.58" />
-      <path d="M 22,-4 Q 218,64 504,18" stroke-width="0.7" stroke-opacity="0.42" />
-    </g>
-
-    <g id="ph-wf-branches" fill="none" stroke="#151c23" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M -8,36 C 48,38 92,62 138,88 C 166,104 190,118 214,132" stroke-width="4.4" />
-      <path d="M 68,52 C 92,34 114,20 132,-4" stroke-width="2.6" />
-      <path d="M 102,68 C 134,54 166,54 194,44" stroke-width="2.1" />
-      <path d="M 138,88 C 150,114 156,132 162,150" stroke-width="1.6" />
-      <path d="M 176,110 C 194,94 214,88 232,76" stroke-width="1.3" />
-      <path d="M 114,20 C 132,18 152,22 170,12" stroke-width="1.2" />
-      <path d="M 164,56 C 176,68 188,74 202,78" stroke-width="1" />
-      <path d="M 214,132 C 228,136 240,142 250,148" stroke-width="0.9" />
-
-      <path d="M -6,178 C 28,168 56,162 84,154" stroke-width="2.8" />
-      <path d="M 38,166 C 52,144 62,134 74,122" stroke-width="1.3" />
-      <path d="M 56,162 C 74,170 86,176 98,184" stroke-width="1.1" />
-    </g>
-
-    <g id="ph-wf-drops-static">
-      <g transform="translate(48,224)">
-        <ellipse rx="2.1" ry="2.7" fill="#dce5ec" fill-opacity="0.22" stroke="#182128" stroke-width="0.5" stroke-opacity="0.6" />
-        <circle cx="-0.7" cy="-0.9" r="0.65" fill="#f3f7fa" fill-opacity="0.82" />
-      </g>
-      <g transform="translate(96,206)">
-        <ellipse rx="1.6" ry="2.0" fill="#dce5ec" fill-opacity="0.2" stroke="#182128" stroke-width="0.45" stroke-opacity="0.55" />
-        <circle cx="-0.5" cy="-0.7" r="0.5" fill="#f3f7fa" fill-opacity="0.78" />
-      </g>
-      <g transform="translate(156,276)">
-        <ellipse rx="3.0" ry="3.8" fill="#dce5ec" fill-opacity="0.24" stroke="#172027" stroke-width="0.55" stroke-opacity="0.65" />
-        <circle cx="-0.9" cy="-1.2" r="0.85" fill="#f3f7fa" fill-opacity="0.86" />
-      </g>
-      <g transform="translate(232,256)">
-        <ellipse rx="2.2" ry="2.9" fill="#dce5ec" fill-opacity="0.22" stroke="#182128" stroke-width="0.5" stroke-opacity="0.58" />
-        <circle cx="-0.7" cy="-0.9" r="0.65" fill="#f3f7fa" fill-opacity="0.82" />
-      </g>
-      <g transform="translate(278,308)">
-        <ellipse rx="3.5" ry="4.4" fill="#dce5ec" fill-opacity="0.25" stroke="#172027" stroke-width="0.6" stroke-opacity="0.68" />
-        <circle cx="-1.0" cy="-1.4" r="1.0" fill="#f3f7fa" fill-opacity="0.88" />
-      </g>
-      <g transform="translate(314,214)">
-        <ellipse rx="2.0" ry="2.6" fill="#dce5ec" fill-opacity="0.22" stroke="#182128" stroke-width="0.5" stroke-opacity="0.58" />
-        <circle cx="-0.6" cy="-0.8" r="0.6" fill="#f3f7fa" fill-opacity="0.8" />
-      </g>
-      <g transform="translate(352,118)">
-        <ellipse rx="2.6" ry="3.3" fill="#dce5ec" fill-opacity="0.24" stroke="#182128" stroke-width="0.55" stroke-opacity="0.62" />
-        <circle cx="-0.8" cy="-1.1" r="0.75" fill="#f3f7fa" fill-opacity="0.84" />
-      </g>
-      <g transform="translate(426,78)">
-        <ellipse rx="1.9" ry="2.4" fill="#dce5ec" fill-opacity="0.2" stroke="#182128" stroke-width="0.45" stroke-opacity="0.56" />
-        <circle cx="-0.5" cy="-0.7" r="0.55" fill="#f3f7fa" fill-opacity="0.8" />
-      </g>
-      <g transform="translate(472,48)">
-        <ellipse rx="2.8" ry="3.5" fill="#dce5ec" fill-opacity="0.24" stroke="#182128" stroke-width="0.55" stroke-opacity="0.62" />
-        <circle cx="-0.8" cy="-1.1" r="0.8" fill="#f3f7fa" fill-opacity="0.84" />
-      </g>
-      <g transform="translate(138,128)">
-        <ellipse rx="1.7" ry="2.2" fill="#dce5ec" fill-opacity="0.2" stroke="#182128" stroke-width="0.45" stroke-opacity="0.54" />
-        <circle cx="-0.5" cy="-0.7" r="0.5" fill="#f3f7fa" fill-opacity="0.78" />
-      </g>
-      <g transform="translate(196,336)">
-        <ellipse rx="2.4" ry="3.1" fill="#dce5ec" fill-opacity="0.22" stroke="#182128" stroke-width="0.5" stroke-opacity="0.6" />
-        <circle cx="-0.7" cy="-0.9" r="0.7" fill="#f3f7fa" fill-opacity="0.82" />
-      </g>
-      <g transform="translate(298,258)">
-        <ellipse rx="1.8" ry="2.3" fill="#dce5ec" fill-opacity="0.2" stroke="#182128" stroke-width="0.45" stroke-opacity="0.55" />
-        <circle cx="-0.5" cy="-0.7" r="0.55" fill="#f3f7fa" fill-opacity="0.8" />
-      </g>
-    </g>
-  </g>
-
-  <g id="ph-wf-aluminum-frame">
-
-    <polygon points="625,0 633,0 291,414 283,404" fill="#5e666c" />
-    <polygon points="0,444 283,404 291,414 0,456" fill="#687076" />
-
-    <polygon points="588,0 625,0 283,404 268,378" fill="#929aa0" />
-
-    <polygon points="0,416 268,378 283,404 0,444" fill="#899197" />
-
-    <line x1="588" y1="0" x2="268" y2="378" stroke="#2d343a" stroke-width="1.8" />
-    <line x1="0" y1="416" x2="268" y2="378" stroke="#2d343a" stroke-width="1.8" />
-    <line x1="595" y1="0" x2="271" y2="383" stroke="#bdc4c8" stroke-width="1.1" />
-    <line x1="0" y1="422" x2="271" y2="383" stroke="#bdc4c8" stroke-width="1.1" />
-    <line x1="606" y1="0" x2="275.5" y2="391" stroke="#535b61" stroke-width="1.2" />
-    <line x1="0" y1="430" x2="275.5" y2="391" stroke="#535b61" stroke-width="1.2" />
-    <line x1="625" y1="0" x2="283" y2="404" stroke="#474e54" stroke-width="1.3" />
-    <line x1="0" y1="444" x2="283" y2="404" stroke="#474e54" stroke-width="1.3" />
-
-    <line x1="268" y1="378" x2="283" y2="404" stroke="#3f464c" stroke-width="1.2" />
-
-    <g fill="#464d53" stroke="#c3cacd" stroke-width="0.45">
-      <circle cx="603" cy="14" r="1.55" />
-      <circle cx="613" cy="20" r="1.55" />
-      <circle cx="281" cy="369" r="1.55" />
-      <circle cx="287" cy="362" r="1.55" />
-      <circle cx="250" cy="391" r="1.55" />
-      <circle cx="261" cy="395" r="1.55" />
-      <circle cx="164" cy="403" r="1.45" />
-      <circle cx="174" cy="402" r="1.45" />
-    </g>
-
-    <g id="ph-wf-window-clasp" transform="translate(432,206) rotate(-49.8)">
-      <rect x="-15" y="-5" width="30" height="10" rx="2" fill="#6f777d" stroke="#2f353a" stroke-width="1" />
-      <line x1="-10" y1="0" x2="-10" y2="0.1" stroke="#c9d0d4" stroke-width="1.8" stroke-linecap="round" />
-      <line x1="10" y1="0" x2="10" y2="0.1" stroke="#c9d0d4" stroke-width="1.8" stroke-linecap="round" />
-      <path d="M -3,-2 L 15,-2 C 18,-2 18,3 14,3 L -3,3 Z" fill="#a8b0b5" stroke="#2f353a" stroke-width="0.95" />
-      <circle cx="0" cy="0.5" r="2.2" fill="#4f565c" stroke="#cfd5d8" stroke-width="0.5" />
-    </g>
-
-    <g id="ph-wf-cord-bracket">
-      <rect x="377" y="0" width="14" height="8" rx="1.2" fill="#828a90" stroke="#363c42" stroke-width="1" />
-      <circle cx="384" cy="4" r="1.8" fill="#c7ced2" stroke="#33393e" stroke-width="0.6" />
-    </g>
-  </g>
-
-  <g id="ph-wf-notebook-base" transform="translate(582,368) rotate(-8)">
-
-    <rect x="-161" y="-89" width="332" height="192" rx="4" fill="#6e6659" fill-opacity="0.22" filter="url(#ph-wf-crayon-shadow)" />
-
-    <rect x="-166" y="-96" width="332" height="192" rx="3" fill="#3a3e42" stroke="#24272a" stroke-width="1.2" />
-
-    <path d="M -160,90 L 160,90 L 160,-90 L 162,-87 L 162,92 L -158,92 Z" fill="#cfc7b7" />
-    <line x1="-157" y1="91" x2="161" y2="91" stroke="#b3aa99" stroke-width="0.7" />
-    <line x1="161" y1="-88" x2="161" y2="91" stroke="#b3aa99" stroke-width="0.7" />
-
-    <path d="M -160,-90 L 0,-90 L 0,90 L -160,90 Z" fill="#f7f3ea" stroke="#d4ccbc" stroke-width="0.8" />
-
-    <path d="M 118,-90 L 160,-90 L 160,-48 Z" fill="#e6dfd1" stroke="#cbc3b2" stroke-width="0.7" />
-    <line x1="128" y1="-77" x2="159" y2="-77" stroke="#c3cbd0" stroke-width="0.55" />
-    <line x1="141" y1="-64" x2="159" y2="-64" stroke="#c3cbd0" stroke-width="0.55" />
-    <line x1="154" y1="-51" x2="159" y2="-51" stroke="#c3cbd0" stroke-width="0.55" />
-
-    <path d="M 0,-90 L 118,-90 L 160,-48 L 160,90 L 0,90 Z" fill="#f8f4ec" stroke="#d4ccbc" stroke-width="0.8" />
-
-    <g stroke="#c8d0d4" stroke-width="0.75">
-      <line x1="-148" y1="-64" x2="-8" y2="-64" />
-      <line x1="-148" y1="-51" x2="-8" y2="-51" />
-      <line x1="-148" y1="-38" x2="-8" y2="-38" />
-      <line x1="-148" y1="-25" x2="-8" y2="-25" />
-      <line x1="-148" y1="-12" x2="-8" y2="-12" />
-      <line x1="-148" y1="1" x2="-8" y2="1" />
-      <line x1="-148" y1="14" x2="-8" y2="14" />
-      <line x1="-148" y1="27" x2="-8" y2="27" />
-      <line x1="-148" y1="40" x2="-8" y2="40" />
-      <line x1="-148" y1="53" x2="-8" y2="53" />
-      <line x1="-148" y1="66" x2="-8" y2="66" />
-    </g>
-
-    <line x1="-130" y1="-89" x2="-130" y2="89" stroke="#d6a79c" stroke-width="0.7" stroke-opacity="0.75" />
-
-    <g stroke="#c8d0d4" stroke-width="0.75">
-      <line x1="10" y1="-64" x2="143" y2="-64" />
-      <line x1="10" y1="-51" x2="150" y2="-51" />
-      <line x1="10" y1="-38" x2="150" y2="-38" />
-      <line x1="10" y1="-25" x2="150" y2="-25" />
-      <line x1="10" y1="-12" x2="150" y2="-12" />
-      <line x1="10" y1="1" x2="150" y2="1" />
-      <line x1="10" y1="14" x2="150" y2="14" />
-      <line x1="10" y1="27" x2="150" y2="27" />
-      <line x1="10" y1="40" x2="150" y2="40" />
-      <line x1="10" y1="53" x2="150" y2="53" />
-      <line x1="10" y1="66" x2="118" y2="66" />
-    </g>
-
-    <rect x="-26" y="-90" width="52" height="180" fill="url(#ph-wf-spine-grad)" />
-    <line x1="0" y1="-90" x2="0" y2="90" stroke="#7d7669" stroke-width="0.85" stroke-opacity="0.6" />
-    <g fill="#5b554b" fill-opacity="0.6">
-      <rect x="-1" y="-58" width="2" height="6" rx="0.6" />
-      <rect x="-1" y="-4" width="2" height="8" rx="0.6" />
-      <rect x="-1" y="52" width="2" height="6" rx="0.6" />
-    </g>
-
-    <text x="-124" y="-73" fill="#6f6a60" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="6.4" letter-spacing="0.14em">NO. 03 / DEC</text>
-
-    <g id="ph-wf-text-ruler">
-      <line x1="14" y1="66" x2="112" y2="66" stroke="#3c4248" stroke-width="0.7" />
-      <g stroke="#3c4248" stroke-width="0.65">
-        <line x1="14" y1="66" x2="14" y2="71" />
-        <line x1="24" y1="66" x2="24" y2="68.5" />
-        <line x1="34" y1="66" x2="34" y2="68.5" />
-        <line x1="44" y1="66" x2="44" y2="68.5" />
-        <line x1="54" y1="66" x2="54" y2="68.5" />
-        <line x1="63" y1="66" x2="63" y2="70.5" />
-        <line x1="73" y1="66" x2="73" y2="68.5" />
-        <line x1="83" y1="66" x2="83" y2="68.5" />
-        <line x1="93" y1="66" x2="93" y2="68.5" />
-        <line x1="103" y1="66" x2="103" y2="68.5" />
-        <line x1="112" y1="66" x2="112" y2="71" />
-      </g>
-      <text x="14" y="57.5" fill="#23282d" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="7.2" letter-spacing="0.06em">WINTER FRAGMENTS</text>
-    </g>
-
-    <g id="ph-wf-stamp-seal" transform="translate(125,52)" filter="url(#ph-wf-stamp-ink)">
-      <path d="M 1,0 L 21,0.6 C 22,1 22.2,20.5 21,21.5 L 0.8,22 C 0,21.2 -0.2,1.5 1,0 Z" fill="#b84a39" />
-
-      <path d="M 3.4,3.6 L 18.6,3.6 L 18.6,18.4 L 3.4,18.4 Z" fill="none" stroke="#f8f4ec" stroke-width="1.05" stroke-dasharray="14 2 18 1.5 12" />
-      <line x1="13.2" y1="3.6" x2="6.2" y2="18.4" stroke="#f8f4ec" stroke-width="1.35" />
-      <line x1="3.4" y1="12.6" x2="18.6" y2="12.6" stroke="#f8f4ec" stroke-width="1.05" />
-      <circle cx="15.8" cy="15.8" r="1.4" fill="#f8f4ec" />
-      <rect x="0" y="9" width="2.2" height="1.4" fill="#f8f4ec" fill-opacity="0.72" />
-      <rect x="19.6" y="4.2" width="2.4" height="1.6" fill="#f8f4ec" fill-opacity="0.65" />
-    </g>
-
-    <path d="M -11,46 L -3,50.5" stroke="#2c3135" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.68" />
-
-    <g id="ph-wf-charcoal-pencil" transform="translate(-138,-28) rotate(30.4)">
-
-      <polygon points="1,4.5 138,6.5 147,3 137,0.5 0,0" fill="#5e574c" fill-opacity="0.26" />
-
-      <rect x="0" y="-3.8" width="6" height="7.6" rx="1" fill="#c1a27e" stroke="#36322d" stroke-width="0.6" />
-      <rect x="6" y="-4" width="6.5" height="8" fill="#8f979d" stroke="#2b3035" stroke-width="0.6" />
-      <line x1="9.2" y1="-3.8" x2="9.2" y2="3.8" stroke="#c8d0d4" stroke-width="0.6" />
-
-      <rect x="12.5" y="-4.1" width="106" height="2.7" fill="#51575b" />
-      <rect x="12.5" y="-1.4" width="106" height="3.0" fill="#373c40" />
-      <rect x="12.5" y="1.6" width="106" height="2.5" fill="#23272a" />
-      <line x1="12.5" y1="-4.1" x2="118.5" y2="-4.1" stroke="#1f2326" stroke-width="0.6" />
-      <line x1="12.5" y1="4.1" x2="118.5" y2="4.1" stroke="#1f2326" stroke-width="0.6" />
-
-      <path d="M 118.5,-4.1 L 122,-3.2 L 120.5,0 L 122.2,2.8 L 118.5,4.1 L 140,0 Z" fill="#cfb088" stroke="#3c3124" stroke-width="0.5" />
-      <path d="M 120.5,0 L 122.2,2.8 L 118.5,4.1 L 140,0 Z" fill="#aa865c" />
-
-      <polygon points="139,-1.0 147,0 139,1.0" fill="#181b1e" />
-    </g>
-  </g>
-
-  <g id="ph-wf-stoneware-mug">
-
-    <path d="M 6,466 C 84,480 184,492 258,488 C 232,464 176,448 118,448 Z" fill="#6d665b" fill-opacity="0.22" filter="url(#ph-wf-crayon-shadow)" />
-
-    <path d="M 122,368 C 169,362 172,436 117,440" fill="none" stroke="#2e2b27" stroke-width="18.5" stroke-linecap="round" />
-    <path d="M 122,368 C 169,362 172,436 117,440" fill="none" stroke="#e9e3d7" stroke-width="15.5" stroke-linecap="round" />
-    <path d="M 122,372 C 161,368 164,432 118,435" fill="none" stroke="#cbc2b3" stroke-width="4.6" stroke-linecap="round" opacity="0.58" />
-    <path d="M 123,365 C 165,360 168,426 121,434" fill="none" stroke="#f7f3eb" stroke-width="2.1" stroke-linecap="round" opacity="0.72" />
-
-    <path d="M -26,336 L -22,456 C -16,477 118,477 124,456 L 128,336 Z" fill="url(#ph-wf-mug-grad)" stroke="#2e2b27" stroke-width="1.5" />
-
-    <g clip-path="url(#ph-wf-mug-body-clip)">
-      <path d="M -28,452 C 18,464 88,464 132,452 L 132,482 L -28,482 Z" fill="#c2b7a5" />
-      <path d="M -28,452 C 18,464 88,464 132,452" fill="none" stroke="#857b6c" stroke-width="0.9" stroke-opacity="0.7" />
-
-      <path d="M -26,336 L 26,336 L 22,468 L -26,468 Z" fill="#70808c" fill-opacity="0.08" />
-
-      <g fill="#5b544c" fill-opacity="0.52">
-        <circle cx="14" cy="378" r="1.05" />
-        <circle cx="38" cy="392" r="0.85" />
-        <circle cx="24" cy="426" r="1.2" />
-        <circle cx="56" cy="444" r="0.95" />
-        <circle cx="78" cy="382" r="1.1" />
-        <circle cx="96" cy="414" r="0.9" />
-        <circle cx="108" cy="368" r="0.8" />
-        <circle cx="64" cy="404" r="0.75" />
-        <circle cx="88" cy="458" r="1.15" />
-        <circle cx="42" cy="462" r="0.9" />
-        <circle cx="114" cy="438" r="0.85" />
-        <circle cx="10" cy="444" r="0.8" />
-        <circle cx="68" cy="366" r="0.7" />
-        <circle cx="34" cy="362" r="0.85" />
-      </g>
-    </g>
-
-    <ellipse cx="51" cy="336" rx="77" ry="18" fill="#f5f1e8" stroke="#2e2b27" stroke-width="1.5" />
-    <ellipse cx="51" cy="337.5" rx="67" ry="12.5" fill="#2e2926" />
-    <path d="M 10,337 C 28,331 58,331 82,334" fill="none" stroke="#626e78" stroke-width="1.4" stroke-opacity="0.55" stroke-linecap="round" />
-  </g>
-
-  <g id="ph-zone-draft">
-
-    <g clip-path="url(#ph-wf-night-clip)">
-      <g class="wf-leaf">
-        <path d="M 0,-13 L 3,-5 L 12,-7 L 7,1 L 13,6 L 4,7 L 2,13 L 0,9 L -2,13 L -4,7 L -13,6 L -7,1 L -12,-7 L -3,-5 Z" fill="#8b563c" stroke="#231712" stroke-width="0.9" stroke-linejoin="round" />
-        <path d="M 0,9 L 0,-9 M 0,1 L 6,-4 M 0,1 L -6,-4 M 0,4 L 7,5 M 0,4 L -7,5" stroke="#c7956d" stroke-width="0.65" stroke-linecap="round" />
-      </g>
-    </g>
-
-    <g class="wf-cord-sway">
-      <line x1="382.9" y1="6" x2="382.9" y2="174" stroke="#474f56" stroke-width="1.5" />
-      <line x1="384.6" y1="6" x2="384.6" y2="174" stroke="#dcd6ca" stroke-width="1.3" />
-      <rect x="381" y="148" width="6" height="8" rx="2.2" fill="#b79c77" stroke="#36312c" stroke-width="0.7" />
-      <g class="wf-ring-lag">
-        <circle cx="384" cy="174" r="2.2" fill="#9aa2a7" stroke="#363c42" stroke-width="0.8" />
-        <circle cx="384" cy="186" r="10.2" fill="none" stroke="#3c4349" stroke-width="4.4" />
-        <circle cx="384" cy="186" r="10.2" fill="none" stroke="#aeb6bb" stroke-width="2.4" />
-        <path d="M 376.5,180.5 A 10.2,10.2 0 0,1 384,175.8" fill="none" stroke="#f0f3f4" stroke-width="0.9" stroke-linecap="round" />
-      </g>
-    </g>
-
-    <g transform="translate(582,368) rotate(-8)">
-      <g transform="translate(139,-69) rotate(45)">
-        <path class="wf-corner-shadow" d="M -29.7,0 C -21,18 -11,36 1,42 C 13,38 23,18 29.7,0 Z" fill="#5e574c" fill-opacity="0.24" />
-        <path class="wf-corner-flap" d="M -29.7,0 C -18,13 -8,28 2,34 C 12,24 22,12 29.7,0 Z" fill="url(#ph-wf-curl-grad)" stroke="#b3aa99" stroke-width="0.85" stroke-linejoin="round" />
-      </g>
-    </g>
-  </g>
-
-  <g id="ph-zone-steam-drops">
-
-    <g clip-path="url(#ph-wf-night-clip)">
-      <line class="wf-trail-a" x1="248" y1="286" x2="248" y2="306" stroke="#d9e4ec" stroke-width="0.9" stroke-linecap="round" />
-      <g class="wf-drop-a">
-        <g transform="translate(248,286)">
-          <ellipse rx="2.8" ry="3.9" fill="#e1eaf1" fill-opacity="0.28" stroke="#182128" stroke-width="0.55" stroke-opacity="0.65" />
-          <circle cx="-0.8" cy="-1.2" r="0.8" fill="#f6f9fb" fill-opacity="0.92" />
-        </g>
-      </g>
-
-      <line class="wf-trail-b" x1="340" y1="148" x2="340" y2="166" stroke="#d9e4ec" stroke-width="0.85" stroke-linecap="round" />
-      <g class="wf-drop-b">
-        <g transform="translate(340,148)">
-          <ellipse rx="2.4" ry="3.4" fill="#e1eaf1" fill-opacity="0.26" stroke="#182128" stroke-width="0.5" stroke-opacity="0.62" />
-          <circle cx="-0.7" cy="-1.0" r="0.72" fill="#f6f9fb" fill-opacity="0.9" />
-        </g>
-      </g>
-    </g>
-
-    <g fill="none" stroke-linecap="round">
-      <path class="wf-steam-1" d="M 22,334 C 10,304 38,278 18,244 C 4,218 24,198 16,178" stroke="#efe9de" stroke-width="1.6" />
-      <path class="wf-steam-2" d="M 54,336 C 72,300 42,266 66,232 C 82,208 56,182 68,158" stroke="#f3eee6" stroke-width="1.1" />
-      <path class="wf-steam-3" d="M 82,333 C 96,310 74,288 92,266 C 104,250 86,230 96,216" stroke="#e9e3d8" stroke-width="0.9" />
-      <path class="wf-steam-4" d="M 104,337 C 118,306 98,276 120,246 C 134,226 118,204 130,188" stroke="#f0eae0" stroke-width="1.3" />
-    </g>
-  </g>
-
-  <g id="ph-zone-still-time">
-
-    <g id="ph-wf-wall-clock">
-
-      <circle cx="709" cy="98" r="34" fill="#6f685c" fill-opacity="0.14" />
-
-      <g class="wf-pendulum">
-        <line x1="706" y1="122" x2="706" y2="184" stroke="#45413b" stroke-width="1.25" />
-        <circle cx="706" cy="186" r="6.4" fill="#b79b6f" stroke="#2c3035" stroke-width="1.15" />
-        <circle cx="704" cy="184" r="1.4" fill="#e6d3ad" fill-opacity="0.85" />
-      </g>
-
-      <circle cx="706" cy="94" r="34" fill="#f7f3eb" stroke="#2b3035" stroke-width="1.8" />
-      <circle cx="706" cy="94" r="31.2" fill="none" stroke="#857e72" stroke-width="0.65" stroke-opacity="0.62" />
-      <g stroke="#2b3035" stroke-width="1.5" stroke-linecap="round">
-        <line x1="706" y1="64" x2="706" y2="69.5" />
-        <line x1="736" y1="94" x2="730.5" y2="94" />
-        <line x1="706" y1="124" x2="706" y2="118.5" />
-        <line x1="676" y1="94" x2="681.5" y2="94" />
-      </g>
-
-      <line x1="706" y1="94" x2="697" y2="78" stroke="#23282d" stroke-width="1.75" stroke-linecap="round" />
-      <line x1="706" y1="94" x2="727.5" y2="85.5" stroke="#23282d" stroke-width="1.15" stroke-linecap="round" />
-      <circle cx="706" cy="94" r="2.2" fill="#23282d" />
-    </g>
-
-    <g transform="translate(582,368) rotate(-8)">
-      <rect class="wf-cursor" x="100" y="49" width="4.8" height="10.2" fill="#23282d" />
-    </g>
-  </g>
-</svg></div></div>
 
 
   <div class="post-layout">
@@ -1033,6 +138,55 @@
   </div>
 </div>
 
-<script src="../blog.js?v=367a0eda" defer></script>
+<script src="../blog.js?v=f1938e71" defer></script>
+<script type="application/json" id="offline-search">[
+  {
+    "slug": "webgl-glass-sdf",
+    "url": "blog/webgl-glass-sdf/",
+    "title": "用精确距离场与 WebGL2 渲染连续液态玻璃书写",
+    "date": "2026-12-28",
+    "channel": "tech",
+    "channel_label": "工程",
+    "summary": "拆解本站开场动画背后的中心线距离场预处理、到达弧长显露机制、二次速度曲线以及三通道色散折射管线。",
+    "tags": [
+      "webgl2",
+      "glsl",
+      "sdf",
+      "animation"
+    ],
+    "excerpt": "本站首页开场动画需要在浏览器里完成一段连续过程：先写出标准问号，再让笔画汇入底部圆点并形成玻璃珠，最后沿三次贝塞尔曲线切入 h 的起笔点，一口气连写出 hzyyyyy。整段效果不依赖外部渲染库，笔迹、时间表和着色器都在 stage/glass.js 中。 为什么放弃光栅化遮罩 早期尝试直接把字体轮廓光栅化为位图，再对 alpha 通道做卷积求梯度，结果细线交界和斜向笔锋处出现了明显的串珠纹。玻璃折射对法线连续性非常敏感，哪怕 1 个像素的阶梯抖动，经过折射率放大后都会变成高光边缘的锯齿。 改用中心线折线距离场后，预处理阶段对每个贴图像素遍历线段，解析求解两项连续量[1]： 最短欧氏距离与指向法线：决定覆盖率抗锯齿、倒角进度和玻璃表面朝向。 最早到达弧长 ARR：记录笔尖半径扫过该像素的最小累计弧长，用于书写显露。 到达弧长与无停顿时间表 把 SVG 路径按固定间距 DS = 10（字体单位）打平为等距折线后，每一小段都可以直接解一元二次方程，算出像素中心距离线段不超过 Rr = B + 1.5（贴图像素单位，即半笔宽 B 外加 1.5 像素边缘余量）的最早参数 t： javascript复制 const bq = 2 * (wx * ex + wy * ey); const cq = wx * wx + wy * wy - Rr * Rr; const disc = bq * bq - 4 * L2 * cq; if (disc >= 0) { const sq = Math.sqrt(disc); const tl = (-bq - sq) / (2 * L2); const th = (-bq + sq) / (2 * L2); if (th >= 0 && tl \u003c= 1) { const s = (i + Math.max(0, tl)) * DS; if (s \u003c ARR[p]) ARR[p] = s; } } 书写时通过双线性采样 bil4(uArr, uv).x 与抗锯齿宽度 uAA 做软边显露（clamp((uArc - bil4(uArr, uv).x) / uAA + 1., 0., 1.)）。这种方式既不会在笔画交叉处重复提亮，也不会在折返或字母交界产生硬切。 端点速度衔接 为了避免问号滑行结束后突然停顿再起笔，滑行段和正文段共用了同一套三次位移函数 schedule(distance, seconds, startSpeed, endSpeed)。它的导数是一条二次速度曲线，把滑行末速设定为等于正文起笔速度 nameMotion.speedAt(0)，同时让滑行终点切线与 h 的起笔切线重合[2]。 关键光学与节奏参数 下表列出了当前 CFG 中对观感影响最直接的几组配置： 参数名 当前值 单位或含义 调整现象 WRITE_SECONDS 6 秒 正文总书写时长 Q_WRITE / Q_MORPH / Q_TRAVEL 1.5 / 0.85 / 0.9 秒 问号书写、流入圆点、滑行至起笔点时长 U 4 字体单位/像素 贴图分辨率，越小越细腻，预处理耗时增加 IOR 1.5 折射率 控制模拟玻璃材质弯曲背景色团的幅度 REFRACT 1.4 倍率 折射位移整体强度 DISPERSION 0.2 通道差 红蓝通道偏移差，决定边缘彩边强弱 LIFT / SPEC / RIM 0.14 / 0.9 / 0.22 比例 字面掺白、左上定向高光、环绕边缘高光 三通道色散与降级策略 在片元着色器 glass() 中，背景由五个慢速漂移的莫兰迪色团加微弱褶皱构成。bg(px) 接收画布像素坐标 px，依据凸 squircle 剖面和斯涅尔定律算出朝内法线方向的位移 d 后，分别为红、绿、蓝通道乘以 1 - DISPERSION、1、1 + DISPERSION（当前为 0.8 / 1.0 / 1.2）： glsl复制 float x = clamp(u, .001, .999), k = 1. - x, s4 = 1. - k*k*k*k; float t1 = atan(k*k*k * pow(s4, -.75)), t2 = asin(sin(t1) / ${f1(CFG.IOR)}); vec2 d = n * pow(s4, .25) * uB * tan(t1 - t2) * uDisp; vec3 g = vec3( bg(px + d * ${f1(1 - CFG.DISPERSION)}).r, bg(px + d).g, bg(px + d * ${f1(1 + CFG.DISPERSION)}).b ); 对于不支持 WebGL2 或传入 ?gl=0 的环境，页面会切换到 CSS 弥散色团加 SVG stroke-dashoffset 描边版本，复用完全相同的弧长表 pathStart 和 pathLen，保证两种渲染路径拥有一致的起止节奏。 预处理贴图分辨率由 CFG.U 控制，在 U = 4 下整行 hzyyyyy 的外框采样效率与桌面高分屏边缘锐度比较均衡。 启用 prefers-reduced-motion: reduce 时，开场动画跳过并直接呈现写完后的完整帧，背景停止流动以减少动态刺激。"
+  },
+  {
+    "slug": "winter-fragments",
+    "url": "blog/winter-fragments/",
+    "title": "十二月末的窗边与三则短句",
+    "date": "2026-12-24",
+    "channel": "writing",
+    "channel_label": "文字",
+    "summary": "几段写于降温夜间的零散记录，以及三则未定题的俳句。",
+    "tags": [
+      "essay",
+      "haiku"
+    ],
+    "excerpt": "桌上的水杯在九点半之前已经凉透。屏幕亮度调到最低一档，字符边缘仍带着一点发白的冷光，把键盘最左排的灰尘照得很清楚。 窗口关得很严，楼下电瓶车碾过井盖的声音还是会隔着双层玻璃传上来，闷成一下短短的低音。人坐在椅子里，既没有打算继续改那段脚本，也没有急着去关机。时间在这种时候显得很宽，宽到可以反复看同一行光标闪烁几十次，却不产生任何紧迫感。 所有未完成的事情一旦被写进列表，就获得了一种近乎安静的延期资格。 三则短句留在这里。 风过铝窗框 杯沿余温早散尽 光标数到十 旧灯亮在巷 鞋底碾碎干梧桐 影子短半寸 凌晨一点钟 键盘停在分号前 雨点敲空调 收尾的时候不需要给这一晚找一个合适的结论。把页面留给米白色的纸底，字体自然会承担起停顿。"
+  },
+  {
+    "slug": "darkroom-c41-notes",
+    "url": "blog/darkroom-c41-notes/",
+    "title": "C-41 彩色负片居家恒温冲洗记录",
+    "date": "2026-12-20",
+    "channel": "photo",
+    "channel_label": "暗房",
+    "summary": "整理 38℃ 水浴条件下的 C-41 显影、漂定、水洗步骤，以及去色罩反相扫描时的基线校正流程。",
+    "tags": [
+      "film",
+      "c41",
+      "darkroom"
+    ],
+    "excerpt": "在家冲洗 C-41 彩色负片的关键变量只有两个：温度一致性与药液倒置节奏。相比黑白显影（如 D-76）允许较宽的容差，彩负显影偏离目标温度 0.5℃ 就可能带来明显的青偏或品偏。 标准水浴流程 开始前先把恒温箱预热到 39℃ 左右，提前半小时将装好药液的量瓶和显影罐一并浸入水中。以下是常规 38℃ 工艺的参考时间表： 工序 温度 时长 搅动方式 备注 预湿 38.0℃ 1 min 缓慢旋转 平衡片基与罐体温度 彩显（CD） 38.0℃ ± 0.3℃ 3 min 15 s 前 30 秒连续，之后每 30 秒倒置 4 次 倒液计时包含 10 秒倾倒余量 漂定（Blix） 35–38℃ 6 min 30 s 每 30 秒倒置 4 次 可先开盖排气一次 水洗 35–38℃ 3 min 流水换水 5–6 次 水温差控制在 3℃ 以内 稳定剂 室温 1 min 轻柔浸泡，不冲洗 取出直接垂挂晾干 翻拍与反相基线 用微距或翻拍架数字化负片时，先拍一帧未曝光的片头橙色色罩区域作为白平衡采样点。在 Lightroom 或 DaVinci Resolve 中按以下顺序处理： 对色罩采样区执行白平衡吸管校色，抵消橙色片基偏色。 分别拉直红、绿、蓝三条色阶曲线端点，对准直方图两侧有效信息起止点。 在线性反转后再微调中间调灰平衡，优先保证中性灰建筑与肤色区域不发绿。 暗房里最耗时的不是显影那三分十五秒，而是等待片子完全干透、不粘上一粒灰尘的几个小时。"
+  }
+]
+</script>
+<script src="../../assets/ink.js?v=f1938e71" defer></script>
 </body>
 </html>

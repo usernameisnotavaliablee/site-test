@@ -1,0 +1,15 @@
+<figure class="sample output">
+  <a href="../../assets/work/map-light.png" aria-label="查看完整终端样图"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/work/map-dark.png">
+    <img src="../../assets/work/map-light.png" width="1472" height="566" alt="SpaceMap 终端样例。Night Train.mov 占 1.50 GB，是目录里最大的文件。">
+  </picture></a>
+  <figcaption>macOS 版的交互界面，使用一组剪辑目录样本。</figcaption>
+</figure>
+<div class="measure">
+  <h2>找出那条最长的色带</h2>
+  <p>一次导出，可能留下成片、预览和好几版工程。文件名看起来差不多，占用却差很远。图里最大的文件是 <code>Night Train.mov</code>，它一个就占了 1.50 GB。</p>
+  <p>在目录里运行 <code>map -i</code>，用方向键选中一项，回车进入目录。按 <kbd>T</kbd> 可以把各级目录里最大的文件放到一起，按空格预览，按 <kbd>O</kbd> 在访达里定位。</p>
+  <h2>大小有两种</h2>
+  <p>一份虚拟磁盘可以声明很大的容量，实际只写入了一部分。macOS 版默认看文件已分配的空间。要看逻辑大小，可以加上 <code>--apparent-size</code>。按磁盘占用统计时，同一文件的多个硬链接只计一次。</p>
+  <p><a href="https://github.com/usernameisnotavaliablee/SpaceMap">Windows 版 {{OUT}}</a></p>
+</div>

@@ -5,6 +5,7 @@ date: 2026-12-24
 channel: writing
 summary: 几段写于降温夜间的零散记录，以及三则未定题的俳句。
 tags: [essay, haiku]
+illustration: winter
 cover_motif: weave
 cover_poster: posters/winter-fragments.svg
 ---

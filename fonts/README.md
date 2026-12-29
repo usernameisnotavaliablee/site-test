@@ -13,4 +13,8 @@ pyftsubset fonts/source/MacintoshSkeletalFilled.otf --text=hzy --flavor=woff2 --
 
 ## 博客字体子集
 
-`web/anthropic-serif-regular.woff2` 与 `web/anthropic-serif-bold.woff2` 分别由 `source/A-full.ttf` 和 `source/A-bold.ttf` 经过 `python3 scripts/build_blog.py` 自动按需子集化生成，覆盖博客全部生成 HTML 的可见字符与动态界面文案。可使用 `python3 scripts/build_blog.py --skip-fonts` 跳过字体重新生成。
+`web/anthropic-serif-regular.woff2` 与 `web/anthropic-serif-bold.woff2` 分别由 `source/A-full.ttf` 和 `source/A-bold.ttf` 经过 `python3 scripts/build_blog.py` 自动按需子集化生成，覆盖整站全部生成 HTML 的可见字符与动态界面文案。可使用 `python3 scripts/build_blog.py --skip-fonts` 跳过字体重新生成。
+
+## 字符终端
+
+第二幕优先使用本机 Consolas，缺少时使用随站提供的 Cascadia Mono 网页子集。原始许可见 [cascadia-mono-OFL.txt](web/cascadia-mono-OFL.txt)。

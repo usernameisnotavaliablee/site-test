@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ink-drawing" data-sketch="sill" viewBox="0 0 206 126" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke-width="3" d="M9 88C38 87 77 90 119 89"/>
+  <path data-part="tail" d="M34 83C10 83 5 61 16 54C23 49 30 57 24 62C16 66 24 78 41 74"/>
+  <path fill="var(--sheet)" d="M33 86C23 82 25 68 34 57C43 46 59 44 79 52C88 56 101 70 99 83Q77 89 33 86Z"/>
+  <path stroke="none" fill="var(--paint)" d="M29 70Q34 50 53 49L63 49L77 54L74 65L59 73L46 70L37 77Z"/>
+  <path stroke-width="4.6" d="M44 52q1 6 6 9m5-12q-1 5 4 9m6-8q-1 3 2 6"/>
+  <path d="M39 74C42 65 62 68 57 80Q56 82 50 82C65 79 68 81 65 87L45 87"/>
+  <path data-part="leg" fill="var(--sheet)" d="M96 73C104 76 109 86 118 89Q129 94 139 94C146 94 148 101 142 103C129 105 107 100 97 95Q86 91 80 84"/>
+  <path data-part="toes" stroke-width="2.5" d="M139 103q1-4 4-4m-10 5q0-4 3-5"/>
+  <g data-part="face">
+    <path fill="var(--sheet)" d="M73 61Q69 49 76 28Q79 25 93 42C99 41 106 42 112 45Q121 34 132 35Q134 41 125 62C128 75 116 84 100 83C79 83 67 77 73 61Z"/>
+    <path fill="currentColor" stroke="none" d="M75 53L77 36Q80 38 85 44ZM118 48L129 39L124 54ZM96 42l-.4 9q-.3 4-3 .3L91 42Zm9 1-3 8c-.7 2-3 1-3-1l1-8z"/>
+    <g data-part="gaze" fill="currentColor" stroke="none">
+      <path d="M87 63C85 58 91 57 91 61C92 68 88 68 87 63ZM112 62C112 58 117 59 116 64C116 69 111 67 112 62Z"/>
+    </g>
+    <path stroke-width="2.4" d="M98 68l5 1-3 2zM100 71q-1 6-6 3m6-3q1 6 6 3M78 67l-16-3m17 7-15 3m56-6 15-2m-16 6 13 5"/>
+  </g>
+  <path fill="var(--sheet)" d="M76 79C73 90 77 95 85 95C92 95 91 89 89 85M82 94l0-4"/>
+  <g data-part="boat">
+    <path fill="var(--clay)" stroke="none" d="M149 94L160 96L174 79L181 95L195 89L187 106L158 107Z"/>
+    <path stroke-width="2.9" d="M149 94Q164 98 174 100Q185 93 196 90L187 106Q175 107 158 106ZM160 96L174 79L182 95M174 81L173 98"/>
+  </g>
+  <path data-part="wave" d="M126 110Q135 119 145 109Q154 117 163 109Q171 118 180 109Q190 116 198 108"/>
+  <path data-part="wavelet" stroke-width="2.4" d="M148 119Q154 124 163 118Q171 124 178 119"/>
+</svg>

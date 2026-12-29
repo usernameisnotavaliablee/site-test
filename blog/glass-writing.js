@@ -46,6 +46,7 @@
       f = ease(clamp((t - a[0]) / (b[0] - a[0])));
     return b.slice(1).map((v, i) => a[i + 1] + (v - a[i + 1]) * f);
   }
+  let lens = null;
   function draw(t) {
     const pull = step(t, 0.33, 1.51);
     const hop = clamp((t - 1.52) / 0.57);
@@ -78,6 +79,7 @@
       x = 152.38 - 128.24 * hop;
       y = 80.08 + 19.65 * hop - 210 * hop * (1 - hop);
     }
+    if (lens && t === rest) [x, y] = lens;
     const big = step(r, 11, 39);
     const sx = r * (1 + 0.19 * land);
     const sy = r * (1 - 0.21 * land);
@@ -161,9 +163,54 @@
     const ended = elapsed >= seconds;
     const label = playing ? '暂停玻璃书写动画' : ended ? '重播玻璃书写动画' : '继续玻璃书写动画';
     button.setAttribute('aria-label', label);
+    button.classList.toggle('is-settled', ended);
     if (playing && visible && !document.hidden) frame = requestAnimationFrame(tick);
   }
-  button.addEventListener('click', () => {
+  // 播放结束后可以拿珠子试折射。输入点先从页面反投影到倾斜的墨迹坐标系。
+  let contact = null, moved = false;
+  button.setAttribute('aria-description', '写完后可以拖动玻璃珠，或用方向键移动，按 Home 复位。');
+  function setLens(x, y) {
+    lens = [Math.min(127, Math.max(49, x)), Math.min(124, Math.max(52, y))];
+    draw(rest);
+  }
+  button.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    moved = false;
+    if (elapsed < seconds) return;
+    const matrix = part('sphere').parentNode.getScreenCTM().inverse();
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix);
+    const [x, y] = lens || [96, 86];
+    if (Math.hypot(point.x - x, point.y - y) > 49) return;
+    contact = { id: event.pointerId, matrix, point, x, y };
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener('pointermove', event => {
+    if (event.pointerId !== contact?.id) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(contact.matrix);
+    const dx = point.x - contact.point.x, dy = point.y - contact.point.y;
+    if (!moved && Math.hypot(dx, dy) < 5) return;
+    moved = true;
+    setLens(contact.x + dx, contact.y + dy);
+  });
+  function release(event) {
+    if (contact?.id === event.pointerId) contact = null;
+  }
+  button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
+  button.addEventListener('lostpointercapture', release);
+  button.addEventListener('keydown', event => {
+    if (elapsed < seconds || event.metaKey || event.ctrlKey || event.altKey) return;
+    const delta = { ArrowLeft: [-6,0], ArrowRight: [6,0], ArrowUp: [0,-6], ArrowDown: [0,6] }[event.key];
+    if (event.key === 'Home') setLens(96,86);
+    else if (delta) {
+      const [x, y] = lens || [96,86];
+      setLens(x + delta[0], y + delta[1]);
+    } else return;
+    event.preventDefault();
+  });
+  button.addEventListener('click', event => {
+    if (moved && event.detail) { moved = false; return; }
+    lens = null;
     if (elapsed >= seconds) {
       elapsed = 0;
       lastSlot = -1;

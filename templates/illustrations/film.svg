@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ink-drawing" data-sketch="film" viewBox="0 0 144 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <clipPath id="film-window">
+      <path d="M40 49Q82 57 124 30L125 94Q80 121 42 110Z"/>
+    </clipPath>
+  </defs>
+  <path fill="var(--paint)" stroke="none" d="M39 46Q84 58 125 26L129 96Q84 124 39 111Z"/>
+  <g clip-path="url(#film-window)">
+    <g data-part="frames" transform="matrix(1 -.19 0 1 0 15)">
+      <path stroke-width="3.1" d="M1 56H218M1 98H218M13 58V98M51 58V98M89 58V98M127 58V98M165 58V98M203 58V98"/>
+      <path stroke-width="3" d="M15 88L25 76L33 83L40 79L50 88M91 88L101 76L109 83L116 79L126 88M167 88L177 76L185 83L192 79L202 88"/>
+      <path stroke-width="3" fill="currentColor" d="M41 69a3.1 3.1 0 1 1-6.2 0a3.1 3.1 0 1 1 6.2 0M117 69a3.1 3.1 0 1 1-6.2 0a3.1 3.1 0 1 1 6.2 0M193 69a3.1 3.1 0 1 1-6.2 0a3.1 3.1 0 1 1 6.2 0"/>
+      <path fill="currentColor" stroke="none" d="M51 56H89V98H51ZM127 56H165V98H127Z"/>
+      <path stroke="var(--paint)" d="M55 88L65 76L73 83L80 79L86 87M131 88L141 76L149 83L156 79L162 87"/>
+      <path stroke="var(--paint)" stroke-width="6.4" d="M77 68h.15M153 68h.15"/>
+      <path stroke-dasharray="2 7.5" d="M10 49L219 49M10 105L219 105"/>
+    </g>
+  </g>
+  <path d="M39 49Q82 57 124 30L125 94Q80 121 42 110"/>
+  <path fill="var(--sheet)" d="M14 39Q16 21 39 25Q55 28 55 36L54 111C52 123 24 127 15 114Z"/>
+  <path d="M15 36C16 48 52 48 55 36M15 100Q36 110 54 99M26 57Q27 76 26 88"/>
+  <path fill="var(--sheet)" d="M25 33L26 22Q36 16 44 22L44 33Q37 39 25 33Z"/>
+  <path data-part="spool" stroke-width="3.1" d="M30 22L41 23M34 27L34 33"/>
+</svg>

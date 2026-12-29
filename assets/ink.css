@@ -1,0 +1,47 @@
+/* 角图印在纸面上。放大作题图时，色纸换到底层，留白参与构图。 */
+.ink-drawing {
+  --paint: var(--slip);
+  --sheet: var(--bg-canvas);
+  --key-ink: #ae563a;
+  --clay: #e6784f;
+  color: var(--ink-primary);
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+[data-sketch="sill"] { --slip: #e1ccaf; }
+[data-sketch="files"] { --slip: #b2cedc; }
+[data-sketch="books"] { --slip: #edb699; }
+[data-sketch="door"] { --slip: #c8d3ae; }
+[data-sketch="dusk"] { --slip: #d1c3d9; }
+[data-sketch="paper"] { --slip: #edc3ac; }
+[data-sketch="winter"] { --slip: #e2bda1; }
+[data-sketch="film"] { --slip: #bbcdcf; }
+[data-theme="dark"] .ink-drawing {
+  --paint: color-mix(in srgb, var(--slip) 58%, #201e1b);
+  --key-ink: #f3af8d;
+}
+.ink-tile {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 18%;
+  background: var(--tile);
+  overflow: hidden;
+}
+.ink-tile .ink-drawing {
+  --paint: #faf9f5;
+  --sheet: var(--tile);
+  --key-ink: #883d22;
+  color: #181815;
+  padding: 9%;
+}
+.ink-tile:has([data-sketch="files"]) { --tile: #bdcfdb; }
+.ink-tile:has([data-sketch="books"]) { --tile: #ecc3ae; }
+.ink-tile:has([data-sketch="door"]) { --tile: #cdd6bb; }
+.ink-tile:has([data-sketch="dusk"]) { --tile: #d8cce0; }
+.ink-tile:has([data-sketch="winter"]) { --tile: #e9cab0; }
+.ink-tile:has([data-sketch="film"]) { --tile: #c2d3d1; }
+@media (prefers-reduced-motion: reduce) {
+  .ink-drawing *, .ink-tile { animation: none; transition: none; }
+}
