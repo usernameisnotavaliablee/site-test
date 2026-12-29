@@ -1,6 +1,6 @@
 'use strict';
 
-// 博客置顶图。静态 SVG 已经画好一颗珠子，首次接触时才还原纸上的线稿。
+// 博客置顶图。SVG 保留原画和书写时序，玻璃珠对其下的纸面逐通道取色。
 (() => {
   const svg = document.querySelector('.featured-cover #pf-root');
   const orb = svg?.querySelector('#pf-psf-orb-clip circle');
@@ -9,60 +9,50 @@
   const layers = [svg.querySelector('#pf-sphere'), svg.querySelector('#pf-surface')];
   const [warm, cool, ink, thick] = svg.querySelectorAll('.psf-live-stroke');
   const sketch = svg.querySelector('#pf-zone-sdf-field > path:last-child');
-  const field = svg.querySelectorAll('defs > path[id^="pf-psf-iso-p"], #pf-zone-sdf-field > path[class^="psf-iso-"]');
+  const fieldSelector = 'defs > path[id^="pf-psf-iso-p"], #pf-zone-sdf-field > path[class^="psf-iso-"]';
   const ox = orb.cx.baseVal.value, oy = orb.cy.baseVal.value, r = orb.r.baseVal.value;
   const { width, height } = svg.viewBox.baseVal;
-  const square = r * r;
-  let cx = ox, cy = oy, original, pointer, pending = 0, dragged = false;
+  const host = svg.parentElement;
+  const S = 3, D = r * 2 * S, R = D / 2;
+  let cx = ox, cy = oy, pointer, pending = 0, dragged = false;
+  const lens = document.createElement('canvas');
+  const source = document.createElement('canvas');
+  lens.width = source.width = lens.height = source.height = D;
+  const ctx = lens.getContext('2d');
+  const sample = source.getContext('2d', { willReadFrequently: true });
+  if (!ctx || !sample) return;
+  let frame, indices, weights;
+  let paper, pen, lastX, lastY, lastDash, lastAlpha;
 
-  // 热区单独覆盖圆面。卡片其余部分照常点按、选择或滚动。
-  const grip = document.createElement('span');
-  grip.dataset.bead = '';
-  grip.setAttribute('aria-hidden', 'true');
-  grip.style.width = 200 * r / width + '%';
-  grip.style.height = 200 * r / height + '%';
-  svg.parentNode.append(grip);
-  card.classList.add('has-bead');
-  card.setAttribute('aria-description', '玻璃珠可拖动，也可以按方向键移动，Home 复位，回车阅读文章。');
-
-  function place() {
-    grip.style.left = 100 * (cx - r) / width + '%';
-    grip.style.top = 100 * (cy - r) / height + '%';
-    for (const node of layers) {
-      node.setAttribute('transform', 'translate(' + cx + ' ' + cy + ') rotate(-9) scale(' + r + ')');
-    }
-    orb.setAttribute('cx', cx);
-    orb.setAttribute('cy', cy);
-  }
-  place();
-
-  // q 为半径归一化后的距离平方。沿用原海报的球面曲率，边界处位移与色散都归零。
-  const bend = q => .81 * (1 - q) ** 1.72;
-  function flatten(x, y) {
-    const dx = x - ox, dy = y - oy;
-    const q = (dx * dx + dy * dy) / square;
-    if (q >= 1) return [x, y];
-    // 原图里的点已经被放大，反求未折射的半径。始终从这份底稿绘制，拖动不累计变形。
+  // 海报以 800 × 500 为坐标系。反查原图的径向位移，中心放大 1.81 倍，珠缘回到原位置。
+  function inverse(q, steps = 23) {
     let lo = 0, hi = 1;
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < steps; i++) {
       const k = (lo + hi) / 2;
-      if (k * (1 + bend(q * k * k)) > 1) hi = k;
+      if (k * (1 + .81 * (1 - q * k * k) ** 1.72) > 1) hi = k;
       else lo = k;
     }
-    return [ox + dx * lo, oy + dy * lo];
+    return (lo + hi) / 2;
   }
 
-  function readOriginal() {
-    const lines = Array.from(field, node => {
-      // 等距线由 M、Q、Z 组成，保留原曲线，仅移动落在圆珠下方的控制点。
-      const parts = node.getAttribute('d').split(/(-?[\d.]+,-?[\d.]+)/g);
-      const points = [];
-      for (let i = 1; i < parts.length; i += 2) {
-        const [x, y] = flatten(...parts[i].split(',').map(Number));
-        points.push({ i, x, y, flat: pair(x, y) });
-      }
-      return { node, parts, points };
-    });
+  function flatten(x, y) {
+    const dx = x - ox, dy = y - oy;
+    const q = (dx * dx + dy * dy) / (r * r);
+    if (q >= 1) return [x, y];
+    const k = inverse(q, 16);
+    return [ox + dx * k, oy + dy * k];
+  }
+
+  function pair(x, y) {
+    return Math.round(x * 100) / 100 + ',' + Math.round(y * 100) / 100;
+  }
+
+  // 无脚本海报已画入折射。只还原一次底稿，后续每帧从同一份原图取样。
+  function unbend(d) {
+    return d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => pair(...flatten(+x, +y)));
+  }
+
+  function inkPath() {
     // 这幅海报的笔迹只有绝对 M 和 C。逐段采样，避免为每个点从头遍历整条路径。
     const values = ink.getAttribute('d').match(/-?[\d.]+/g).map(Number);
     const points = [flatten(values[0], values[1])];
@@ -76,58 +66,201 @@
         points.push(flatten(a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3));
       }
     }
-    const paths = [...field, ink, sketch, thick, warm, cool].map(node => [node, node.getAttribute('d')]);
-    return { lines, points, paths };
+    const d = 'M' + points.map(p => pair(...p)).join('L');
+    const arc = [0];
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i], [px, py] = points[i - 1];
+      arc.push(arc[i - 1] + Math.hypot(x - px, y - py));
+    }
+    return { d, points, arc, length: arc[arc.length - 1], full: new Path2D(d) };
   }
 
-  function prepare() {
-    original ??= readOriginal();
+  // 直接按弧长截取笔迹，避免 WebKit 缩放画布时虚线偏移与 SVG 的进度不一致。
+  function drawInk(dash) {
+    if (dash >= 1000) return;
+    if (dash <= 0) return sample.stroke(pen.full);
+    const { points, arc, length } = pen;
+    const end = length * (1 - dash / 1000);
+    sample.beginPath();
+    sample.moveTo(...points[0]);
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i];
+      if (arc[i] > end) {
+        const [px, py] = points[i - 1];
+        const t = (end - arc[i - 1]) / (arc[i] - arc[i - 1]);
+        sample.lineTo(px + t * (x - px), py + t * (y - py));
+        break;
+      }
+      sample.lineTo(x, y);
+    }
+    sample.stroke();
   }
-  grip.addEventListener('pointerenter', prepare, { once: true });
-  card.addEventListener('focus', prepare, { once: true });
 
-  function pair(x, y) {
-    return Math.round(x * 100) / 100 + ',' + Math.round(y * 100) / 100;
+  // 直接从整张 SVG 建立底图，保留十字网格、纸纹、色块、标尺和小字。
+  async function preparePaper(path) {
+    const copy = svg.cloneNode(true);
+    for (const node of copy.querySelectorAll('#pf-sphere, #pf-surface, #pf-psf-stroke-layer')) node.remove();
+    for (const node of copy.querySelectorAll(fieldSelector)) node.setAttribute('d', unbend(node.getAttribute('d')));
+    copy.querySelector('#pf-zone-sdf-field > path:last-child').setAttribute('d', path);
+    copy.querySelector('style').textContent += '\n* { animation: none !important; }';
+    copy.setAttribute('width', width * S);
+    copy.setAttribute('height', height * S);
+    const image = new Image();
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+    await image.decode();
+    const sheet = document.createElement('canvas');
+    sheet.width = width * S;
+    sheet.height = height * S;
+    sheet.getContext('2d', { willReadFrequently: true }).drawImage(image, 0, 0);
+    // 先检查跨源读取限制，失败时保留原有 SVG。
+    sample.drawImage(sheet, 0, 0);
+    sample.getImageData(0, 0, 1, 1);
+    return sheet;
+  }
+
+  // 预存对照页同一张取样表。中心和边界处三个通道重合。
+  function prepareLens() {
+    frame = ctx.createImageData(D, D);
+    indices = new Uint32Array(D * D * 3);
+    weights = new Uint8Array(D * D * 6);
+    const n = 8192;
+    const table = Float32Array.from({ length: n + 1 }, (_, i) => inverse(i / n));
+    // 预先算出三个通道的左上像素与双线性权重，拖动时只换底图。
+    for (let y = 0, p = 0; y < D; y++) {
+      for (let x = 0; x < D; x++, p++) {
+        const u = x + .5 - R, v = y + .5 - R;
+        const q = (u * u + v * v) / (R * R);
+        if (q >= 1) continue;
+        frame.data[p * 4 + 3] = 255;
+        const k = table[Math.round(q * n)], offset = .072 * q * (1 - q);
+        for (let c = 0; c < 3; c++) {
+          const scale = k + (1 - c) * offset;
+          const sx = Math.min(D - 1, Math.max(0, R - .5 + u * scale));
+          const sy = Math.min(D - 1, Math.max(0, R - .5 + v * scale));
+          const i = Math.min(D - 2, Math.floor(sx)), j = Math.min(D - 2, Math.floor(sy));
+          const a = p * 3 + c;
+          indices[a] = (j * D + i) * 4 + c;
+          weights[2 * a] = Math.round((sx - i) * 255);
+          weights[2 * a + 1] = Math.round((sy - j) * 255);
+        }
+      }
+    }
+  }
+
+  function refract() {
+    const pixels = sample.getImageData(0, 0, D, D).data;
+    const out = frame.data;
+    for (let dst = 0, src = 0; dst < out.length; dst += 4, src += 3) {
+      if (!out[dst + 3]) continue;
+      for (let c = 0; c < 3; c++) {
+        const a = indices[src + c], b = a + D * 4;
+        const fx = weights[2 * (src + c)], fy = weights[2 * (src + c) + 1];
+        const top = pixels[a] * (255 - fx) + pixels[a + 4] * fx;
+        const bottom = pixels[b] * (255 - fx) + pixels[b + 4] * fx;
+        out[dst + c] = (top * (255 - fy) + bottom * fy) / (255 * 255);
+      }
+    }
+    ctx.putImageData(frame, 0, 0);
+  }
+
+  function inkChanged(dash, alpha) {
+    if (alpha !== lastAlpha) return true;
+    if (!alpha || dash === lastDash) return false;
+    // 本帧新增一段笔画。如果末端到珠缘的距离大于这段弧长，整段都在珠外。
+    const tip = ink.getPointAtLength((1 - dash / 1000) * pen.length);
+    const advance = Math.abs(dash - lastDash) * pen.length / 1000;
+    return Math.hypot(tip.x - cx, tip.y - cy) <= r + 3 + advance;
+  }
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function schedule() {
+    if (!pending && paper && !document.hidden && !host.classList.contains('is-offscreen')) {
+      pending = requestAnimationFrame(paint);
+    }
   }
 
   function paint() {
     pending = 0;
-    prepare();
-    place();
-    if (cx === ox && cy === oy) {
-      for (const [node, path] of original.paths) node.setAttribute('d', path);
+    const style = getComputedStyle(ink);
+    const dash = parseFloat(style.strokeDashoffset), alpha = +style.opacity;
+    if (cx !== lastX || cy !== lastY || inkChanged(dash, alpha)) {
+      const left = Math.round(cx * S) - R, top = Math.round(cy * S) - R;
+      sample.setTransform(1, 0, 0, 1, 0, 0);
+      sample.globalAlpha = 1;
+      sample.drawImage(paper, left, top, D, D, 0, 0, D, D);
+      // 与珠外共用 CSS 动画的实际进度，暂停和恢复时也从相同弧长书写。
+      sample.setTransform(S, 0, 0, S, -left, -top);
+      sample.globalAlpha = alpha;
+      drawInk(dash);
+      refract();
+      if (cx !== lastX || cy !== lastY) place();
+      lastX = cx; lastY = cy;
+    }
+    lastDash = dash; lastAlpha = alpha;
+    if (!reduced.matches && !card.classList.contains('is-dragging')) schedule();
+  }
+
+  // 热区单独覆盖圆面。卡片其余部分照常点按、选择或滚动。
+  const grip = document.createElement('span');
+  grip.dataset.bead = '';
+  grip.setAttribute('aria-hidden', 'true');
+  grip.style.width = 200 * r / width + '%';
+  grip.style.height = 200 * r / height + '%';
+
+  function place() {
+    grip.style.left = 100 * (cx - r) / width + '%';
+    grip.style.top = 100 * (cy - r) / height + '%';
+    for (const node of layers) {
+      node.setAttribute('transform', 'translate(' + cx + ' ' + cy + ') rotate(-9) scale(' + r + ')');
+    }
+    lens.style.left = grip.style.left;
+    lens.style.top = grip.style.top;
+  }
+
+  async function init() {
+    pen = inkPath();
+    try {
+      paper = await preparePaper(pen.d);
+    } catch {
+      // 浏览器限制 Canvas 读取时，保留原生 SVG 和文章链接。
       return;
     }
-    for (const { node, parts, points } of original.lines) {
-      for (const { i, x, y, flat } of points) {
-        const dx = x - cx, dy = y - cy, q = (dx * dx + dy * dy) / square;
-        if (q >= 1) parts[i] = flat;
-        else {
-          const k = bend(q);
-          parts[i] = pair(x + k * dx, y + k * dy);
-        }
-      }
-      node.setAttribute('d', parts.join(''));
-    }
-    const middle = [], red = [], blue = [];
-    for (const [x, y] of original.points) {
-      const dx = x - cx, dy = y - cy, q = (dx * dx + dy * dy) / square;
-      if (q >= 1) {
-        const p = pair(x, y);
-        middle.push(p);
-        red.push(p);
-        blue.push(p);
-      } else {
-        const u = bend(q), split = .071 * 5.38 * q * (1 - q);
-        middle.push(pair(x + dx * u, y + dy * u));
-        red.push(pair(x + dx * (u + split), y + dy * (u + split)));
-        blue.push(pair(x + dx * (u - split), y + dy * (u - split)));
-      }
-    }
-    const d = 'M' + middle.join('L');
-    for (const path of [ink, thick, sketch]) path.setAttribute('d', d);
-    warm.setAttribute('d', 'M' + red.join('L'));
-    cool.setAttribute('d', 'M' + blue.join('L'));
+    prepareLens();
+    for (const node of svg.querySelectorAll(fieldSelector)) node.setAttribute('d', unbend(node.getAttribute('d')));
+    for (const node of [warm, cool, thick]) node.remove();
+    for (const node of [ink, sketch]) node.setAttribute('d', pen.d);
+    sample.lineWidth = +ink.getAttribute('stroke-width');
+    sample.strokeStyle = ink.getAttribute('stroke');
+    sample.lineJoin = sample.lineCap = 'round';
+
+    // 折射后的圆面位于纸张和原有 SVG 高光之间。拖动热区仍然只覆盖圆内。
+    const light = svg.cloneNode(false);
+    light.removeAttribute('id');
+    light.classList.add('bead-light');
+    light.append(...layers);
+    lens.className = 'bead-lens';
+    lens.setAttribute('aria-hidden', 'true');
+    lens.style.width = grip.style.width;
+    lens.style.height = grip.style.height;
+    host.append(lens, light, grip);
+    card.classList.add('has-bead');
+    card.setAttribute('aria-description', '玻璃珠可拖动，也可以按方向键移动，Home 复位，回车阅读文章。');
+    paint();
+    new MutationObserver(schedule).observe(host, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('visibilitychange', schedule);
+    reduced.addEventListener('change', schedule);
+  }
+
+  // 列表或筛选隐藏封面时无需生成位图。
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      init();
+    }, { rootMargin: '240px' });
+    observer.observe(host);
+  } else {
+    init();
   }
 
   function move(x, y) {
@@ -137,17 +270,15 @@
     if (nextX === cx && nextY === cy) return;
     cx = nextX;
     cy = nextY;
-    if (!pending) pending = requestAnimationFrame(paint);
+    schedule();
   }
 
   // 在任意书写进度抓起时都能看清折射，松开后从完整字样接回原循环。
   function showInk() {
-    for (const stroke of [ink, thick, warm, cool]) {
-      for (const animation of stroke.getAnimations()) {
-        // 第 66% 到 84% 是完整笔迹的停留段。
-        animation.currentTime = animation.effect.getTiming().duration * .675;
-      }
+    for (const animation of ink.getAnimations()) {
+      animation.currentTime = animation.effect.getTiming().duration * .675;
     }
+    schedule();
   }
 
   function point(event) {
@@ -179,6 +310,7 @@
     if (grip.hasPointerCapture(pointer.id)) grip.releasePointerCapture(pointer.id);
     pointer = null;
     card.classList.remove('is-dragging');
+    schedule();
   }
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) grip.addEventListener(name, release);
   window.addEventListener('blur', release);
@@ -189,7 +321,7 @@
     dragged = false;
   }, true);
   card.addEventListener('keydown', event => {
-    if (event.altKey || event.metaKey || event.ctrlKey || pointer) return;
+    if (!paper || event.altKey || event.metaKey || event.ctrlKey || pointer) return;
     const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
     if (event.key === 'Home') move(ox, oy);
     else if (delta) move(cx + 16 * delta[0], cy + 16 * delta[1]);

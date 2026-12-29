@@ -584,6 +584,11 @@ body:has(.journal) .header-inner { max-width: 1640px; padding-inline: max(5vw,en
   align-items: center;
 }
 .featured-body { padding: clamp(22px,2vw,36px); }
+.bead-lens, .bead-light { position: absolute; pointer-events: none; }
+.bead-light { inset: 0; }
+.bead-light #pf-sphere use:first-child { opacity: .38; }
+.bead-light #pf-sphere use:nth-child(2) { opacity: .18; }
+.bead-light .psf-reflection { animation: pf-psf-glint 8s ease-in-out infinite; transform-origin: 0 0; }
 /* 只有圆珠接手拖动，其余区域继续由整卡链接响应。 */
 .featured-card [data-bead] {
   position: absolute;
