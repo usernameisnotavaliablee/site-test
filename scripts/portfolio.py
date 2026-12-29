@@ -93,19 +93,13 @@ def home(posts):
         cards.append(f'<a class="work-card" href="./work/{slug}/">'
                      f'<span class="card-kind">{role}</span><h3>{title}</h3>'
                      f'<p>{desc}</p>{art(sketch)}</a>')
-    options = [
-        f'<a href="./index.html?edition={key}&amp;play=1" data-edition-link="{key}" '
-        f'aria-label="重播{name}版开场"><img src="./stage/{key}/small.webp" '
-        f'alt="" width="340" height="191"><span>{name}</span></a>'
-        for key, name, *_ in EDITIONS
-    ]
     recent = [
         f'<a class="recent" href="./blog/{p.slug}/"><time datetime="{p.date}">{p.date.replace("-", ".")}</time>'
         f'<h3>{escape(p.title)}</h3>{ARROW}</a>' for p in posts[:4]
     ]
     return fill(template("home.html"), FEATURE=photo("./", SERIES[0][-1][0], True),
                 SILL=art("sill"), PROJECTS="\n".join(cards), RECENT="\n".join(recent),
-                EDITIONS="\n".join(options), ARROW=ARROW, OUT=OUT)
+                PROFILE=PROFILE, HANDLE=PROFILE.rsplit("/", 1)[1], ARROW=ARROW, OUT=OUT)
 
 
 def gallery():

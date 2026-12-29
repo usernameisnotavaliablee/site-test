@@ -11,6 +11,39 @@
       }
     }
   }
+  const profile = document.querySelector('.profile-link');
+  if (profile) {
+    // 先显示本地公开资料。首次预览时匿名刷新统计，离线或限流时继续用快照。
+    let requested = false;
+    async function refreshProfile() {
+      if (requested || location.protocol === 'file:') return;
+      requested = true;
+      try {
+        const response = await fetch('https://api.github.com/users' + profile.pathname, {
+          credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(4500)
+        });
+        if (!response.ok) return;
+        const user = await response.json();
+        if (user.html_url !== profile.href) return;
+        profile.querySelector('[data-repos]').textContent = user.public_repos;
+        profile.querySelector('[data-followers]').textContent = user.followers;
+        profile.querySelector('.profile-bio').textContent = user.bio || '';
+      } catch { /* 保留本地资料。 */ }
+    }
+    profile.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      profile.classList.remove('dismissed');
+      refreshProfile();
+    });
+    profile.addEventListener('focus', () => {
+      profile.classList.remove('dismissed');
+      if (profile.matches(':focus-visible')) refreshProfile();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && profile.matches(':hover, :focus')) profile.classList.add('dismissed');
+    });
+  }
+
   const roomPlan = document.querySelector('[data-rooms]');
   if (roomPlan) {
     const periods = [

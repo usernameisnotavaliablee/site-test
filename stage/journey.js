@@ -23,9 +23,6 @@
   const baseD = autograph.getAttribute('d');
   const signatureLength = intro ? autograph.getTotalLength() : 0;
   if (intro) autograph.setAttribute('d', baseD + tails[edition]);
-  const replay = $('[data-replay]');
-  replay.href = './index.html?edition=' + edition + '&play=1';
-  $('[data-edition-link="' + edition + '"]').setAttribute('aria-current', 'true');
   if (!intro) {
     clearTimeout(window.introGuard);
     $('#journey').remove();
