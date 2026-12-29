@@ -18,7 +18,8 @@
   } catch (_) {}
 })();
 </script>
-<link rel="stylesheet" href="../blog.css?v=15415d9f">
+<link rel="preload" href="../../fonts/web/anthropic-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../blog.css?v=52c08e7e">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
@@ -50,13 +51,11 @@
       <span class="channel-tag">文字</span>
       <span class="meta-dot" aria-hidden="true">·</span>
       <time class="meta-date" datetime="2026-12-24">2026-12-24</time>
-      
       <span class="meta-dot" aria-hidden="true">·</span>
       <span class="meta-date">约 1 分钟</span>
     </div>
     <h1 class="post-hero-title">十二月末的窗边与三则短句</h1>
     <p class="post-lead">几段写于降温夜间的零散记录，以及三则未定题的俳句。</p>
-    <div class="post-header-tags"><span class="tag-chip">#essay</span><span class="tag-chip">#haiku</span></div>
   </header>
 
   <div class="post-hero-cover reveal reveal-delay-1">
@@ -66,8 +65,8 @@
 
   <defs>
     <style>
-      #ph-root /* 6s seamless loop — Zone 1: #zone-draft (cold night wind causality) */
-      .wf-leaf {
+      /* 6s seamless loop — Zone 1: #zone-draft (cold night wind causality) */
+      #ph-root .wf-leaf {
         transform-box: fill-box;
         transform-origin: center center;
         animation: ph-wf-leaf-fall 6s linear infinite;
@@ -93,8 +92,8 @@
         animation: ph-wf-corner-shade 6s ease-in-out infinite;
       }
 
-      #ph-root /* 6s seamless loop — Zone 2: #zone-steam-drops (fading warmth and condensation) */
-      .wf-steam-1 {
+      /* 6s seamless loop — Zone 2: #zone-steam-drops (fading warmth and condensation) */
+      #ph-root .wf-steam-1 {
         transform-box: fill-box;
         transform-origin: center bottom;
         animation: ph-wf-steam-rise-1 6s ease-in-out infinite;
@@ -136,8 +135,8 @@
         animation: ph-wf-trail-fade-b 6s ease-in-out infinite;
       }
 
-      #ph-root /* 6s seamless loop — Zone 3: #zone-still-time (held stop-motion rhythm) */
-      .wf-cursor {
+      /* 6s seamless loop — Zone 3: #zone-still-time (held stop-motion rhythm) */
+      #ph-root .wf-cursor {
         animation: ph-wf-cursor-blink 1.5s steps(1, end) infinite;
       }
 
@@ -150,7 +149,7 @@
         animation: ph-wf-lamp-breath 6s ease-in-out infinite;
       }
 
-      #ph-root /* Keyframes: #zone-draft */
+      /* Keyframes: #zone-draft */
       @keyframes ph-wf-leaf-fall {
         0% {
           transform: translate(338px, -32px) rotate(-18deg);
@@ -249,7 +248,7 @@
         }
       }
 
-      #ph-root /* Keyframes: #zone-steam-drops */
+      /* Keyframes: #zone-steam-drops */
       @keyframes ph-wf-steam-rise-1 {
         0% {
           transform: translate(0px, 8px) scaleY(0.86);
@@ -406,7 +405,7 @@
         }
       }
 
-      #ph-root /* Keyframes: #zone-still-time */
+      /* Keyframes: #zone-still-time */
       @keyframes ph-wf-cursor-blink {
         0% {
           opacity: 1;
@@ -458,54 +457,39 @@
         }
       }
 
-      #ph-root /* Reduced motion: calm legible still frame */
+      /* Reduced motion: calm legible still frame */
       @media (prefers-reduced-motion: reduce) {
-        .wf-leaf,
-        .wf-cord-sway,
-        .wf-ring-lag,
-        .wf-corner-flap,
-        .wf-corner-shadow,
-        .wf-steam-1,
-        .wf-steam-2,
-        .wf-steam-3,
-        .wf-steam-4,
-        .wf-drop-a,
-        .wf-trail-a,
-        .wf-drop-b,
-        .wf-trail-b,
-        .wf-cursor,
-        .wf-pendulum,
-        .wf-lamp-glow {
+        #ph-root .wf-leaf, #ph-root .wf-cord-sway, #ph-root .wf-ring-lag, #ph-root .wf-corner-flap, #ph-root .wf-corner-shadow, #ph-root .wf-steam-1, #ph-root .wf-steam-2, #ph-root .wf-steam-3, #ph-root .wf-steam-4, #ph-root .wf-drop-a, #ph-root .wf-trail-a, #ph-root .wf-drop-b, #ph-root .wf-trail-b, #ph-root .wf-cursor, #ph-root .wf-pendulum, #ph-root .wf-lamp-glow {
           animation: none !important;
         }
 
-        .wf-leaf {
+        #ph-root .wf-leaf {
           transform: translate(274px, 152px) rotate(-18deg);
           opacity: 0.96;
         }
 
-        .wf-corner-flap {
+        #ph-root .wf-corner-flap {
           transform: scaleY(0.92);
         }
 
-        .wf-corner-shadow {
+        #ph-root .wf-corner-shadow {
           transform: scaleY(1.1);
           opacity: 0.28;
         }
 
-        .wf-steam-1 { opacity: 0.36; }
-        .wf-steam-2 { opacity: 0.28; }
-        .wf-steam-3 { opacity: 0.22; }
-        .wf-steam-4 { opacity: 0.25; }
+        #ph-root .wf-steam-1 { opacity: 0.36; }
+        #ph-root .wf-steam-2 { opacity: 0.28; }
+        #ph-root .wf-steam-3 { opacity: 0.22; }
+        #ph-root .wf-steam-4 { opacity: 0.25; }
 
-        .wf-drop-a { transform: translateY(11px); opacity: 0.9; }
-        .wf-trail-a { stroke-dashoffset: 10; opacity: 0.32; }
-        .wf-drop-b { transform: translateY(8px); opacity: 0.85; }
-        .wf-trail-b { stroke-dashoffset: 10; opacity: 0.28; }
+        #ph-root .wf-drop-a { transform: translateY(11px); opacity: 0.9; }
+        #ph-root .wf-trail-a { stroke-dashoffset: 10; opacity: 0.32; }
+        #ph-root .wf-drop-b { transform: translateY(8px); opacity: 0.85; }
+        #ph-root .wf-trail-b { stroke-dashoffset: 10; opacity: 0.28; }
 
-        .wf-cursor { opacity: 1; }
-        .wf-pendulum { transform: rotate(0deg); }
-        .wf-lamp-glow { opacity: 0.84; }
+        #ph-root .wf-cursor { opacity: 1; }
+        #ph-root .wf-pendulum { transform: rotate(0deg); }
+        #ph-root .wf-lamp-glow { opacity: 0.84; }
       }
     </style>
 
@@ -987,14 +971,12 @@
       <rect class="wf-cursor" x="100" y="49" width="4.8" height="10.2" fill="#23282d" />
     </g>
   </g>
-</svg><button class="poster-toggle" type="button" data-poster-toggle aria-pressed="false" aria-label="暂停封面动画">❚❚ 暂停</button></div>
+</svg></div>
   </div>
 
-  
 
   <div class="post-layout">
     <aside class="post-rail" aria-label="文章目录与工具">
-      
       <div class="rail-actions">
         <button class="rail-action-btn" type="button" data-copy-link>
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
@@ -1007,10 +989,9 @@
       </div>
     </aside>
 
-    <article class="prose" data-article-body>
-      
-      
-      <p>桌上的水杯在九点半之前已经凉透。屏幕亮度调到最低一档，字符边缘仍带着一点发白的冷光，把键盘最左排的灰尘照得很清楚。</p>
+    <div class="post-main">
+      <article class="prose" data-article-body>
+        <p>桌上的水杯在九点半之前已经凉透。屏幕亮度调到最低一档，字符边缘仍带着一点发白的冷光，把键盘最左排的灰尘照得很清楚。</p>
 <p>窗口关得很严，楼下电瓶车碾过井盖的声音还是会隔着双层玻璃传上来，闷成一下短短的低音。人坐在椅子里，既没有打算继续改那段脚本，也没有急着去关机。<strong>时间在这种时候显得很宽</strong>，宽到可以反复看同一行光标闪烁几十次，却不产生任何紧迫感。</p>
 <blockquote><p>所有未完成的事情一旦被写进列表，就获得了一种近乎安静的延期资格。</p></blockquote>
 <p>三则短句留在这里。</p>
@@ -1020,10 +1001,21 @@
 <hr>
 <p class="stanza">凌晨一点钟<br>键盘停在分号前<br>雨点敲空调</p>
 <p>收尾的时候不需要给这一晚找一个合适的结论。把页面留给米白色的纸底，字体自然会承担起停顿。</p>
-    </article>
+      </article>
+      <div class="mobile-post-actions" aria-label="文章快捷操作">
+        <button class="rail-action-btn" type="button" data-copy-link>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
+          <span>复制链接</span>
+        </button>
+        <button class="rail-action-btn" type="button" data-back-top>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          <span>回到顶部</span>
+        </button>
+      </div>
+    </div>
   </div>
 
-  <nav class="prev-next" aria-label="相邻文章"><a class="pn-card" href="../darkroom-c41-notes/"><span class="pn-label">← 上一篇</span><span class="pn-title">C-41 彩色负片居家恒温冲洗记录</span></a><a class="pn-card pn-card-next" href="../webgl-glass-sdf/"><span class="pn-label">下一篇 →</span><span class="pn-title">用精确距离场与 WebGL2 渲染连续液态玻璃书写</span></a></nav>
+  <nav class="prev-next" aria-label="相邻文章"><a class="pn-card" href="../darkroom-c41-notes/" aria-label="上一篇：C-41 彩色负片居家恒温冲洗记录"><span class="pn-label" aria-hidden="true">←</span><span class="pn-title">C-41 彩色负片居家恒温冲洗记录</span></a><a class="pn-card pn-card-next" href="../webgl-glass-sdf/" aria-label="下一篇：用精确距离场与 WebGL2 渲染连续液态玻璃书写"><span class="pn-label" aria-hidden="true">→</span><span class="pn-title">用精确距离场与 WebGL2 渲染连续液态玻璃书写</span></a></nav>
 </main>
 
 <footer class="site-footer">
@@ -1056,6 +1048,6 @@
   </div>
 </div>
 
-<script src="../blog.js?v=15415d9f" defer></script>
+<script src="../blog.js?v=52c08e7e" defer></script>
 </body>
 </html>

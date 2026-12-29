@@ -18,7 +18,8 @@
   } catch (_) {}
 })();
 </script>
-<link rel="stylesheet" href="../blog.css?v=15415d9f">
+<link rel="preload" href="../../fonts/web/anthropic-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../blog.css?v=52c08e7e">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
@@ -50,13 +51,11 @@
       <span class="channel-tag">暗房</span>
       <span class="meta-dot" aria-hidden="true">·</span>
       <time class="meta-date" datetime="2026-12-20">2026-12-20</time>
-      
       <span class="meta-dot" aria-hidden="true">·</span>
       <span class="meta-date">约 2 分钟</span>
     </div>
     <h1 class="post-hero-title">C-41 彩色负片居家恒温冲洗记录</h1>
     <p class="post-lead">整理 38℃ 水浴条件下的 C-41 显影、漂定、水洗步骤，以及去色罩反相扫描时的基线校正流程。</p>
-    <div class="post-header-tags"><span class="tag-chip">#film</span><span class="tag-chip">#c41</span><span class="tag-chip">#darkroom</span></div>
   </header>
 
   <div class="post-hero-cover reveal reveal-delay-1">
@@ -78,10 +77,6 @@
 
     <filter id="ph-dr-card-shadow" x="-12%" y="-12%" width="128%" height="132%">
       <feDropShadow dx="3" dy="6" stdDeviation="5" flood-color="#24211d" flood-opacity="0.16"/>
-    </filter>
-
-    <filter id="ph-dr-film-shadow" x="-8%" y="-24%" width="116%" height="156%">
-      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#2b211a" flood-opacity="0.18"/>
     </filter>
 
     <pattern id="ph-dr-halftone-red" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
@@ -309,7 +304,7 @@
       font-family: "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
     }
 
-    #ph-root /* ================================================================
+    /* ================================================================
        ZONE 1: #zone-film-reel (6s seamless causal loop)
        Knob clicks 12 mechanical steps while film glides +180px (1 exact
        period) right into the lightbox gate, then both hold steady.
@@ -362,7 +357,7 @@
       animation: ph-dr-pilot-lock 6s ease-in-out infinite;
     }
 
-    #ph-root /* ================================================================
+    /* ================================================================
        ZONE 2: #zone-water-bath (integer divisors of 6s: 3s and 6s)
        Alternating ripple phases/amplitudes, rising bubbles, 38.0C pulse.
        ================================================================ */
@@ -433,7 +428,7 @@
       animation: ph-dr-mercury-breathe 3s ease-in-out infinite;
     }
 
-    #ph-root /* ================================================================
+    /* ================================================================
        ZONE 3: #zone-darkroom-air (6s seamless ambient convection)
        Hanging metal clip + curled film end sways gently; safelight
        halftone glow breathes subtly.
@@ -457,27 +452,20 @@
       animation: ph-dr-safelight-pulse 6s ease-in-out infinite;
     }
 
-    #ph-root /* ================================================================
+    /* ================================================================
        REDUCED MOTION: lock all motion and center positive frame in gate
        ================================================================ */
     @media (prefers-reduced-motion: reduce) {
-      .dr-film-track,
-      .dr-knob-rotor,
-      .dr-pilot-led,
-      .dr-r1, .dr-r2, .dr-r3, .dr-r4, .dr-r5, .dr-r6,
-      .dr-b1, .dr-b2, .dr-b3, .dr-b4, .dr-b5, .dr-b6, .dr-b7, .dr-b8,
-      .dr-mercury-col,
-      .dr-clip-sway,
-      .dr-safelight-glow {
+      #ph-root .dr-film-track, #ph-root .dr-knob-rotor, #ph-root .dr-pilot-led, #ph-root .dr-r1, #ph-root .dr-r2, #ph-root .dr-r3, #ph-root .dr-r4, #ph-root .dr-r5, #ph-root .dr-r6, #ph-root .dr-b1, #ph-root .dr-b2, #ph-root .dr-b3, #ph-root .dr-b4, #ph-root .dr-b5, #ph-root .dr-b6, #ph-root .dr-b7, #ph-root .dr-b8, #ph-root .dr-mercury-col, #ph-root .dr-clip-sway, #ph-root .dr-safelight-glow {
         animation: none !important;
       }
-      .dr-film-track { transform: translateX(0px); }
-      .dr-knob-rotor { transform: rotate(0deg); }
-      .dr-pilot-led { opacity: 1; }
-      .dr-mercury-col { transform: scaleY(1); }
-      .dr-clip-sway { transform: rotate(0deg); }
-      .dr-safelight-glow { opacity: 0.86; }
-      .dr-b1, .dr-b2, .dr-b3, .dr-b4, .dr-b5, .dr-b6, .dr-b7, .dr-b8 {
+      #ph-root .dr-film-track { transform: translateX(0px); }
+      #ph-root .dr-knob-rotor { transform: rotate(0deg); }
+      #ph-root .dr-pilot-led { opacity: 1; }
+      #ph-root .dr-mercury-col { transform: scaleY(1); }
+      #ph-root .dr-clip-sway { transform: rotate(0deg); }
+      #ph-root .dr-safelight-glow { opacity: 0.86; }
+      #ph-root .dr-b1, #ph-root .dr-b2, #ph-root .dr-b3, #ph-root .dr-b4, #ph-root .dr-b5, #ph-root .dr-b6, #ph-root .dr-b7, #ph-root .dr-b8 {
         opacity: 0.56;
         transform: translate(0px, -24px);
       }
@@ -555,8 +543,6 @@
     <path d="M598,92 L630,113 L622,124 L590,103 Z" fill="#dfd3bc" fill-opacity="0.86" stroke="#24211d" stroke-opacity="0.32" stroke-width="0.7"/>
 
     <text x="350" y="108.5" class="dr-font-mono" font-size="7.6" letter-spacing="1.3" fill="#6d6258">LIGHTBOX · 5000K</text>
-
-    <circle cx="595" cy="106" r="2.7" class="dr-pilot-led" fill="#c86446"/>
     <text x="560" y="108.5" class="dr-font-mono" font-size="7" letter-spacing="1" fill="#6d6258">GATE</text>
 
     <g transform="translate(350 307)">
@@ -571,20 +557,21 @@
     </g>
   </g>
 
+  <circle cx="595" cy="106" r="2.7" class="dr-pilot-led" fill="#c86446"/>
+
   <g id="ph-zone-film-reel">
 
-    <g filter="url(#ph-dr-film-shadow)">
-      <g transform="translate(460 198) rotate(-11)">
-        <g class="dr-film-track">
-          <use href="#ph-dr-frame-neg" x="-795"/>
-          <use href="#ph-dr-frame-neg" x="-615"/>
-          <use href="#ph-dr-frame-neg" x="-435"/>
-          <use href="#ph-dr-frame-neg" x="-255"/>
-          <use href="#ph-dr-frame-neg" x="-75"/>
-          <use href="#ph-dr-frame-neg" x="105"/>
-          <use href="#ph-dr-frame-neg" x="285"/>
-          <use href="#ph-dr-frame-neg" x="465"/>
-        </g>
+    <g transform="translate(460 198) rotate(-11)">
+      <rect x="-800" y="-46" width="1600" height="104" fill="#2b211a" fill-opacity="0.16"/>
+      <g class="dr-film-track">
+        <use href="#ph-dr-frame-neg" x="-795"/>
+        <use href="#ph-dr-frame-neg" x="-615"/>
+        <use href="#ph-dr-frame-neg" x="-435"/>
+        <use href="#ph-dr-frame-neg" x="-255"/>
+        <use href="#ph-dr-frame-neg" x="-75"/>
+        <use href="#ph-dr-frame-neg" x="105"/>
+        <use href="#ph-dr-frame-neg" x="285"/>
+        <use href="#ph-dr-frame-neg" x="465"/>
       </g>
     </g>
 
@@ -845,7 +832,7 @@
       <text x="0" y="113" class="dr-font-mono" font-size="8.2" letter-spacing="0.7" fill="#81766b">SONY NEX-5T · E 16-50mm · 135</text>
     </g>
   </g>
-</svg><button class="poster-toggle" type="button" data-poster-toggle aria-pressed="false" aria-label="暂停封面动画">❚❚ 暂停</button></div>
+</svg></div>
   </div>
 
   <div class="photo-meta-bar" aria-label="拍摄与冲洗参数"><div class="photo-meta-item"><span class="photo-meta-label">Camera</span><span class="photo-meta-value">Sony NEX-5T</span></div><div class="photo-meta-item"><span class="photo-meta-label">Lens</span><span class="photo-meta-value">E 16-50mm</span></div><div class="photo-meta-item"><span class="photo-meta-label">Film</span><span class="photo-meta-value">135 Color Negative</span></div><div class="photo-meta-item"><span class="photo-meta-label">Process</span><span class="photo-meta-value">C-41 · 38℃</span></div></div>
@@ -865,21 +852,32 @@
       </div>
     </aside>
 
-    <article class="prose" data-article-body>
+    <div class="post-main">
       <details class="mobile-toc"><summary><span>目录</span><span class="toc-toggle-sign" aria-hidden="true"></span></summary><div class="mobile-toc-body"><ul class="toc-list"><li class="toc-item toc-item-h2"><a href="#sec-1">标准水浴流程</a></li><li class="toc-item toc-item-h2"><a href="#sec-2">翻拍与反相基线</a></li></ul></div></details>
-      
-      <p>在家冲洗 C-41 彩色负片的关键变量只有两个：<strong>温度一致性</strong>与<strong>药液倒置节奏</strong>。相比黑白显影（如 D-76）允许较宽的容差，彩负显影偏离目标温度 0.5℃ 就可能带来明显的青偏或品偏。</p>
-<h2 id="sec-1"><a class="heading-anchor" href="#sec-1" aria-label="段落链接">#</a>标准水浴流程</h2>
+      <article class="prose" data-article-body>
+        <p>在家冲洗 C-41 彩色负片的关键变量只有两个：<strong>温度一致性</strong>与<strong>药液倒置节奏</strong>。相比黑白显影（如 D-76）允许较宽的容差，彩负显影偏离目标温度 0.5℃ 就可能带来明显的青偏或品偏。</p>
+<h2 id="sec-1">标准水浴流程</h2>
 <p>开始前先把恒温箱预热到 39℃ 左右，提前半小时将装好药液的量瓶和显影罐一并浸入水中。以下是常规 38℃ 工艺的参考时间表：</p>
 <div class="table-wrap"><table><thead><tr><th>工序</th><th>温度</th><th>时长</th><th>搅动方式</th><th>备注</th></tr></thead><tbody><tr><td>预湿</td><td>38.0℃</td><td>1 min</td><td>缓慢旋转</td><td>平衡片基与罐体温度</td></tr><tr><td>彩显（CD）</td><td>38.0℃ ± 0.3℃</td><td>3 min 15 s</td><td>前 30 秒连续，之后每 30 秒倒置 4 次</td><td>倒液计时包含 10 秒倾倒余量</td></tr><tr><td>漂定（Blix）</td><td>35–38℃</td><td>6 min 30 s</td><td>每 30 秒倒置 4 次</td><td>可先开盖排气一次</td></tr><tr><td>水洗</td><td>35–38℃</td><td>3 min</td><td>流水换水 5–6 次</td><td>水温差控制在 3℃ 以内</td></tr><tr><td>稳定剂</td><td>室温</td><td>1 min</td><td>轻柔浸泡，不冲洗</td><td>取出直接垂挂晾干</td></tr></tbody></table></div>
-<h2 id="sec-2"><a class="heading-anchor" href="#sec-2" aria-label="段落链接">#</a>翻拍与反相基线</h2>
+<h2 id="sec-2">翻拍与反相基线</h2>
 <p>用微距或翻拍架数字化负片时，先拍一帧<strong>未曝光的片头橙色色罩区域</strong>作为白平衡采样点。在 Lightroom 或 DaVinci Resolve 中按以下顺序处理：</p>
 <ol><li>对色罩采样区执行白平衡吸管校色，抵消橙色片基偏色。</li><li>分别拉直红、绿、蓝三条色阶曲线端点，对准直方图两侧有效信息起止点。</li><li>在线性反转后再微调中间调灰平衡，优先保证中性灰建筑与肤色区域不发绿。</li></ol>
 <blockquote><p>暗房里最耗时的不是显影那三分十五秒，而是等待片子完全干透、不粘上一粒灰尘的几个小时。</p></blockquote>
-    </article>
+      </article>
+      <div class="mobile-post-actions" aria-label="文章快捷操作">
+        <button class="rail-action-btn" type="button" data-copy-link>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
+          <span>复制链接</span>
+        </button>
+        <button class="rail-action-btn" type="button" data-back-top>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          <span>回到顶部</span>
+        </button>
+      </div>
+    </div>
   </div>
 
-  <nav class="prev-next" aria-label="相邻文章"><div class="pn-spacer"></div><a class="pn-card pn-card-next" href="../winter-fragments/"><span class="pn-label">下一篇 →</span><span class="pn-title">十二月末的窗边与三则短句</span></a></nav>
+  <nav class="prev-next" aria-label="相邻文章"><div class="pn-spacer"></div><a class="pn-card pn-card-next" href="../winter-fragments/" aria-label="下一篇：十二月末的窗边与三则短句"><span class="pn-label" aria-hidden="true">→</span><span class="pn-title">十二月末的窗边与三则短句</span></a></nav>
 </main>
 
 <footer class="site-footer">
@@ -912,6 +910,6 @@
   </div>
 </div>
 
-<script src="../blog.js?v=15415d9f" defer></script>
+<script src="../blog.js?v=52c08e7e" defer></script>
 </body>
 </html>

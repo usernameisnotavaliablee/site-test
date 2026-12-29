@@ -21,9 +21,16 @@
 
   const toggleTheme = () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
-    syncThemeBtn();
+    const applyNextTheme = () => {
+      root.dataset.theme = next;
+      try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+      syncThemeBtn();
+    };
+    if (typeof document.startViewTransition === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(applyNextTheme);
+    } else {
+      applyNextTheme();
+    }
   };
 
   if (themeBtn) {
@@ -125,7 +132,7 @@
     applyFilter(validChannels.has(initHash) ? initHash : 'all', false);
   }
 
-  // ---- 动态海报：离开视口自动暂停与手动切换 ----
+  // ---- 动态海报：离开视口自动暂停 ----
   const posterHosts = Array.from(document.querySelectorAll('[data-poster-host]'));
   if (posterHosts.length > 0 && 'IntersectionObserver' in window) {
     const posterObserver = new IntersectionObserver(entries => {
@@ -135,27 +142,6 @@
     }, { threshold: 0.05 });
     posterHosts.forEach(host => posterObserver.observe(host));
   }
-
-  const syncPosterToggle = (btn, paused, updateText = true) => {
-    btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-    btn.setAttribute('aria-label', paused ? '播放封面动画' : '暂停封面动画');
-    if (updateText) {
-      btn.textContent = paused ? '▶ 播放' : '❚❚ 暂停';
-    }
-  };
-
-  document.querySelectorAll('[data-poster-toggle]').forEach(btn => {
-    const targetId = btn.dataset.posterTarget;
-    const host = targetId ? document.getElementById(targetId) : btn.closest('[data-poster-host]');
-    if (!host) return;
-    syncPosterToggle(btn, host.classList.contains('is-paused'), !btn.textContent.trim());
-    btn.addEventListener('click', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      const paused = host.classList.toggle('is-paused');
-      syncPosterToggle(btn, paused, true);
-    });
-  });
 
   // ---- 全局快捷键：t 切换主题 ----
   document.addEventListener('keydown', e => {
@@ -230,6 +216,24 @@
     }
   }
 
+  // ---- 文章页：移动端折叠目录点击后自动收起 ----
+  document.querySelectorAll('.mobile-toc a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const href = link.getAttribute('href');
+      if (!href) return;
+      e.preventDefault();
+      const details = link.closest('details');
+      if (details) details.open = false;
+      const rawId = href.slice(1);
+      const target = document.getElementById(rawId) || document.getElementById(safeDecode(rawId));
+      if (target) {
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+        history.replaceState(null, '', href);
+      }
+    });
+  });
+
   // ---- 剪贴板复制 helper ----
   const writeClipboard = async text => {
     if (navigator.clipboard && window.isSecureContext) {
@@ -267,8 +271,7 @@
   });
 
   // ---- 复制文章链接与回到顶部 ----
-  const copyLinkBtn = document.querySelector('[data-copy-link]');
-  if (copyLinkBtn) {
+  document.querySelectorAll('[data-copy-link]').forEach(copyLinkBtn => {
     const label = copyLinkBtn.querySelector('span') || copyLinkBtn;
     const origin = label.textContent;
     let timer = null;
@@ -282,15 +285,17 @@
       }
       timer = setTimeout(() => { label.textContent = origin; }, 1600);
     });
-  }
+  });
 
-  const backTopBtn = document.querySelector('[data-back-top]');
-  if (backTopBtn) {
+  document.querySelectorAll('[data-back-top]').forEach(backTopBtn => {
     backTopBtn.addEventListener('click', () => {
+      if (location.hash) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     });
-  }
+  });
 
   // ---- 脚注内联气泡预览 ----
   const fnRefs = Array.from(document.querySelectorAll('a.fn-ref'));
@@ -333,26 +338,41 @@
       const r = ref.getBoundingClientRect();
       const pr = pop.getBoundingClientRect();
       const left = Math.min(Math.max(12, r.left - pr.width / 2 + r.width / 2), window.innerWidth - pr.width - 12);
+      const headerBottom = (document.querySelector('.site-header')?.offsetHeight || 64) + 12;
       const aboveTop = r.top - pr.height - 10;
-      const rawTop = aboveTop > 12 ? aboveTop : r.bottom + 10;
-      const top = Math.max(12, Math.min(window.innerHeight - pr.height - 12, rawTop));
+      const rawTop = aboveTop <= headerBottom ? r.bottom + 10 : aboveTop;
+      const maxTop = window.innerHeight - pr.height - 12;
+      const minTop = headerBottom <= maxTop ? headerBottom : 12;
+      const top = Math.max(minTop, Math.min(maxTop, rawTop));
       pop.style.left = `${Math.round(left)}px`;
       pop.style.top = `${Math.round(top)}px`;
     };
 
+    const openBeforeTap = new WeakSet();
+
     fnRefs.forEach(ref => {
+      ref.addEventListener('pointerdown', () => {
+        if (activeRef === ref) openBeforeTap.add(ref);
+        else openBeforeTap.delete(ref);
+      });
       ref.addEventListener('mouseenter', () => {
-        if (canHover()) showPop(ref);
+        if (canHover() && window.innerWidth >= 860) showPop(ref);
       });
       ref.addEventListener('mouseleave', () => {
-        if (canHover()) hideTimer = setTimeout(closePop, 180);
+        openBeforeTap.delete(ref);
+        if (canHover() && window.innerWidth >= 860) hideTimer = setTimeout(closePop, 180);
       });
-      ref.addEventListener('focus', () => showPop(ref));
+      ref.addEventListener('focus', () => {
+        if (ref.matches(':focus-visible')) showPop(ref);
+      });
       ref.addEventListener('blur', () => {
+        openBeforeTap.delete(ref);
         hideTimer = setTimeout(closePop, 160);
       });
       ref.addEventListener('click', e => {
-        if ((!canHover() || window.innerWidth < 860) && activeRef !== ref) {
+        const wasOpenBeforeTap = openBeforeTap.has(ref);
+        openBeforeTap.delete(ref);
+        if ((!canHover() || window.innerWidth < 860) && !wasOpenBeforeTap) {
           e.preventDefault();
           showPop(ref);
           return;
@@ -367,7 +387,10 @@
       if (activeRef && !pop.contains(e.target) && !activeRef.contains(e.target)) closePop();
     });
     window.addEventListener('scroll', () => {
-      if (activeRef && Math.abs(window.scrollY - openScrollY) > 120) closePop();
+      if (activeRef && Math.abs(window.scrollY - openScrollY) > 20) closePop();
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      if (activeRef) closePop();
     }, { passive: true });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && activeRef && !document.querySelector('[data-search-backdrop].is-open')) {
@@ -483,16 +506,22 @@
     };
 
     let hideSearchTimer = null;
+    let openSearchRafId = null;
     const isSearchOpen = () => backdrop.classList.contains('is-open');
 
     const openSearch = () => {
       closeFnPop();
       clearTimeout(hideSearchTimer);
+      cancelAnimationFrame(openSearchRafId);
       lastFocused = document.activeElement;
       backdrop.hidden = false;
-      requestAnimationFrame(() => backdrop.classList.add('is-open'));
+      void backdrop.offsetWidth;
+      openSearchRafId = requestAnimationFrame(() => {
+        openSearchRafId = null;
+        backdrop.classList.add('is-open');
+        input.focus();
+      });
       document.body.style.overflow = 'hidden';
-      input.focus();
       if (!indexData) {
         resultsEl.innerHTML = '<div class="search-empty">正在载入索引…</div>';
       }
@@ -500,6 +529,10 @@
     };
 
     const closeSearch = () => {
+      if (openSearchRafId !== null) {
+        cancelAnimationFrame(openSearchRafId);
+        openSearchRafId = null;
+      }
       backdrop.classList.remove('is-open');
       document.body.style.overflow = '';
       clearTimeout(hideSearchTimer);

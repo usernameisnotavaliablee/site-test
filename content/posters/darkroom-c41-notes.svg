@@ -19,10 +19,6 @@
       <feDropShadow dx="3" dy="6" stdDeviation="5" flood-color="#24211d" flood-opacity="0.16"/>
     </filter>
 
-    <filter id="dr-film-shadow" x="-8%" y="-24%" width="116%" height="156%">
-      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#2b211a" flood-opacity="0.18"/>
-    </filter>
-
     <!-- Safelight red halftone dot pattern -->
     <pattern id="dr-halftone-red" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
       <circle cx="2.75" cy="2.75" r="2.1" fill="#c86446" fill-opacity="0.62"/>
@@ -552,8 +548,6 @@
 
     <!-- Top card silkscreen label -->
     <text x="350" y="108.5" class="dr-font-mono" font-size="7.6" letter-spacing="1.3" fill="#6d6258">LIGHTBOX · 5000K</text>
-    <!-- Pilot LED glows steady when frame locks centered in gate (82-100%) -->
-    <circle cx="595" cy="106" r="2.7" class="dr-pilot-led" fill="#c86446"/>
     <text x="560" y="108.5" class="dr-font-mono" font-size="7" letter-spacing="1" fill="#6d6258">GATE</text>
 
     <!-- Bottom static frame-index scale (zero jump, matches 34A/35A/36A) -->
@@ -568,6 +562,8 @@
       <polygon points="124,-10 128,-5 120,-5" fill="#c86446"/>
     </g>
   </g>
+  <!-- Pilot LED glows steady when frame locks centered in gate (82-100%) -->
+  <circle cx="595" cy="106" r="2.7" class="dr-pilot-led" fill="#c86446"/>
 
   <!-- ===================================================================
        ZONE 1: #zone-film-reel — DIAGONAL 35mm FILM STRIP (-11 deg)
@@ -577,18 +573,17 @@
        =================================================================== -->
   <g id="zone-film-reel">
     <!-- Full-bleed diagonal negative film strip -->
-    <g filter="url(#dr-film-shadow)">
-      <g transform="translate(460 198) rotate(-11)">
-        <g class="dr-film-track">
-          <use href="#dr-frame-neg" x="-795"/>
-          <use href="#dr-frame-neg" x="-615"/>
-          <use href="#dr-frame-neg" x="-435"/>
-          <use href="#dr-frame-neg" x="-255"/>
-          <use href="#dr-frame-neg" x="-75"/>
-          <use href="#dr-frame-neg" x="105"/>
-          <use href="#dr-frame-neg" x="285"/>
-          <use href="#dr-frame-neg" x="465"/>
-        </g>
+    <g transform="translate(460 198) rotate(-11)">
+      <rect x="-800" y="-46" width="1600" height="104" fill="#2b211a" fill-opacity="0.16"/>
+      <g class="dr-film-track">
+        <use href="#dr-frame-neg" x="-795"/>
+        <use href="#dr-frame-neg" x="-615"/>
+        <use href="#dr-frame-neg" x="-435"/>
+        <use href="#dr-frame-neg" x="-255"/>
+        <use href="#dr-frame-neg" x="-75"/>
+        <use href="#dr-frame-neg" x="105"/>
+        <use href="#dr-frame-neg" x="285"/>
+        <use href="#dr-frame-neg" x="465"/>
       </g>
     </g>
 

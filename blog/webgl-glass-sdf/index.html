@@ -18,7 +18,8 @@
   } catch (_) {}
 })();
 </script>
-<link rel="stylesheet" href="../blog.css?v=15415d9f">
+<link rel="preload" href="../../fonts/web/anthropic-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../blog.css?v=52c08e7e">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
@@ -50,13 +51,11 @@
       <span class="channel-tag">工程</span>
       <span class="meta-dot" aria-hidden="true">·</span>
       <time class="meta-date" datetime="2026-12-28">2026-12-28</time>
-      
       <span class="meta-dot" aria-hidden="true">·</span>
       <span class="meta-date">约 4 分钟</span>
     </div>
     <h1 class="post-hero-title">用精确距离场与 WebGL2 渲染连续液态玻璃书写</h1>
     <p class="post-lead">拆解本站开场动画背后的中心线距离场预处理、到达弧长显露机制、二次速度曲线以及三通道色散折射管线。</p>
-    <div class="post-header-tags"><span class="tag-chip">#webgl2</span><span class="tag-chip">#glsl</span><span class="tag-chip">#sdf</span><span class="tag-chip">#animation</span></div>
   </header>
 
   <div class="post-hero-cover reveal reveal-delay-1">
@@ -138,7 +137,7 @@
       fill-opacity: 0.68;
     }
 
-    #ph-root /* === 运动区 1：笔尖接触推进与连笔渐进显露（8s 整数无缝循环） === */
+    /* === 运动区 1：笔尖接触推进与连笔渐进显露（8s 整数无缝循环） === */
     @keyframes ph-psf-stroke-draw {
   0% { stroke-dashoffset: 1000.0; opacity: 1; }
   2% { stroke-dashoffset: 991.8; opacity: 1; }
@@ -248,7 +247,7 @@
       transform-origin: center;
     }
 
-    #ph-root /* === 运动区 2：分层距离场等值线波纹 + 定格法线微针 === */
+    /* === 运动区 2：分层距离场等值线波纹 + 定格法线微针 === */
 @keyframes ph-psf-iso-anim-0 {
   0%, 100% { transform: translate(0px, 0px); opacity: 0.40; }
   34% { transform: translate(2.1px, -1.4px); opacity: 0.52; }
@@ -475,7 +474,7 @@
   animation: ph-psf-arr-anim-8 8s steps(6, end) -5.20s infinite;
 }
 
-    #ph-root /* === 运动区 3：光学三通道色散微移与斜向高光掠过 === */
+    /* === 运动区 3：光学三通道色散微移与斜向高光掠过 === */
     @keyframes ph-psf-disp-r {
       0%, 100% { transform: translate(-3.4px, -2.1px); opacity: 0.68; }
       35% { transform: translate(-5.2px, -3.3px); opacity: 0.78; }
@@ -515,35 +514,26 @@
       animation: ph-psf-lens-shadow-shift 8s ease-in-out infinite;
     }
 
-    #ph-root /* === 无障碍降级：停止所有动画，定格在笔迹完整且笔尖轻抬展示帧 === */
+    /* === 无障碍降级：停止所有动画，定格在笔迹完整且笔尖轻抬展示帧 === */
     @media (prefers-reduced-motion: reduce) {
-      .psf-live-stroke,
-      .psf-pen-rig,
-      .psf-contact-rig,
-      .psf-disp-r,
-      .psf-disp-g,
-      .psf-disp-b,
-      .psf-sheen,
-      .psf-lens-shadow,
-      [class*="psf-iso-"],
-      [class*="psf-arr-"] {
+      #ph-root .psf-live-stroke, #ph-root .psf-pen-rig, #ph-root .psf-contact-rig, #ph-root .psf-disp-r, #ph-root .psf-disp-g, #ph-root .psf-disp-b, #ph-root .psf-sheen, #ph-root .psf-lens-shadow, #ph-root [class*="psf-iso-"], #ph-root [class*="psf-arr-"] {
         animation: none !important;
       }
-      .psf-live-stroke {
+      #ph-root .psf-live-stroke {
         stroke-dashoffset: 0 !important;
         opacity: 1 !important;
       }
-      .psf-pen-rig {
+      #ph-root .psf-pen-rig {
         transform: translate(676.0px, 192.0px) rotate(50.6deg) !important;
       }
-      .psf-contact-rig {
+      #ph-root .psf-contact-rig {
         transform: translate(664.0px, 214.0px) scale(0.95) !important;
         opacity: 0.65 !important;
       }
-      .psf-disp-r { transform: translate(-3.8px, -2.3px) !important; opacity: 0.72 !important; }
-      .psf-disp-g { transform: translate(0px, 0px) !important; opacity: 0.90 !important; }
-      .psf-disp-b { transform: translate(4.2px, 2.5px) !important; opacity: 0.72 !important; }
-      .psf-sheen { transform: translate(-36px, 0px) rotate(22deg) !important; opacity: 0.52 !important; }
+      #ph-root .psf-disp-r { transform: translate(-3.8px, -2.3px) !important; opacity: 0.72 !important; }
+      #ph-root .psf-disp-g { transform: translate(0px, 0px) !important; opacity: 0.90 !important; }
+      #ph-root .psf-disp-b { transform: translate(4.2px, 2.5px) !important; opacity: 0.72 !important; }
+      #ph-root .psf-sheen { transform: translate(-36px, 0px) rotate(22deg) !important; opacity: 0.52 !important; }
     }
   </style>
 
@@ -909,10 +899,9 @@
       </g>
     </g>
   </g>
-</svg><button class="poster-toggle" type="button" data-poster-toggle aria-pressed="false" aria-label="暂停封面动画">❚❚ 暂停</button></div>
+</svg></div>
   </div>
 
-  
 
   <div class="post-layout">
     <aside class="post-rail" aria-label="文章目录与工具">
@@ -929,15 +918,16 @@
       </div>
     </aside>
 
-    <article class="prose" data-article-body>
+    <div class="post-main">
       <details class="mobile-toc"><summary><span>目录</span><span class="toc-toggle-sign" aria-hidden="true"></span></summary><div class="mobile-toc-body"><ul class="toc-list"><li class="toc-item toc-item-h2"><a href="#sec-1">为什么放弃光栅化遮罩</a></li><li class="toc-item toc-item-h2"><a href="#sec-2">到达弧长与无停顿时间表</a></li><li class="toc-item toc-item-h3"><a href="#sec-3">端点速度衔接</a></li><li class="toc-item toc-item-h2"><a href="#sec-4">关键光学与节奏参数</a></li><li class="toc-item toc-item-h2"><a href="#sec-5">三通道色散与降级策略</a></li></ul></div></details>
-      <aside class="tldr-box" aria-label="核心结论"><div class="tldr-label">摘要</div><p class="tldr-text">直接在预处理阶段对笔画中心线折线求解精确最近距离与最早到达弧长，可以消除二值栅格带来的法线锯齿；运行期通过距离场、<code>bil4</code> 到达弧长、投影与开场 SDF 采样叠加三次 <code>bg()</code> 计算驱动连续书写与玻璃折射。</p></aside>
-      <p>本站首页开场动画需要在浏览器里完成一段连续过程：先写出标准问号，再让笔画汇入底部圆点并形成玻璃珠，最后沿三次贝塞尔曲线切入 <code>h</code> 的起笔点，一口气连写出 <code>hzyyyyy</code>。整段效果不依赖外部渲染库，全部逻辑内嵌在单文件 <code>index.html</code> 中。</p>
-<h2 id="sec-1"><a class="heading-anchor" href="#sec-1" aria-label="段落链接">#</a>为什么放弃光栅化遮罩</h2>
+      <article class="prose" data-article-body>
+        <aside class="tldr-box" aria-label="核心结论"><div class="tldr-label">摘要</div><p class="tldr-text">直接在预处理阶段对笔画中心线折线求解精确最近距离与最早到达弧长，可以消除二值栅格带来的法线锯齿；运行期通过距离场、<code>bil4</code> 到达弧长、投影与开场 SDF 采样叠加三次 <code>bg()</code> 计算驱动连续书写与玻璃折射。</p></aside>
+        <p>本站首页开场动画需要在浏览器里完成一段连续过程：先写出标准问号，再让笔画汇入底部圆点并形成玻璃珠，最后沿三次贝塞尔曲线切入 <code>h</code> 的起笔点，一口气连写出 <code>hzyyyyy</code>。整段效果不依赖外部渲染库，全部逻辑内嵌在单文件 <code>index.html</code> 中。</p>
+<h2 id="sec-1">为什么放弃光栅化遮罩</h2>
 <p>早期尝试直接把字体轮廓光栅化为位图，再对 alpha 通道做卷积求梯度，结果细线交界和斜向笔锋处出现了明显的<strong>串珠纹</strong>。玻璃折射对法线连续性非常敏感，哪怕 1 个像素的阶梯抖动，经过折射率放大后都会变成高光边缘的锯齿。</p>
 <p>改用<strong>中心线折线距离场</strong>后，预处理阶段对每个贴图像素遍历线段，解析求解两项连续量<sup class="fn-sup" id="fnref-1"><a class="fn-ref" href="#fn-1" aria-label="注释 1">[1]</a></sup>：</p>
 <ul><li><strong>最短欧氏距离与指向法线</strong>：决定覆盖率抗锯齿、倒角进度和玻璃表面朝向。</li><li><strong>最早到达弧长 <code>ARR</code></strong>：记录笔尖半径扫过该像素的最小累计弧长，用于书写显露。</li></ul>
-<h2 id="sec-2"><a class="heading-anchor" href="#sec-2" aria-label="段落链接">#</a>到达弧长与无停顿时间表</h2>
+<h2 id="sec-2">到达弧长与无停顿时间表</h2>
 <p>把 SVG 路径按固定间距 <code>DS = 10</code>（字体单位）打平为等距折线后，每一小段都可以直接解一元二次方程，算出像素中心距离线段不超过 <code>Rr = B + 1.5</code>（贴图像素单位，即半笔宽 <code>B</code> 外加 <code>1.5</code> 像素边缘余量）的最早参数 <code>t</code>：</p>
 <div class="code-block"><div class="code-head"><span>javascript</span><button class="code-copy-btn" type="button">复制</button></div><pre><code class="lang-js"><span class="tok-kw">const</span> bq = <span class="tok-num">2</span> * (wx * ex + wy * ey);
 <span class="tok-kw">const</span> cq = wx * wx + wy * wy - Rr * Rr;
@@ -952,12 +942,12 @@
   }
 }</code></pre></div>
 <p>书写时通过双线性采样 <code>bil4(uArr, uv).x</code> 与抗锯齿宽度 <code>uAA</code> 做软边显露（<code>clamp((uArc - bil4(uArr, uv).x) / uAA + 1., 0., 1.)</code>）。这种方式既不会在笔画交叉处重复提亮，也不会在折返或字母交界产生硬切。</p>
-<h3 id="sec-3"><a class="heading-anchor" href="#sec-3" aria-label="段落链接">#</a>端点速度衔接</h3>
+<h3 id="sec-3">端点速度衔接</h3>
 <p>为了避免问号滑行结束后突然停顿再起笔，滑行段和正文段共用了同一套三次位移函数 <code>schedule(distance, seconds, startSpeed, endSpeed)</code>。它的导数是一条二次速度曲线，把滑行末速设定为等于正文起笔速度 <code>nameMotion.speedAt(0)</code>，同时让滑行终点切线与 <code>h</code> 的起笔切线重合<sup class="fn-sup" id="fnref-2"><a class="fn-ref" href="#fn-2" aria-label="注释 2">[2]</a></sup>。</p>
-<h2 id="sec-4"><a class="heading-anchor" href="#sec-4" aria-label="段落链接">#</a>关键光学与节奏参数</h2>
+<h2 id="sec-4">关键光学与节奏参数</h2>
 <p>下表列出了当前 <code>CFG</code> 中对观感影响最直接的几组配置：</p>
 <div class="table-wrap"><table><thead><tr><th>参数名</th><th>当前值</th><th>单位或含义</th><th>调整现象</th></tr></thead><tbody><tr><td><code>WRITE_SECONDS</code></td><td><code>6</code></td><td>秒</td><td>正文总书写时长</td></tr><tr><td><code>Q_WRITE</code> / <code>Q_MORPH</code> / <code>Q_TRAVEL</code></td><td><code>1.5</code> / <code>0.85</code> / <code>0.9</code></td><td>秒</td><td>问号书写、流入圆点、滑行至起笔点时长</td></tr><tr><td><code>U</code></td><td><code>4</code></td><td>字体单位/像素</td><td>贴图分辨率，越小越细腻，预处理耗时增加</td></tr><tr><td><code>IOR</code></td><td><code>1.5</code></td><td>折射率</td><td>控制模拟玻璃材质弯曲背景色团的幅度</td></tr><tr><td><code>REFRACT</code></td><td><code>1.4</code></td><td>倍率</td><td>折射位移整体强度</td></tr><tr><td><code>DISPERSION</code></td><td><code>0.2</code></td><td>通道差</td><td>红蓝通道偏移差，决定边缘彩边强弱</td></tr><tr><td><code>LIFT</code> / <code>SPEC</code> / <code>RIM</code></td><td><code>0.14</code> / <code>0.9</code> / <code>0.22</code></td><td>比例</td><td>字面掺白、左上定向高光、环绕边缘高光</td></tr></tbody></table></div>
-<h2 id="sec-5"><a class="heading-anchor" href="#sec-5" aria-label="段落链接">#</a>三通道色散与降级策略</h2>
+<h2 id="sec-5">三通道色散与降级策略</h2>
 <p>在片元着色器 <code>glass()</code> 中，背景由五个慢速漂移的莫兰迪色团加微弱褶皱构成。<code>bg(px)</code> 接收画布像素坐标 <code>px</code>，依据凸 squircle 剖面和斯涅尔定律算出朝内法线方向的位移 <code>d</code> 后，分别为红、绿、蓝通道乘以 <code>1 - DISPERSION</code>、<code>1</code>、<code>1 + DISPERSION</code>（当前为 <code>0.8</code> / <code>1.0</code> / <code>1.2</code>）：</p>
 <div class="code-block"><div class="code-head"><span>glsl</span><button class="code-copy-btn" type="button">复制</button></div><pre><code class="lang-glsl"><span class="tok-kw">float</span> x = <span class="tok-fn">clamp</span>(u, .<span class="tok-num">001</span>, .<span class="tok-num">999</span>), k = <span class="tok-num">1</span>. - x, s4 = <span class="tok-num">1</span>. - k*k*k*k;
 <span class="tok-kw">float</span> t1 = <span class="tok-fn">atan</span>(k*k*k * <span class="tok-fn">pow</span>(s4, -.<span class="tok-num">75</span>)), t2 = <span class="tok-fn">asin</span>(<span class="tok-fn">sin</span>(t1) / ${<span class="tok-fn">f1</span>(CFG.IOR)});
@@ -969,10 +959,21 @@
 );</code></pre></div>
 <p>对于不支持 WebGL2 或传入 <code>?gl=0</code> 的环境，页面会切换到 CSS 弥散色团加 SVG <code>stroke-dashoffset</code> 描边版本，复用完全相同的弧长表 <code>pathStart</code> 和 <code>pathLen</code>，保证两种渲染路径拥有一致的起止节奏。</p>
 <section class="footnotes" aria-label="注释"><h2 class="footnotes-title">注释</h2><ol><li id="fn-1"><p>预处理贴图分辨率由 <code>CFG.U</code> 控制，在 <code>U = 4</code> 下整行 <code>hzyyyyy</code> 的外框采样效率与桌面高分屏边缘锐度比较均衡。</p><a class="fn-back" href="#fnref-1" aria-label="返回正文">↩</a></li><li id="fn-2"><p>启用 <code>prefers-reduced-motion: reduce</code> 时，开场动画跳过并直接呈现写完后的完整帧，背景停止流动以减少动态刺激。</p><a class="fn-back" href="#fnref-2" aria-label="返回正文">↩</a></li></ol></section>
-    </article>
+      </article>
+      <div class="mobile-post-actions" aria-label="文章快捷操作">
+        <button class="rail-action-btn" type="button" data-copy-link>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
+          <span>复制链接</span>
+        </button>
+        <button class="rail-action-btn" type="button" data-back-top>
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          <span>回到顶部</span>
+        </button>
+      </div>
+    </div>
   </div>
 
-  <nav class="prev-next" aria-label="相邻文章"><a class="pn-card" href="../winter-fragments/"><span class="pn-label">← 上一篇</span><span class="pn-title">十二月末的窗边与三则短句</span></a><div class="pn-spacer"></div></nav>
+  <nav class="prev-next" aria-label="相邻文章"><a class="pn-card" href="../winter-fragments/" aria-label="上一篇：十二月末的窗边与三则短句"><span class="pn-label" aria-hidden="true">←</span><span class="pn-title">十二月末的窗边与三则短句</span></a><div class="pn-spacer"></div></nav>
 </main>
 
 <footer class="site-footer">
@@ -1005,6 +1006,6 @@
   </div>
 </div>
 
-<script src="../blog.js?v=15415d9f" defer></script>
+<script src="../blog.js?v=52c08e7e" defer></script>
 </body>
 </html>

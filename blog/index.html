@@ -18,7 +18,8 @@
   } catch (_) {}
 })();
 </script>
-<link rel="stylesheet" href="./blog.css?v=15415d9f">
+<link rel="preload" href="../fonts/web/anthropic-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./blog.css?v=52c08e7e">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
@@ -57,7 +58,7 @@
       </div>
     </section>
 
-    <section class="featured-section reveal reveal-delay-1" data-featured-section aria-label="置顶文章"><a class="featured-card" href="./webgl-glass-sdf/"><div class="featured-cover"><div class="poster-host" id="pf-host" data-poster-host><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" id="pf-root" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <section class="featured-section reveal reveal-delay-1" data-featured-section aria-label="置顶文章"><a class="featured-card" href="./webgl-glass-sdf/"><div class="featured-cover"><div class="poster-host" data-poster-host><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" id="pf-root" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
   <defs>
 
     <clipPath id="pf-psf-canvas-clip">
@@ -135,7 +136,7 @@
       fill-opacity: 0.68;
     }
 
-    #pf-root /* === 运动区 1：笔尖接触推进与连笔渐进显露（8s 整数无缝循环） === */
+    /* === 运动区 1：笔尖接触推进与连笔渐进显露（8s 整数无缝循环） === */
     @keyframes pf-psf-stroke-draw {
   0% { stroke-dashoffset: 1000.0; opacity: 1; }
   2% { stroke-dashoffset: 991.8; opacity: 1; }
@@ -245,7 +246,7 @@
       transform-origin: center;
     }
 
-    #pf-root /* === 运动区 2：分层距离场等值线波纹 + 定格法线微针 === */
+    /* === 运动区 2：分层距离场等值线波纹 + 定格法线微针 === */
 @keyframes pf-psf-iso-anim-0 {
   0%, 100% { transform: translate(0px, 0px); opacity: 0.40; }
   34% { transform: translate(2.1px, -1.4px); opacity: 0.52; }
@@ -472,7 +473,7 @@
   animation: pf-psf-arr-anim-8 8s steps(6, end) -5.20s infinite;
 }
 
-    #pf-root /* === 运动区 3：光学三通道色散微移与斜向高光掠过 === */
+    /* === 运动区 3：光学三通道色散微移与斜向高光掠过 === */
     @keyframes pf-psf-disp-r {
       0%, 100% { transform: translate(-3.4px, -2.1px); opacity: 0.68; }
       35% { transform: translate(-5.2px, -3.3px); opacity: 0.78; }
@@ -512,35 +513,26 @@
       animation: pf-psf-lens-shadow-shift 8s ease-in-out infinite;
     }
 
-    #pf-root /* === 无障碍降级：停止所有动画，定格在笔迹完整且笔尖轻抬展示帧 === */
+    /* === 无障碍降级：停止所有动画，定格在笔迹完整且笔尖轻抬展示帧 === */
     @media (prefers-reduced-motion: reduce) {
-      .psf-live-stroke,
-      .psf-pen-rig,
-      .psf-contact-rig,
-      .psf-disp-r,
-      .psf-disp-g,
-      .psf-disp-b,
-      .psf-sheen,
-      .psf-lens-shadow,
-      [class*="psf-iso-"],
-      [class*="psf-arr-"] {
+      #pf-root .psf-live-stroke, #pf-root .psf-pen-rig, #pf-root .psf-contact-rig, #pf-root .psf-disp-r, #pf-root .psf-disp-g, #pf-root .psf-disp-b, #pf-root .psf-sheen, #pf-root .psf-lens-shadow, #pf-root [class*="psf-iso-"], #pf-root [class*="psf-arr-"] {
         animation: none !important;
       }
-      .psf-live-stroke {
+      #pf-root .psf-live-stroke {
         stroke-dashoffset: 0 !important;
         opacity: 1 !important;
       }
-      .psf-pen-rig {
+      #pf-root .psf-pen-rig {
         transform: translate(676.0px, 192.0px) rotate(50.6deg) !important;
       }
-      .psf-contact-rig {
+      #pf-root .psf-contact-rig {
         transform: translate(664.0px, 214.0px) scale(0.95) !important;
         opacity: 0.65 !important;
       }
-      .psf-disp-r { transform: translate(-3.8px, -2.3px) !important; opacity: 0.72 !important; }
-      .psf-disp-g { transform: translate(0px, 0px) !important; opacity: 0.90 !important; }
-      .psf-disp-b { transform: translate(4.2px, 2.5px) !important; opacity: 0.72 !important; }
-      .psf-sheen { transform: translate(-36px, 0px) rotate(22deg) !important; opacity: 0.52 !important; }
+      #pf-root .psf-disp-r { transform: translate(-3.8px, -2.3px) !important; opacity: 0.72 !important; }
+      #pf-root .psf-disp-g { transform: translate(0px, 0px) !important; opacity: 0.90 !important; }
+      #pf-root .psf-disp-b { transform: translate(4.2px, 2.5px) !important; opacity: 0.72 !important; }
+      #pf-root .psf-sheen { transform: translate(-36px, 0px) rotate(22deg) !important; opacity: 0.52 !important; }
     }
   </style>
 
@@ -906,7 +898,7 @@
       </g>
     </g>
   </g>
-</svg></div></div><div class="featured-body"><div><div class="entry-meta-line"><span class="meta-badge">Featured</span><span class="channel-tag">工程</span><span class="meta-dot" aria-hidden="true">·</span><time class="meta-date" datetime="2026-12-28">2026-12-28</time></div><h2 class="featured-title">用精确距离场与 WebGL2 渲染连续液态玻璃书写</h2><p class="featured-summary">拆解本站开场动画背后的中心线距离场预处理、到达弧长显露机制、二次速度曲线以及三通道色散折射管线。</p></div><div class="featured-foot"><span class="meta-date">约 4 分钟阅读</span><span class="read-cta">阅读全文 <span class="read-cta-arrow" aria-hidden="true">→</span></span></div></div></a><button class="poster-toggle poster-toggle-featured" type="button" data-poster-toggle data-poster-target="pf-host" aria-pressed="false" aria-label="暂停封面动画">❚❚ 暂停</button></section>
+</svg></div></div><div class="featured-body"><div><div class="entry-meta-line"><span class="meta-badge">Featured</span><span class="channel-tag">工程</span><span class="meta-dot" aria-hidden="true">·</span><time class="meta-date" datetime="2026-12-28">2026-12-28</time></div><h2 class="featured-title">用精确距离场与 WebGL2 渲染连续液态玻璃书写</h2><p class="featured-summary">拆解本站开场动画背后的中心线距离场预处理、到达弧长显露机制、二次速度曲线以及三通道色散折射管线。</p></div><div class="featured-foot"><span class="meta-date">约 4 分钟阅读</span><span class="read-cta">阅读全文 <span class="read-cta-arrow" aria-hidden="true">→</span></span></div></div></a></section>
   </div>
 
   <section class="editorial-band" aria-label="按领域浏览"><div class="editorial-band-inner"><div class="band-head"><div><div class="band-eyebrow">Index by discipline</div><h2 class="band-title">按领域浏览</h2></div><p class="band-note">点击卡片跳转筛选</p></div><div class="band-grid band-grid-3"><button class="band-card" type="button" data-jump-channel="tech"><div class="band-card-meta"><span class="band-card-index">01 / Engineering</span><span>工程</span></div><h2 class="band-card-title">工程与渲染</h2><p class="band-card-desc">拆解距离场着色器、协议分析、工具链设计与可复现实现。</p><div class="band-card-foot"><span>1 篇</span><span class="band-card-arrow" aria-hidden="true">→</span></div></button><button class="band-card" type="button" data-jump-channel="writing"><div class="band-card-meta"><span class="band-card-index">02 / Writing</span><span>文字</span></div><h2 class="band-card-title">文字归档</h2><p class="band-card-desc">安静纸面上的短篇随笔、俳句与零散夜间记录。</p><div class="band-card-foot"><span>1 篇</span><span class="band-card-arrow" aria-hidden="true">→</span></div></button><button class="band-card" type="button" data-jump-channel="photo"><div class="band-card-meta"><span class="band-card-index">03 / Darkroom</span><span>暗房</span></div><h2 class="band-card-title">胶片与暗房</h2><p class="band-card-desc">记录恒温冲洗工艺、显影时间表与去色罩扫描基线。</p><div class="band-card-foot"><span>1 篇</span><span class="band-card-arrow" aria-hidden="true">→</span></div></button></div></div></section>
@@ -1008,7 +1000,7 @@
       fill-opacity: 0.68;
     }
 
-    #pg0-root /* === 运动区 1：笔尖接触推进与连笔渐进显露（8s 整数无缝循环） === */
+    /* === 运动区 1：笔尖接触推进与连笔渐进显露（8s 整数无缝循环） === */
     @keyframes pg0-psf-stroke-draw {
   0% { stroke-dashoffset: 1000.0; opacity: 1; }
   2% { stroke-dashoffset: 991.8; opacity: 1; }
@@ -1118,7 +1110,7 @@
       transform-origin: center;
     }
 
-    #pg0-root /* === 运动区 2：分层距离场等值线波纹 + 定格法线微针 === */
+    /* === 运动区 2：分层距离场等值线波纹 + 定格法线微针 === */
 @keyframes pg0-psf-iso-anim-0 {
   0%, 100% { transform: translate(0px, 0px); opacity: 0.40; }
   34% { transform: translate(2.1px, -1.4px); opacity: 0.52; }
@@ -1345,7 +1337,7 @@
   animation: pg0-psf-arr-anim-8 8s steps(6, end) -5.20s infinite;
 }
 
-    #pg0-root /* === 运动区 3：光学三通道色散微移与斜向高光掠过 === */
+    /* === 运动区 3：光学三通道色散微移与斜向高光掠过 === */
     @keyframes pg0-psf-disp-r {
       0%, 100% { transform: translate(-3.4px, -2.1px); opacity: 0.68; }
       35% { transform: translate(-5.2px, -3.3px); opacity: 0.78; }
@@ -1385,35 +1377,26 @@
       animation: pg0-psf-lens-shadow-shift 8s ease-in-out infinite;
     }
 
-    #pg0-root /* === 无障碍降级：停止所有动画，定格在笔迹完整且笔尖轻抬展示帧 === */
+    /* === 无障碍降级：停止所有动画，定格在笔迹完整且笔尖轻抬展示帧 === */
     @media (prefers-reduced-motion: reduce) {
-      .psf-live-stroke,
-      .psf-pen-rig,
-      .psf-contact-rig,
-      .psf-disp-r,
-      .psf-disp-g,
-      .psf-disp-b,
-      .psf-sheen,
-      .psf-lens-shadow,
-      [class*="psf-iso-"],
-      [class*="psf-arr-"] {
+      #pg0-root .psf-live-stroke, #pg0-root .psf-pen-rig, #pg0-root .psf-contact-rig, #pg0-root .psf-disp-r, #pg0-root .psf-disp-g, #pg0-root .psf-disp-b, #pg0-root .psf-sheen, #pg0-root .psf-lens-shadow, #pg0-root [class*="psf-iso-"], #pg0-root [class*="psf-arr-"] {
         animation: none !important;
       }
-      .psf-live-stroke {
+      #pg0-root .psf-live-stroke {
         stroke-dashoffset: 0 !important;
         opacity: 1 !important;
       }
-      .psf-pen-rig {
+      #pg0-root .psf-pen-rig {
         transform: translate(676.0px, 192.0px) rotate(50.6deg) !important;
       }
-      .psf-contact-rig {
+      #pg0-root .psf-contact-rig {
         transform: translate(664.0px, 214.0px) scale(0.95) !important;
         opacity: 0.65 !important;
       }
-      .psf-disp-r { transform: translate(-3.8px, -2.3px) !important; opacity: 0.72 !important; }
-      .psf-disp-g { transform: translate(0px, 0px) !important; opacity: 0.90 !important; }
-      .psf-disp-b { transform: translate(4.2px, 2.5px) !important; opacity: 0.72 !important; }
-      .psf-sheen { transform: translate(-36px, 0px) rotate(22deg) !important; opacity: 0.52 !important; }
+      #pg0-root .psf-disp-r { transform: translate(-3.8px, -2.3px) !important; opacity: 0.72 !important; }
+      #pg0-root .psf-disp-g { transform: translate(0px, 0px) !important; opacity: 0.90 !important; }
+      #pg0-root .psf-disp-b { transform: translate(4.2px, 2.5px) !important; opacity: 0.72 !important; }
+      #pg0-root .psf-sheen { transform: translate(-36px, 0px) rotate(22deg) !important; opacity: 0.52 !important; }
     }
   </style>
 
@@ -1779,15 +1762,15 @@
       </g>
     </g>
   </g>
-</svg></div></div><div class="post-meta-top"><time class="post-date" datetime="2026-12-28">2026-12-28</time><span class="post-channel">工程</span></div><div class="post-content"><h2 class="post-title">用精确距离场与 WebGL2 渲染连续液态玻璃书写</h2><p class="post-summary">拆解本站开场动画背后的中心线距离场预处理、到达弧长显露机制、二次速度曲线以及三通道色散折射管线。</p><div class="post-tags"><span class="post-tag">#webgl2</span><span class="post-tag">#glsl</span><span class="post-tag">#sdf</span><span class="post-tag">#animation</span></div></div><span class="post-arrow" aria-hidden="true">→</span></a></article>
+</svg></div></div><div class="post-meta-top"><time class="post-date" datetime="2026-12-28">2026-12-28</time><span class="post-channel">工程</span></div><div class="post-content"><h2 class="post-title">用精确距离场与 WebGL2 渲染连续液态玻璃书写</h2><p class="post-summary">拆解本站开场动画背后的中心线距离场预处理、到达弧长显露机制、二次速度曲线以及三通道色散折射管线。</p></div><span class="post-arrow" aria-hidden="true">→</span></a></article>
       <article class="post-item" data-channel="writing"><a class="post-link" href="./winter-fragments/"><div class="card-cover"><div class="poster-host" data-poster-host><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" id="pg1-root" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
   <title id="pg1-wf-title">Winter Fragments — Diagonal Window Poster</title>
   <desc id="pg1-wf-desc">An editorial looping poster split diagonally by an old slanted aluminum window frame between a deep slate winter night and a warm bone-white desk with an oversized stoneware mug, dying steam, an open lined notebook with a curled corner, a charcoal pencil, a blinking cursor, a minimal wall clock, and a small vermilion stamp.</desc>
 
   <defs>
     <style>
-      #pg1-root /* 6s seamless loop — Zone 1: #zone-draft (cold night wind causality) */
-      .wf-leaf {
+      /* 6s seamless loop — Zone 1: #zone-draft (cold night wind causality) */
+      #pg1-root .wf-leaf {
         transform-box: fill-box;
         transform-origin: center center;
         animation: pg1-wf-leaf-fall 6s linear infinite;
@@ -1813,8 +1796,8 @@
         animation: pg1-wf-corner-shade 6s ease-in-out infinite;
       }
 
-      #pg1-root /* 6s seamless loop — Zone 2: #zone-steam-drops (fading warmth and condensation) */
-      .wf-steam-1 {
+      /* 6s seamless loop — Zone 2: #zone-steam-drops (fading warmth and condensation) */
+      #pg1-root .wf-steam-1 {
         transform-box: fill-box;
         transform-origin: center bottom;
         animation: pg1-wf-steam-rise-1 6s ease-in-out infinite;
@@ -1856,8 +1839,8 @@
         animation: pg1-wf-trail-fade-b 6s ease-in-out infinite;
       }
 
-      #pg1-root /* 6s seamless loop — Zone 3: #zone-still-time (held stop-motion rhythm) */
-      .wf-cursor {
+      /* 6s seamless loop — Zone 3: #zone-still-time (held stop-motion rhythm) */
+      #pg1-root .wf-cursor {
         animation: pg1-wf-cursor-blink 1.5s steps(1, end) infinite;
       }
 
@@ -1870,7 +1853,7 @@
         animation: pg1-wf-lamp-breath 6s ease-in-out infinite;
       }
 
-      #pg1-root /* Keyframes: #zone-draft */
+      /* Keyframes: #zone-draft */
       @keyframes pg1-wf-leaf-fall {
         0% {
           transform: translate(338px, -32px) rotate(-18deg);
@@ -1969,7 +1952,7 @@
         }
       }
 
-      #pg1-root /* Keyframes: #zone-steam-drops */
+      /* Keyframes: #zone-steam-drops */
       @keyframes pg1-wf-steam-rise-1 {
         0% {
           transform: translate(0px, 8px) scaleY(0.86);
@@ -2126,7 +2109,7 @@
         }
       }
 
-      #pg1-root /* Keyframes: #zone-still-time */
+      /* Keyframes: #zone-still-time */
       @keyframes pg1-wf-cursor-blink {
         0% {
           opacity: 1;
@@ -2178,54 +2161,39 @@
         }
       }
 
-      #pg1-root /* Reduced motion: calm legible still frame */
+      /* Reduced motion: calm legible still frame */
       @media (prefers-reduced-motion: reduce) {
-        .wf-leaf,
-        .wf-cord-sway,
-        .wf-ring-lag,
-        .wf-corner-flap,
-        .wf-corner-shadow,
-        .wf-steam-1,
-        .wf-steam-2,
-        .wf-steam-3,
-        .wf-steam-4,
-        .wf-drop-a,
-        .wf-trail-a,
-        .wf-drop-b,
-        .wf-trail-b,
-        .wf-cursor,
-        .wf-pendulum,
-        .wf-lamp-glow {
+        #pg1-root .wf-leaf, #pg1-root .wf-cord-sway, #pg1-root .wf-ring-lag, #pg1-root .wf-corner-flap, #pg1-root .wf-corner-shadow, #pg1-root .wf-steam-1, #pg1-root .wf-steam-2, #pg1-root .wf-steam-3, #pg1-root .wf-steam-4, #pg1-root .wf-drop-a, #pg1-root .wf-trail-a, #pg1-root .wf-drop-b, #pg1-root .wf-trail-b, #pg1-root .wf-cursor, #pg1-root .wf-pendulum, #pg1-root .wf-lamp-glow {
           animation: none !important;
         }
 
-        .wf-leaf {
+        #pg1-root .wf-leaf {
           transform: translate(274px, 152px) rotate(-18deg);
           opacity: 0.96;
         }
 
-        .wf-corner-flap {
+        #pg1-root .wf-corner-flap {
           transform: scaleY(0.92);
         }
 
-        .wf-corner-shadow {
+        #pg1-root .wf-corner-shadow {
           transform: scaleY(1.1);
           opacity: 0.28;
         }
 
-        .wf-steam-1 { opacity: 0.36; }
-        .wf-steam-2 { opacity: 0.28; }
-        .wf-steam-3 { opacity: 0.22; }
-        .wf-steam-4 { opacity: 0.25; }
+        #pg1-root .wf-steam-1 { opacity: 0.36; }
+        #pg1-root .wf-steam-2 { opacity: 0.28; }
+        #pg1-root .wf-steam-3 { opacity: 0.22; }
+        #pg1-root .wf-steam-4 { opacity: 0.25; }
 
-        .wf-drop-a { transform: translateY(11px); opacity: 0.9; }
-        .wf-trail-a { stroke-dashoffset: 10; opacity: 0.32; }
-        .wf-drop-b { transform: translateY(8px); opacity: 0.85; }
-        .wf-trail-b { stroke-dashoffset: 10; opacity: 0.28; }
+        #pg1-root .wf-drop-a { transform: translateY(11px); opacity: 0.9; }
+        #pg1-root .wf-trail-a { stroke-dashoffset: 10; opacity: 0.32; }
+        #pg1-root .wf-drop-b { transform: translateY(8px); opacity: 0.85; }
+        #pg1-root .wf-trail-b { stroke-dashoffset: 10; opacity: 0.28; }
 
-        .wf-cursor { opacity: 1; }
-        .wf-pendulum { transform: rotate(0deg); }
-        .wf-lamp-glow { opacity: 0.84; }
+        #pg1-root .wf-cursor { opacity: 1; }
+        #pg1-root .wf-pendulum { transform: rotate(0deg); }
+        #pg1-root .wf-lamp-glow { opacity: 0.84; }
       }
     </style>
 
@@ -2707,7 +2675,7 @@
       <rect class="wf-cursor" x="100" y="49" width="4.8" height="10.2" fill="#23282d" />
     </g>
   </g>
-</svg></div></div><div class="post-meta-top"><time class="post-date" datetime="2026-12-24">2026-12-24</time><span class="post-channel">文字</span></div><div class="post-content"><h2 class="post-title">十二月末的窗边与三则短句</h2><p class="post-summary">几段写于降温夜间的零散记录，以及三则未定题的俳句。</p><div class="post-tags"><span class="post-tag">#essay</span><span class="post-tag">#haiku</span></div></div><span class="post-arrow" aria-hidden="true">→</span></a></article>
+</svg></div></div><div class="post-meta-top"><time class="post-date" datetime="2026-12-24">2026-12-24</time><span class="post-channel">文字</span></div><div class="post-content"><h2 class="post-title">十二月末的窗边与三则短句</h2><p class="post-summary">几段写于降温夜间的零散记录，以及三则未定题的俳句。</p></div><span class="post-arrow" aria-hidden="true">→</span></a></article>
       <article class="post-item" data-channel="photo"><a class="post-link" href="./darkroom-c41-notes/"><div class="card-cover"><div class="poster-host" data-poster-host><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" id="pg2-root" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
   <title id="pg2-dr-svg-title">C-41 彩色负片居家恒温冲洗记录海报</title>
   <desc id="pg2-dr-svg-desc">暖暗灰纸底与陶土红安全灯半调光晕下，38.0℃恒温水浴槽中的显影罐顶旋钮按机械节拍旋转，驱动一条斜向35mm彩色负片带穿过奶白剪纸边检片灯箱光窗，窗内即时显现正片风景，右上角金属晾片夹携微翘干胶片轻摆。</desc>
@@ -2726,10 +2694,6 @@
 
     <filter id="pg2-dr-card-shadow" x="-12%" y="-12%" width="128%" height="132%">
       <feDropShadow dx="3" dy="6" stdDeviation="5" flood-color="#24211d" flood-opacity="0.16"/>
-    </filter>
-
-    <filter id="pg2-dr-film-shadow" x="-8%" y="-24%" width="116%" height="156%">
-      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#2b211a" flood-opacity="0.18"/>
     </filter>
 
     <pattern id="pg2-dr-halftone-red" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
@@ -2957,7 +2921,7 @@
       font-family: "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
     }
 
-    #pg2-root /* ================================================================
+    /* ================================================================
        ZONE 1: #zone-film-reel (6s seamless causal loop)
        Knob clicks 12 mechanical steps while film glides +180px (1 exact
        period) right into the lightbox gate, then both hold steady.
@@ -3010,7 +2974,7 @@
       animation: pg2-dr-pilot-lock 6s ease-in-out infinite;
     }
 
-    #pg2-root /* ================================================================
+    /* ================================================================
        ZONE 2: #zone-water-bath (integer divisors of 6s: 3s and 6s)
        Alternating ripple phases/amplitudes, rising bubbles, 38.0C pulse.
        ================================================================ */
@@ -3081,7 +3045,7 @@
       animation: pg2-dr-mercury-breathe 3s ease-in-out infinite;
     }
 
-    #pg2-root /* ================================================================
+    /* ================================================================
        ZONE 3: #zone-darkroom-air (6s seamless ambient convection)
        Hanging metal clip + curled film end sways gently; safelight
        halftone glow breathes subtly.
@@ -3105,27 +3069,20 @@
       animation: pg2-dr-safelight-pulse 6s ease-in-out infinite;
     }
 
-    #pg2-root /* ================================================================
+    /* ================================================================
        REDUCED MOTION: lock all motion and center positive frame in gate
        ================================================================ */
     @media (prefers-reduced-motion: reduce) {
-      .dr-film-track,
-      .dr-knob-rotor,
-      .dr-pilot-led,
-      .dr-r1, .dr-r2, .dr-r3, .dr-r4, .dr-r5, .dr-r6,
-      .dr-b1, .dr-b2, .dr-b3, .dr-b4, .dr-b5, .dr-b6, .dr-b7, .dr-b8,
-      .dr-mercury-col,
-      .dr-clip-sway,
-      .dr-safelight-glow {
+      #pg2-root .dr-film-track, #pg2-root .dr-knob-rotor, #pg2-root .dr-pilot-led, #pg2-root .dr-r1, #pg2-root .dr-r2, #pg2-root .dr-r3, #pg2-root .dr-r4, #pg2-root .dr-r5, #pg2-root .dr-r6, #pg2-root .dr-b1, #pg2-root .dr-b2, #pg2-root .dr-b3, #pg2-root .dr-b4, #pg2-root .dr-b5, #pg2-root .dr-b6, #pg2-root .dr-b7, #pg2-root .dr-b8, #pg2-root .dr-mercury-col, #pg2-root .dr-clip-sway, #pg2-root .dr-safelight-glow {
         animation: none !important;
       }
-      .dr-film-track { transform: translateX(0px); }
-      .dr-knob-rotor { transform: rotate(0deg); }
-      .dr-pilot-led { opacity: 1; }
-      .dr-mercury-col { transform: scaleY(1); }
-      .dr-clip-sway { transform: rotate(0deg); }
-      .dr-safelight-glow { opacity: 0.86; }
-      .dr-b1, .dr-b2, .dr-b3, .dr-b4, .dr-b5, .dr-b6, .dr-b7, .dr-b8 {
+      #pg2-root .dr-film-track { transform: translateX(0px); }
+      #pg2-root .dr-knob-rotor { transform: rotate(0deg); }
+      #pg2-root .dr-pilot-led { opacity: 1; }
+      #pg2-root .dr-mercury-col { transform: scaleY(1); }
+      #pg2-root .dr-clip-sway { transform: rotate(0deg); }
+      #pg2-root .dr-safelight-glow { opacity: 0.86; }
+      #pg2-root .dr-b1, #pg2-root .dr-b2, #pg2-root .dr-b3, #pg2-root .dr-b4, #pg2-root .dr-b5, #pg2-root .dr-b6, #pg2-root .dr-b7, #pg2-root .dr-b8 {
         opacity: 0.56;
         transform: translate(0px, -24px);
       }
@@ -3203,8 +3160,6 @@
     <path d="M598,92 L630,113 L622,124 L590,103 Z" fill="#dfd3bc" fill-opacity="0.86" stroke="#24211d" stroke-opacity="0.32" stroke-width="0.7"/>
 
     <text x="350" y="108.5" class="dr-font-mono" font-size="7.6" letter-spacing="1.3" fill="#6d6258">LIGHTBOX · 5000K</text>
-
-    <circle cx="595" cy="106" r="2.7" class="dr-pilot-led" fill="#c86446"/>
     <text x="560" y="108.5" class="dr-font-mono" font-size="7" letter-spacing="1" fill="#6d6258">GATE</text>
 
     <g transform="translate(350 307)">
@@ -3219,20 +3174,21 @@
     </g>
   </g>
 
+  <circle cx="595" cy="106" r="2.7" class="dr-pilot-led" fill="#c86446"/>
+
   <g id="pg2-zone-film-reel">
 
-    <g filter="url(#pg2-dr-film-shadow)">
-      <g transform="translate(460 198) rotate(-11)">
-        <g class="dr-film-track">
-          <use href="#pg2-dr-frame-neg" x="-795"/>
-          <use href="#pg2-dr-frame-neg" x="-615"/>
-          <use href="#pg2-dr-frame-neg" x="-435"/>
-          <use href="#pg2-dr-frame-neg" x="-255"/>
-          <use href="#pg2-dr-frame-neg" x="-75"/>
-          <use href="#pg2-dr-frame-neg" x="105"/>
-          <use href="#pg2-dr-frame-neg" x="285"/>
-          <use href="#pg2-dr-frame-neg" x="465"/>
-        </g>
+    <g transform="translate(460 198) rotate(-11)">
+      <rect x="-800" y="-46" width="1600" height="104" fill="#2b211a" fill-opacity="0.16"/>
+      <g class="dr-film-track">
+        <use href="#pg2-dr-frame-neg" x="-795"/>
+        <use href="#pg2-dr-frame-neg" x="-615"/>
+        <use href="#pg2-dr-frame-neg" x="-435"/>
+        <use href="#pg2-dr-frame-neg" x="-255"/>
+        <use href="#pg2-dr-frame-neg" x="-75"/>
+        <use href="#pg2-dr-frame-neg" x="105"/>
+        <use href="#pg2-dr-frame-neg" x="285"/>
+        <use href="#pg2-dr-frame-neg" x="465"/>
       </g>
     </g>
 
@@ -3493,7 +3449,7 @@
       <text x="0" y="113" class="dr-font-mono" font-size="8.2" letter-spacing="0.7" fill="#81766b">SONY NEX-5T · E 16-50mm · 135</text>
     </g>
   </g>
-</svg></div></div><div class="post-meta-top"><time class="post-date" datetime="2026-12-20">2026-12-20</time><span class="post-channel">暗房</span></div><div class="post-content"><h2 class="post-title">C-41 彩色负片居家恒温冲洗记录</h2><p class="post-summary">整理 38℃ 水浴条件下的 C-41 显影、漂定、水洗步骤，以及去色罩反相扫描时的基线校正流程。</p><div class="post-tags"><span class="post-tag">#film</span><span class="post-tag">#c41</span><span class="post-tag">#darkroom</span></div></div><span class="post-arrow" aria-hidden="true">→</span></a></article>
+</svg></div></div><div class="post-meta-top"><time class="post-date" datetime="2026-12-20">2026-12-20</time><span class="post-channel">暗房</span></div><div class="post-content"><h2 class="post-title">C-41 彩色负片居家恒温冲洗记录</h2><p class="post-summary">整理 38℃ 水浴条件下的 C-41 显影、漂定、水洗步骤，以及去色罩反相扫描时的基线校正流程。</p></div><span class="post-arrow" aria-hidden="true">→</span></a></article>
       </div>
 
       <p class="empty-state" data-empty-state hidden aria-live="polite">该频道暂无文章。</p>
@@ -3531,6 +3487,6 @@
   </div>
 </div>
 
-<script src="./blog.js?v=15415d9f" defer></script>
+<script src="./blog.js?v=52c08e7e" defer></script>
 </body>
 </html>

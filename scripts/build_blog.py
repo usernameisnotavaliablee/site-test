@@ -58,9 +58,9 @@ DYNAMIC_UI_CHARS = (
     "列表卡片篇返回文章列表目录展开收起回到顶部注释上一篇下一篇约分钟更新全部频道筛选"
     "选择打开关闭静态预渲染本地归档返回首页订阅该频道暂无文章"
     "快捷键忘修置顶核心结论拍摄与冲洗参数相邻段落链接全文读跳到正文"
-    "暂停播放封面动画按领域浏览图形渲染工程拆解文字归档胶片暗房随笔俳句"
+    "按领域浏览图形渲染工程拆解文字归档胶片暗房随笔俳句"
     "显影冲洗调色参数记录备忘浏览全部索引"
-    "“”‘’—…·「」『』《》（）、：；？！，。℃±×÷→←↑↓⌘＋－▶❚"
+    "“”‘’—…·「」『』《》（）、：；？！，。℃±×÷→←↑↓⌘＋－"
 )
 
 CHANNEL_DESCRIPTIONS: Dict[str, Tuple[str, str, str]] = {
@@ -97,7 +97,7 @@ class Post:
 
 
 class VisibleTextExtractor(HTMLParser):
-    """提取 HTML 中的可见文本节点，跳过 script、style、svg 和标题锚点。"""
+    """提取 HTML 中的可见文本节点，跳过 script、style 和 svg。"""
 
     _BLOCK_TAGS = frozenset({
         "br", "p", "div", "li", "tr", "th", "td",
@@ -108,7 +108,6 @@ class VisibleTextExtractor(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self._skip_depth = 0
-        self._anchor_skip_depth = 0
         self.parts: List[str] = []
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
@@ -116,21 +115,12 @@ class VisibleTextExtractor(HTMLParser):
         if low in ("script", "style", "svg"):
             self._skip_depth += 1
             return
-        if self._anchor_skip_depth > 0:
-            if low == "a":
-                self._anchor_skip_depth += 1
-            return
-        if low == "a":
-            classes = (dict(attrs).get("class") or "").split()
-            if "heading-anchor" in classes:
-                self._anchor_skip_depth = 1
-                return
         if self._skip_depth == 0 and low in self._BLOCK_TAGS:
             self.parts.append(" ")
 
     def handle_startendtag(self, tag: str, attrs: list) -> None:
         low = tag.lower()
-        if self._skip_depth == 0 and self._anchor_skip_depth == 0 and low in ("br", "hr"):
+        if self._skip_depth == 0 and low in ("br", "hr"):
             self.parts.append(" ")
 
     def handle_endtag(self, tag: str) -> None:
@@ -138,15 +128,61 @@ class VisibleTextExtractor(HTMLParser):
         if low in ("script", "style", "svg") and self._skip_depth > 0:
             self._skip_depth -= 1
             return
-        if self._anchor_skip_depth > 0:
-            if low == "a":
-                self._anchor_skip_depth -= 1
-            return
         if self._skip_depth == 0 and low in self._BLOCK_TAGS:
             self.parts.append(" ")
 
     def handle_data(self, data: str) -> None:
-        if self._skip_depth == 0 and self._anchor_skip_depth == 0:
+        if self._skip_depth == 0:
+            self.parts.append(data)
+
+    def get_text(self) -> str:
+        return "".join(self.parts)
+
+
+_BOLD_CJK_RANGES: Tuple[Tuple[int, int], ...] = (
+    (0x2E80, 0x2EFF),
+    (0x3000, 0x303F),
+    (0x3400, 0x4DBF),
+    (0x4E00, 0x9FFF),
+    (0xF900, 0xFAFF),
+    (0xFE30, 0xFE4F),
+    (0xFF00, 0xFFEF),
+)
+
+
+def _is_bold_cjk_char(ch: str) -> bool:
+    cp = ord(ch)
+    return any(lo <= cp <= hi for lo, hi in _BOLD_CJK_RANGES)
+
+
+class BoldTextExtractor(HTMLParser):
+    """提取 HTML 中使用粗体衬线字体的文本（strong、b、h3）。"""
+
+    _BOLD_TAGS = frozenset({"strong", "b", "h3"})
+    _SKIP_TAGS = frozenset({"script", "style", "svg", "code", "pre"})
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._bold_depth = 0
+        self._skip_depth = 0
+        self.parts: List[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        low = tag.lower()
+        if low in self._SKIP_TAGS:
+            self._skip_depth += 1
+        elif self._skip_depth == 0 and low in self._BOLD_TAGS:
+            self._bold_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        low = tag.lower()
+        if low in self._SKIP_TAGS and self._skip_depth > 0:
+            self._skip_depth -= 1
+        elif self._skip_depth == 0 and low in self._BOLD_TAGS and self._bold_depth > 0:
+            self._bold_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self._bold_depth > 0 and self._skip_depth == 0:
             self.parts.append(data)
 
     def get_text(self) -> str:
@@ -545,11 +581,7 @@ class MarkdownRenderer:
                 if level in (2, 3):
                     self.toc.append((level, hid, plain_title))
                 inner = self._render_inline(raw_title)
-                out.append(
-                    f'<h{level} id="{hid}">'
-                    f'<a class="heading-anchor" href="#{hid}" aria-label="段落链接">#</a>'
-                    f"{inner}</h{level}>"
-                )
+                out.append(f'<h{level} id="{hid}">{inner}</h{level}>')
                 i += 1
                 continue
 
@@ -765,12 +797,14 @@ def _scope_css_block(css_text: str, root_id: str, id_map: Dict[str, str], kf_map
                     depth -= 1
                 j += 1
             inner = src[brace + 1:j - 1]
-            if prelude.startswith("@keyframes"):
-                out.append(f"{prelude} {{{inner}}}")
-            elif prelude.startswith("@media") or prelude.startswith("@supports"):
-                out.append(f"{prelude} {{{scope_rules(inner)}}}")
+            leading_m = re.match(r"^((?:\x00CSSCOM\d+\x00|\s)*)([\s\S]*)$", prelude)
+            lead_com, core_prelude = leading_m.group(1), leading_m.group(2).strip()
+            if core_prelude.startswith("@keyframes"):
+                out.append(f"{lead_com}{core_prelude} {{{inner}}}")
+            elif core_prelude.startswith("@media") or core_prelude.startswith("@supports"):
+                out.append(f"{lead_com}{core_prelude} {{{scope_rules(inner)}}}")
             else:
-                out.append(f"{prefix_selectors(prelude)} {{{inner}}}")
+                out.append(f"{lead_com}{prefix_selectors(core_prelude)} {{{inner}}}")
             i = j
         return "".join(out)
 
@@ -1038,10 +1072,22 @@ def load_posts() -> List[Post]:
 
 
 def render_template(template: str, replacements: Dict[str, str]) -> str:
+    def replace_empty_line(m: re.Match[str]) -> str:
+        key = m.group(1)
+        if key in replacements and replacements[key] == "":
+            return ""
+        return m.group(0)
+
+    rendered = re.sub(
+        r"^[ \t]*\{\{([A-Z0-9_]+)\}\}[ \t]*\r?\n",
+        replace_empty_line,
+        template,
+        flags=re.MULTILINE,
+    )
     return re.sub(
         r"\{\{([A-Z0-9_]+)\}\}",
         lambda m: replacements.get(m.group(1), m.group(0)),
-        template,
+        rendered,
     )
 
 
@@ -1053,20 +1099,13 @@ def build_toc_list(toc: List[Tuple[int, str, str]]) -> str:
     return f'<ul class="toc-list">{"".join(items)}</ul>'
 
 
-def build_cover_markup(post: Post, prefix: str, scope_prefix: str, show_toggle: bool = False, host_id: str = "") -> str:
+def build_cover_markup(post: Post, prefix: str, scope_prefix: str) -> str:
     if post.cover_image:
         cleaned = sanitize_url(post.cover_image)
         src = cleaned if cleaned.startswith(("http://", "https://", "/")) else f"{prefix}{cleaned}"
         return f'<img src="{esc(src)}" alt="{esc(post.title)}" loading="lazy">'
     scoped_svg = scope_svg_ids(post.cover_svg, scope_prefix)
-    id_attr = f' id="{esc(host_id)}"' if host_id else ""
-    toggle = ""
-    if show_toggle:
-        toggle = (
-            '<button class="poster-toggle" type="button" data-poster-toggle '
-            'aria-pressed="false" aria-label="暂停封面动画">❚❚ 暂停</button>'
-        )
-    return f'<div class="poster-host"{id_attr} data-poster-host>{scoped_svg}{toggle}</div>'
+    return f'<div class="poster-host" data-poster-host>{scoped_svg}</div>'
 
 
 def build_channel_band(counts: Dict[str, int]) -> str:
@@ -1111,14 +1150,7 @@ def build_index_page(posts: List[Post], template: str, asset_ver: str) -> str:
     featured_post = next((p for p in posts if p.featured), posts[0] if posts else None)
     featured_html = ""
     if featured_post:
-        cover = build_cover_markup(featured_post, "../", "pf-", show_toggle=False, host_id="pf-host")
-        featured_toggle = ""
-        if not featured_post.cover_image:
-            featured_toggle = (
-                '<button class="poster-toggle poster-toggle-featured" type="button" '
-                'data-poster-toggle data-poster-target="pf-host" '
-                'aria-pressed="false" aria-label="暂停封面动画">❚❚ 暂停</button>'
-            )
+        cover = build_cover_markup(featured_post, "../", "pf-")
         featured_html = (
             '<section class="featured-section reveal reveal-delay-1" data-featured-section aria-label="置顶文章">'
             f'<a class="featured-card" href="./{esc(featured_post.slug)}/">'
@@ -1140,7 +1172,6 @@ def build_index_page(posts: List[Post], template: str, asset_ver: str) -> str:
             '</div>'
             '</div>'
             '</a>'
-            f'{featured_toggle}'
             '</section>'
         )
 
@@ -1164,9 +1195,7 @@ def build_index_page(posts: List[Post], template: str, asset_ver: str) -> str:
 
     entries_html: List[str] = []
     for idx, p in enumerate(posts):
-        tags_html = "".join(f'<span class="post-tag">#{esc(t)}</span>' for t in p.tags[:4])
-        tags_block = f'<div class="post-tags">{tags_html}</div>' if tags_html else ""
-        cover = build_cover_markup(p, "../", f"pg{idx}-", show_toggle=False)
+        cover = build_cover_markup(p, "../", f"pg{idx}-")
         entries_html.append(
             f'<article class="post-item" data-channel="{esc(p.channel)}">'
             f'<a class="post-link" href="./{esc(p.slug)}/">'
@@ -1178,7 +1207,6 @@ def build_index_page(posts: List[Post], template: str, asset_ver: str) -> str:
             '<div class="post-content">'
             f'<h2 class="post-title">{esc(p.title)}</h2>'
             f'<p class="post-summary">{esc(p.summary)}</p>'
-            f'{tags_block}'
             '</div>'
             '<span class="post-arrow" aria-hidden="true">→</span>'
             '</a>'
@@ -1210,10 +1238,6 @@ def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[P
             f'<span class="meta-date">修订于 {esc(post.updated)}</span>'
         )
     lead_html = f'<p class="post-lead">{esc(post.summary)}</p>' if post.summary else ""
-    tags_html = ""
-    if post.tags:
-        chips = "".join(f'<span class="tag-chip">#{esc(t)}</span>' for t in post.tags)
-        tags_html = f'<div class="post-header-tags">{chips}</div>'
 
     meta_bar_html = ""
     if post.photo_meta:
@@ -1249,15 +1273,15 @@ def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[P
     pn_left = '<div class="pn-spacer"></div>'
     if prev_post:
         pn_left = (
-            f'<a class="pn-card" href="../{esc(prev_post.slug)}/">'
-            '<span class="pn-label">← 上一篇</span>'
+            f'<a class="pn-card" href="../{esc(prev_post.slug)}/" aria-label="上一篇：{esc(prev_post.title)}">'
+            '<span class="pn-label" aria-hidden="true">←</span>'
             f'<span class="pn-title">{esc(prev_post.title)}</span></a>'
         )
     pn_right = '<div class="pn-spacer"></div>'
     if next_post:
         pn_right = (
-            f'<a class="pn-card pn-card-next" href="../{esc(next_post.slug)}/">'
-            '<span class="pn-label">下一篇 →</span>'
+            f'<a class="pn-card pn-card-next" href="../{esc(next_post.slug)}/" aria-label="下一篇：{esc(next_post.title)}">'
+            '<span class="pn-label" aria-hidden="true">→</span>'
             f'<span class="pn-title">{esc(next_post.title)}</span></a>'
         )
     prev_next_html = f'<nav class="prev-next" aria-label="相邻文章">{pn_left}{pn_right}</nav>' if (prev_post or next_post) else ""
@@ -1274,8 +1298,7 @@ def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[P
             "UPDATED_HTML": updated_html,
             "READ_MIN": str(post.read_min),
             "LEAD_HTML": lead_html,
-            "TAGS_HTML": tags_html,
-            "COVER_SVG": build_cover_markup(post, "../../", "ph-", show_toggle=True),
+            "COVER_SVG": build_cover_markup(post, "../../", "ph-"),
             "META_BAR_HTML": meta_bar_html,
             "TOC_DESKTOP_HTML": toc_desktop,
             "TOC_MOBILE_HTML": toc_mobile,
@@ -1372,27 +1395,35 @@ def subset_fonts(html_docs: List[str]) -> None:
 
     chars = {chr(cp) for cp in range(0x20, 0x7F)}
     chars.update(DYNAMIC_UI_CHARS)
+    bold_chars: set[str] = set()
     for doc in html_docs:
         chars.update(strip_html(doc))
+        bold_extractor = BoldTextExtractor()
+        bold_extractor.feed(doc)
+        bold_chars.update(ch for ch in bold_extractor.get_text() if _is_bold_cjk_char(ch))
     charset_text = "".join(sorted(ch for ch in chars if ord(ch) >= 0x20))
+    if not bold_chars:
+        bold_chars.add("一")
+    bold_charset_text = "".join(sorted(bold_chars))
 
     FONTS_WEB_DIR.mkdir(parents=True, exist_ok=True)
     jobs = [
-        ("A-full.ttf", "anthropic-serif-regular.woff2"),
-        ("A-bold.ttf", "anthropic-serif-bold.woff2"),
+        ("A-full.ttf", "anthropic-serif-regular.woff2", charset_text),
+        ("A-bold.ttf", "anthropic-serif-bold.woff2", bold_charset_text),
     ]
 
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as tf:
-        tf.write(charset_text)
-        text_file = tf.name
-
+    temp_files: List[str] = []
     try:
-        for src_name, out_name in jobs:
+        for src_name, out_name, target_charset in jobs:
             src_path = FONTS_SOURCE_DIR / src_name
             out_path = FONTS_WEB_DIR / out_name
             if not src_path.exists():
                 print(f"错误：缺少源文件 {src_path}", file=sys.stderr)
                 sys.exit(1)
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as tf:
+                tf.write(target_charset)
+                text_file = tf.name
+            temp_files.append(text_file)
             cmd = [
                 tool,
                 str(src_path),
@@ -1406,10 +1437,11 @@ def subset_fonts(html_docs: List[str]) -> None:
                 print(f"字体子集化失败：{src_name}\n{res.stderr}", file=sys.stderr)
                 sys.exit(1)
             kb = out_path.stat().st_size / 1024.0
-            print(f"font  {out_name}: {kb:.1f} KB ({len(charset_text)} chars)")
+            print(f"font  {out_name}: {kb:.1f} KB ({len(target_charset)} chars)")
     finally:
-        if os.path.exists(text_file):
-            os.remove(text_file)
+        for text_file in temp_files:
+            if os.path.exists(text_file):
+                os.remove(text_file)
 
 
 def clean_old_post_dirs(active_slugs: set[str]) -> None:
