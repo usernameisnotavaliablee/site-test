@@ -35,12 +35,13 @@
   autograph.setAttribute('stroke-dasharray', '1 1');
   signature.append(autograph);
   const plate = $('.plate');
-  $('.proof').append(plate.cloneNode(true));
+  $('.proof')?.append(plate.cloneNode(true));
   const showPrint = makePrint(print, REDUCED);
   const showFilm = makeFilm(film.querySelector('.film'), REDUCED);
 
   const image = $('.ascii canvas');
   function cover() {
+    if (!image) return;
     ascii.draw(performance.now(), 1, true);
     const source = $('#code');
     // 裁掉窄屏终端上下的空白，保留字符所在的画面。
