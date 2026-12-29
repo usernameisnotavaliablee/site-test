@@ -15,8 +15,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from email.utils import format_datetime
+from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -29,7 +28,6 @@ POSTERS_DIR = BLOG_DIR / "posters"
 FONTS_SOURCE_DIR = ROOT / "fonts" / "source"
 FONTS_WEB_DIR = ROOT / "fonts" / "web"
 
-SITE_BASE_URL = "https://hzyyyyy.local"
 BLOG_TITLE = "hzyyyyy — Blog"
 BLOG_DESC = "记录图形渲染、工程拆解、暗房冲洗参数与零散短文。"
 
@@ -55,10 +53,10 @@ CHANNEL_DEFAULT_MOTIF: Dict[str, str] = {
 }
 
 DYNAMIC_UI_CHARS = (
-    "浅色深色切换为主题搜索文章已复制链接复制失败无匹配结果暂无可检索文章正在载入索引"
-    "列表卡片篇返回文章列表目录展开收起回到顶部注释上一篇下一篇约分钟更新全部频道筛选"
-    "选择打开关闭静态预渲染本地归档返回首页订阅该频道暂无文章"
-    "快捷键忘修置顶核心结论拍摄与冲洗参数相邻段落链接全文读跳到正文"
+    "浅色深色切换为主题搜索文章已复制复制失败无匹配结果暂无可检索文章正在载入索引"
+    "列表卡片篇返回文章列表目录展开收起注释上一篇下一篇约分钟更新全部频道筛选"
+    "选择打开关闭返回首页该频道暂无文章"
+    "置顶拍摄与冲洗参数相邻段落链接跳到正文"
     "按领域浏览图形渲染工程拆解文字归档胶片暗房随笔俳句"
     "显影冲洗调色参数记录备忘浏览全部索引"
     "“”‘’—…·「」『』《》（）、：；？！，。℃±×÷→←↑↓⌘＋－"
@@ -80,7 +78,7 @@ class Post:
     updated: str
     channel: str
     summary: str
-    tldr: str
+    illustration: str
     tags: List[str]
     featured: bool
     draft: bool
@@ -157,9 +155,9 @@ def _is_bold_cjk_char(ch: str) -> bool:
 
 
 class BoldTextExtractor(HTMLParser):
-    """提取 HTML 中使用粗体衬线字体的文本（strong、b、h3）。"""
+    """提取 HTML 中使用粗体衬线字体的文本（strong、b、h2、h3）。"""
 
-    _BOLD_TAGS = frozenset({"strong", "b", "h3"})
+    _BOLD_TAGS = frozenset({"strong", "b", "h2", "h3"})
     _SKIP_TAGS = frozenset({"script", "style", "svg", "code", "pre"})
 
     def __init__(self) -> None:
@@ -370,6 +368,28 @@ def highlight_code(code: str, lang: str) -> str:
     return "".join(out)
 
 
+def inline_code(code: str) -> str:
+    """按标识符、函数调用、常量和数字着色。分词后统一转义。"""
+    tokens = re.finditer(r"[a-zA-Z_$][\w$]*|\d+(?:\.\d*)?(?:[eE][+-]?\d+)?", code)
+    parts = []
+    start = 0
+    for token in tokens:
+        word = token.group()
+        if word[0].isdigit():
+            kind = "num"
+        elif re.match(r"\s*\(", code[token.end():]):
+            kind = "fn"
+        elif word.isupper():
+            kind = "kw"
+        else:
+            kind = "id"
+        parts.append(html.escape(code[start:token.start()]))
+        parts.append(f'<span class="tok-{kind}">{html.escape(word)}</span>')
+        start = token.end()
+    parts.append(html.escape(code[start:]))
+    return '<code class="inline-code">' + "".join(parts) + "</code>"
+
+
 # ---- Markdown 渲染器 ----
 class MarkdownRenderer:
     def __init__(self) -> None:
@@ -458,7 +478,7 @@ class MarkdownRenderer:
         # 保护行内代码
         work = re.sub(
             r"`([^`]+)`",
-            lambda m: stash(f"<code>{html.escape(m.group(1))}</code>"),
+            lambda m: stash(inline_code(m.group(1))),
             text,
         )
         # 保护脚注引用
@@ -471,8 +491,9 @@ class MarkdownRenderer:
                 self._fn_index[key] = len(self._fn_order)
             num = self._fn_index[key]
             return stash(
-                f'<sup class="fn-sup" id="fnref-{num}">'
-                f'<a class="fn-ref" href="#fn-{num}" aria-label="注释 {num}">[{num}]</a>'
+                '<sup class="fn-sup">'
+                f'<button type="button" class="fn-ref" aria-label="注释 {num}" '
+                f'aria-expanded="false" aria-describedby="fn-{num}">[{num}]</button>'
                 f'</sup>'
             )
 
@@ -680,18 +701,11 @@ class MarkdownRenderer:
         return "\n".join(out)
 
     def _render_footnotes(self) -> str:
-        items: List[str] = []
+        notes = []
         for num, key in enumerate(self._fn_order, start=1):
-            content = self._render_inline(self._fn_defs[key])
-            items.append(
-                f'<li id="fn-{num}"><p>{content}</p>'
-                f'<a class="fn-back" href="#fnref-{num}" aria-label="返回正文">↩</a></li>'
-            )
-        return (
-            '<section class="footnotes" aria-label="注释">'
-            '<h2 class="footnotes-title">注释</h2>'
-            f"<ol>{''.join(items)}</ol></section>"
-        )
+            body = self._render_inline(self._fn_defs[key])
+            notes.append(f'<div id="fn-{num}" class="fn-popover" role="tooltip" hidden>{body}</div>')
+        return "\n".join(notes)
 
 
 # ---- SVG 作用域隔离与兜底封面生成 ----
@@ -1060,7 +1074,9 @@ def load_posts() -> List[Post]:
         date_str = str(meta.get("date", "2026-01-01")).strip()
         updated = str(meta.get("updated", "")).strip()
         summary = str(meta.get("summary", "")).strip()
-        tldr = str(meta.get("tldr", "")).strip()
+        illustration = str(meta.get("illustration", "")).strip()
+        if illustration and not re.fullmatch(r"[a-z0-9-]+", illustration):
+            raise ValueError(f"非法 illustration 名称: {illustration!r} ({md_path.name})")
         raw_tags = meta.get("tags", [])
         tags = [str(t).strip() for t in raw_tags] if isinstance(raw_tags, list) else []
         featured = bool(meta.get("featured", False))
@@ -1098,7 +1114,7 @@ def load_posts() -> List[Post]:
                 updated=updated,
                 channel=channel,
                 summary=summary,
-                tldr=tldr,
+                illustration=illustration,
                 tags=tags,
                 featured=featured,
                 draft=False,
@@ -1137,6 +1153,31 @@ def render_template(template: str, replacements: Dict[str, str]) -> str:
         r"\{\{([A-Z0-9_]+)\}\}",
         lambda m: replacements.get(m.group(1), m.group(0)),
         rendered,
+    )
+
+
+def footer_signature() -> str:
+    """从首页取回笔迹与字母分段，保证页脚和开场共用同一份字形。"""
+    home = (ROOT / "index.html").read_text(encoding="utf-8")
+
+    def constant(name: str):
+        match = re.search(rf"^const {name}\s*=\s*(.+?);", home, re.MULTILINE)
+        if not match:
+            raise ValueError(f"首页缺少签名数据 {name}")
+        return json.loads(match.group(1))
+
+    data = constant("DATA")
+    letters = constant("LETTER_OF_PATH")
+    if not letters or len(data["paths"]) != len(letters) or letters[0] == letters[-1]:
+        raise ValueError("首页的签名路径和字母分段不匹配")
+    last_start = letters.index(letters[-1])
+    view_box = " ".join(map(str, data["box"]))
+    paths = "\n    ".join(f'<path d="{esc(d)}"/>' for d in data["paths"])
+    return (
+        f'<svg class="footer-signature" role="img" aria-label="hzyyyyy" '
+        f'viewBox="{view_box}" data-last-stroke="{last_start}" '
+        f'fill="none" stroke="currentColor" stroke-width="54" stroke-linecap="round" '
+        f'stroke-linejoin="round">\n    {paths}\n  </svg>'
     )
 
 
@@ -1182,13 +1223,7 @@ def build_channel_band(counts: Dict[str, int]) -> str:
     return (
         '<section class="editorial-band" aria-label="按领域浏览">'
         '<div class="editorial-band-inner">'
-        '<div class="band-head">'
-        '<div>'
-        '<div class="band-eyebrow">Index by discipline</div>'
         '<h2 class="band-title">按领域浏览</h2>'
-        '</div>'
-        '<p class="band-note">点击卡片跳转筛选</p>'
-        '</div>'
         f'<div class="{grid_cls}">{"".join(cards)}</div>'
         '</div>'
         '</section>'
@@ -1210,20 +1245,15 @@ def build_index_page(
             f'<a class="featured-card" href="./{esc(featured_post.slug)}/">'
             f'<div class="featured-cover">{cover}</div>'
             '<div class="featured-body">'
-            '<div>'
             '<div class="entry-meta-line">'
-            '<span class="meta-badge">Featured</span>'
             f'<span class="channel-tag">{esc(CHANNELS[featured_post.channel])}</span>'
             '<span class="meta-dot" aria-hidden="true">·</span>'
             f'<time class="meta-date" datetime="{esc(featured_post.date)}">{esc(featured_post.date)}</time>'
+            '<span class="meta-dot" aria-hidden="true">·</span>'
+            f'<span class="meta-date">约 {featured_post.read_min} 分钟</span>'
             '</div>'
             f'<h2 class="featured-title">{esc(featured_post.title)}</h2>'
             f'<p class="featured-summary">{esc(featured_post.summary)}</p>'
-            '</div>'
-            '<div class="featured-foot">'
-            f'<span class="meta-date">约 {featured_post.read_min} 分钟阅读</span>'
-            '<span class="read-cta">阅读全文 <span class="read-cta-arrow" aria-hidden="true">→</span></span>'
-            '</div>'
             '</div>'
             '</a>'
             '</section>'
@@ -1320,15 +1350,22 @@ def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[P
             '</details>'
         )
 
-    tldr_html = ""
-    if post.tldr:
-        tldr_inner = MarkdownRenderer()._render_inline(post.tldr)
-        tldr_html = (
-            '<aside class="tldr-box" aria-label="核心结论">'
-            '<div class="tldr-label">摘要</div>'
-            f'<p class="tldr-text">{tldr_inner}</p>'
-            '</aside>'
+    illustration_html = ""
+    illustration_script = ""
+    cover_html = ""
+    if post.illustration:
+        # 文章题图单独加载。列表卡片继续使用横向封面。
+        name = post.illustration
+        icon = (TEMPLATES_DIR / "illustrations" / f"{name}.svg").read_text(encoding="utf-8")
+        version = hashlib.sha256((BLOG_DIR / f"{name}.js").read_bytes()).hexdigest()[:8]
+        illustration_html = (
+            '<button class="post-illustration" type="button" aria-label="播放题图动画" disabled>'
+            f'{icon.strip()}</button>'
         )
+        illustration_script = f'<script src="../{name}.js?v={version}" defer></script>'
+    else:
+        cover = build_cover_markup(post, "../../", "ph-")
+        cover_html = f'<div class="post-hero-cover reveal reveal-delay-1">{cover}</div>'
 
     pn_left = '<div class="pn-spacer"></div>'
     if prev_post:
@@ -1358,11 +1395,13 @@ def build_post_page(post: Post, prev_post: Optional[Post], next_post: Optional[P
             "UPDATED_HTML": updated_html,
             "READ_MIN": str(post.read_min),
             "LEAD_HTML": lead_html,
-            "COVER_SVG": build_cover_markup(post, "../../", "ph-"),
+            "HERO_CLASS": " has-illustration" if post.illustration else "",
+            "ILLUSTRATION_HTML": illustration_html,
+            "ILLUSTRATION_SCRIPT": illustration_script,
+            "POST_COVER_HTML": cover_html,
             "META_BAR_HTML": meta_bar_html,
             "TOC_DESKTOP_HTML": toc_desktop,
             "TOC_MOBILE_HTML": toc_mobile,
-            "TLDR_HTML": tldr_html,
             "ARTICLE_HTML": post.body_html,
             "PREV_NEXT_HTML": prev_next_html,
         },
@@ -1385,39 +1424,6 @@ def build_search_index(posts: List[Post]) -> str:
         for p in posts
     ]
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-
-
-def build_rss(posts: List[Post]) -> str:
-    now_rfc = format_datetime(datetime.now(timezone.utc))
-    items: List[str] = []
-    for p in posts:
-        try:
-            dt = datetime.strptime(p.date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-            pub_date = format_datetime(dt)
-        except ValueError:
-            pub_date = now_rfc
-        link = f"{SITE_BASE_URL}/blog/{p.slug}/"
-        items.append(
-            "    <item>\n"
-            f"      <title>{esc(p.title)}</title>\n"
-            f"      <link>{esc(link)}</link>\n"
-            f"      <guid>{esc(link)}</guid>\n"
-            f"      <pubDate>{pub_date}</pubDate>\n"
-            f"      <description>{esc(p.summary)}</description>\n"
-            "    </item>"
-        )
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<rss version="2.0">\n'
-        "  <channel>\n"
-        f"    <title>{esc(BLOG_TITLE)}</title>\n"
-        f"    <link>{esc(SITE_BASE_URL)}/blog/</link>\n"
-        f"    <description>{esc(BLOG_DESC)}</description>\n"
-        f"    <lastBuildDate>{now_rfc}</lastBuildDate>\n"
-        "    <language>zh-CN</language>\n"
-        + "\n".join(items)
-        + "\n  </channel>\n</rss>\n"
-    )
 
 
 def find_pyftsubset() -> Optional[str]:
@@ -1531,8 +1537,12 @@ def main() -> None:
     args = parser.parse_args()
 
     posts = load_posts()
+    signature = footer_signature()
     index_tpl = (TEMPLATES_DIR / "blog-index.html").read_text(encoding="utf-8")
     post_tpl = (TEMPLATES_DIR / "blog-post.html").read_text(encoding="utf-8")
+
+    index_tpl = index_tpl.replace("{{FOOTER_SIGNATURE}}", signature)
+    post_tpl = post_tpl.replace("{{FOOTER_SIGNATURE}}", signature)
 
     h = hashlib.sha256()
     for asset_name in ("blog.css", "blog.js"):
@@ -1571,8 +1581,7 @@ def main() -> None:
         generated_docs.append(page_html)
 
     (ROOT / "search.json").write_text(build_search_index(posts), encoding="utf-8")
-    (ROOT / "rss.xml").write_text(build_rss(posts), encoding="utf-8")
-    print(f"build {len(posts)} posts -> blog/, search.json, rss.xml")
+    print(f"build {len(posts)} posts -> blog/, search.json")
 
     if not args.skip_fonts:
         subset_fonts(generated_docs)

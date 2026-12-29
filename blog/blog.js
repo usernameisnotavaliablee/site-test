@@ -6,6 +6,13 @@
   const root = document.documentElement;
   const searchUrl = root.dataset.searchUrl || '../search.json';
 
+  // file: 预览时，目录链接也要能直接打开对应的静态 HTML。
+  if (location.protocol === 'file:') {
+    document.querySelectorAll('a[href^="."][href$="/"]').forEach(link => {
+      link.href += 'index.html';
+    });
+  }
+
   // ---- 主题切换（浅色 / 深色） ----
   const themeBtn = document.querySelector('[data-theme-toggle]');
   const sunIcon = '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
@@ -14,9 +21,9 @@
   const syncThemeBtn = () => {
     if (!themeBtn) return;
     const isDark = root.dataset.theme === 'dark';
-    themeBtn.innerHTML = `${isDark ? sunIcon : moonIcon}<span class="nav-btn-label">${isDark ? '浅色' : '深色'}</span>`;
+    themeBtn.innerHTML = isDark ? sunIcon : moonIcon;
     themeBtn.setAttribute('aria-label', isDark ? '切换为浅色主题' : '切换为深色主题');
-    themeBtn.setAttribute('title', isDark ? '切换为浅色主题（快捷键 t）' : '切换为深色主题（快捷键 t）');
+    themeBtn.setAttribute('aria-keyshortcuts', 'T');
   };
 
   const toggleTheme = () => {
@@ -82,6 +89,39 @@
     const visibleCountEl = document.querySelector('[data-visible-count]');
     const emptyEl = document.querySelector('[data-empty-state]');
     const viewBtns = Array.from(document.querySelectorAll('[data-view-btn]'));
+
+    // 外层不移动，避免浮动卡片改变指针的坐标基准。
+    if (featured) {
+      const card = featured.querySelector('.featured-card');
+      const canFollow = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+      let frame = 0;
+      let x = 0;
+      let y = 0;
+      const reset = () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        card.style.removeProperty('--follow-x');
+        card.style.removeProperty('--follow-y');
+      };
+      featured.addEventListener('pointermove', event => {
+        if (!canFollow.matches || event.pointerType === 'touch') return;
+        x = event.clientX;
+        y = event.clientY;
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const bounds = featured.getBoundingClientRect();
+          if (!bounds.width || !bounds.height) return;
+          const localX = Math.max(-1, Math.min(1, 2 * (x - bounds.left) / bounds.width - 1));
+          const localY = Math.max(-1, Math.min(1, 2 * (y - bounds.top) / bounds.height - 1));
+          card.style.setProperty('--follow-x', (localX * 1.1).toFixed(2) + 'px');
+          card.style.setProperty('--follow-y', (localY * 0.55).toFixed(2) + 'px');
+        });
+      });
+      featured.addEventListener('pointerleave', reset);
+      featured.addEventListener('pointercancel', reset);
+      canFollow.addEventListener('change', reset);
+    }
 
     const applyView = view => {
       const safeView = view === 'grid' ? 'grid' : 'list';
@@ -354,146 +394,169 @@
     });
   });
 
-  // ---- 复制文章链接与回到顶部 ----
-  document.querySelectorAll('[data-copy-link]').forEach(copyLinkBtn => {
-    const label = copyLinkBtn.querySelector('span') || copyLinkBtn;
-    const origin = label.textContent;
-    let timer = null;
-    copyLinkBtn.addEventListener('click', async () => {
-      clearTimeout(timer);
-      try {
-        await writeClipboard(location.href.split('#')[0]);
-        label.textContent = '已复制链接';
-      } catch (_) {
-        label.textContent = '复制失败';
-      }
-      timer = setTimeout(() => { label.textContent = origin; }, 1600);
-    });
-  });
-
-  document.querySelectorAll('[data-back-top]').forEach(backTopBtn => {
-    backTopBtn.addEventListener('click', () => {
-      if (location.hash) {
-        history.replaceState(null, '', location.pathname + location.search);
-      }
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-    });
-  });
-
-  // ---- 脚注内联气泡预览 ----
-  const fnRefs = Array.from(document.querySelectorAll('a.fn-ref'));
+  // 脚注只在引用处展示，不跳转到文末。
+  const fnRefs = document.querySelectorAll('.fn-ref');
   let closeFnPop = () => {};
-  if (fnRefs.length > 0) {
-    const pop = document.createElement('div');
-    pop.className = 'fn-popover';
-    pop.id = 'fn-popover-active';
-    pop.setAttribute('role', 'tooltip');
-    document.body.appendChild(pop);
-
-    let activeRef = null;
-    let hideTimer = null;
+  if (fnRefs.length) {
+    let active = null;
+    let hideTimer;
     let openScrollY = 0;
-
-    const closePop = () => {
-      if (activeRef) activeRef.removeAttribute('aria-describedby');
-      pop.classList.remove('is-open');
-      activeRef = null;
+    const cancelHide = () => clearTimeout(hideTimer);
+    const hideSoon = () => {
+      cancelHide();
+      hideTimer = setTimeout(closeFnPop, 160);
     };
-    closeFnPop = closePop;
-
-    const canHover = () => window.matchMedia('(hover: hover)').matches;
-
-    const showPop = ref => {
-      clearTimeout(hideTimer);
-      if (activeRef && activeRef !== ref) activeRef.removeAttribute('aria-describedby');
-      const targetId = ref.getAttribute('href')?.replace(/^#/, '');
-      if (!targetId) return;
-      const fnItem = document.getElementById(targetId);
-      if (!fnItem) return;
-
-      // 先读锚点与顶栏几何（视口 px），再写气泡 DOM，最后读气泡尺寸
-      const r = ref.getBoundingClientRect();
-      const headerBottom = (siteHeader?.offsetHeight || 64) + 12;
-      const clone = fnItem.cloneNode(true);
-      clone.querySelectorAll('.fn-back').forEach(el => el.remove());
-      pop.innerHTML = `<div class="fn-popover-head">注释 ${ref.textContent}</div><div>${clone.innerHTML}</div>`;
-      pop.classList.add('is-open');
-      activeRef = ref;
-      openScrollY = window.scrollY;
-      ref.setAttribute('aria-describedby', pop.id);
-
-      const pr = pop.getBoundingClientRect();
-      const left = Math.max(12, Math.min(r.left - pr.width / 2 + r.width / 2, window.innerWidth - pr.width - 12));
-      const aboveTop = r.top - pr.height - 10;
-      const rawTop = aboveTop <= headerBottom ? r.bottom + 10 : aboveTop;
-      const maxTop = window.innerHeight - pr.height - 12;
-      const top = Math.max(headerBottom, Math.min(Math.max(headerBottom, maxTop), rawTop));
-      pop.style.left = `${Math.round(left)}px`;
-      pop.style.top = `${Math.round(top)}px`;
+    closeFnPop = () => {
+      cancelHide();
+      if (!active) return;
+      active.pop.hidden = true;
+      active.ref.setAttribute('aria-expanded', 'false');
+      active = null;
     };
 
-    const openBeforeTap = new WeakSet();
-    const hadPointerDown = new WeakSet();
+    function show(ref, pop) {
+      cancelHide();
+      if (active?.ref === ref) return;
+      closeFnPop();
+      const anchor = ref.getBoundingClientRect();
+      const topBound = (siteHeader?.getBoundingClientRect().bottom || 0) + 10;
+      const roomAbove = anchor.top - topBound - 8;
+      const roomBelow = innerHeight - anchor.bottom - 20;
+      pop.style.maxHeight = Math.max(60, roomAbove, roomBelow) + 'px';
+      pop.hidden = false;
+      const { width, height } = pop.getBoundingClientRect();
+      const left = anchor.left + (anchor.width - width) / 2;
+      const above = roomAbove >= height || roomAbove > roomBelow;
+      const top = above ? anchor.top - height - 8 : anchor.bottom + 8;
+      pop.style.left = Math.max(12, Math.min(left, root.clientWidth - width - 12)) + 'px';
+      pop.style.top = Math.max(topBound, top) + 'px';
+      pop.scrollTop = 0;
+      ref.setAttribute('aria-expanded', 'true');
+      active = { ref, pop };
+      openScrollY = scrollY;
+    }
 
     fnRefs.forEach(ref => {
-      ref.addEventListener('pointerdown', () => {
-        hadPointerDown.add(ref);
-        if (activeRef === ref) openBeforeTap.add(ref);
-        else openBeforeTap.delete(ref);
+      const pop = document.getElementById(ref.getAttribute('aria-describedby'));
+      if (!pop) return;
+      ref.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') show(ref, pop);
       });
-      ref.addEventListener('pointercancel', () => {
-        hadPointerDown.delete(ref);
-        openBeforeTap.delete(ref);
-      });
-      ref.addEventListener('mouseenter', () => {
-        if (canHover() && window.innerWidth >= 860) showPop(ref);
-      });
-      ref.addEventListener('mouseleave', () => {
-        hadPointerDown.delete(ref);
-        openBeforeTap.delete(ref);
-        if (canHover() && window.innerWidth >= 860) hideTimer = setTimeout(closePop, 180);
+      ref.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse' && active?.ref === ref) hideSoon();
       });
       ref.addEventListener('focus', () => {
-        if (ref.matches(':focus-visible')) showPop(ref);
+        if (ref.matches(':focus-visible')) show(ref, pop);
       });
       ref.addEventListener('blur', () => {
-        hadPointerDown.delete(ref);
-        openBeforeTap.delete(ref);
-        hideTimer = setTimeout(closePop, 160);
+        if (active?.ref === ref) hideSoon();
       });
-      ref.addEventListener('click', e => {
-        const wasOpenBeforeTap = hadPointerDown.has(ref)
-          ? openBeforeTap.has(ref)
-          : activeRef === ref;
-        hadPointerDown.delete(ref);
-        openBeforeTap.delete(ref);
-        const isKeyboardClick = e.detail === 0;
-        if ((!canHover() || window.innerWidth < 860) && !wasOpenBeforeTap && !isKeyboardClick) {
-          e.preventDefault();
-          showPop(ref);
-          return;
-        }
-        closePop();
+      ref.addEventListener('click', () => {
+        if (active?.ref === ref) closeFnPop();
+        else show(ref, pop);
       });
     });
-
-    pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
-    pop.addEventListener('mouseleave', () => { hideTimer = setTimeout(closePop, 160); });
-    document.addEventListener('click', e => {
-      if (activeRef && !pop.contains(e.target) && !activeRef.contains(e.target)) closePop();
+    document.querySelectorAll('.fn-popover').forEach(pop => {
+      pop.addEventListener('pointerenter', cancelHide);
+      pop.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse') hideSoon();
+      });
+      pop.addEventListener('focusin', cancelHide);
+      pop.addEventListener('focusout', hideSoon);
+    });
+    document.addEventListener('pointerdown', event => {
+      if (active && !active.pop.contains(event.target) && !active.ref.contains(event.target)) closeFnPop();
     });
     window.addEventListener('scroll', () => {
-      if (activeRef && Math.abs(window.scrollY - openScrollY) > 20) closePop();
+      if (active && Math.abs(scrollY - openScrollY) > 12) closeFnPop();
     }, { passive: true });
-    window.addEventListener('resize', () => {
-      if (activeRef) closePop();
-    }, { passive: true });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && activeRef && !document.querySelector('[data-search-backdrop].is-open')) {
-        closePop();
-      }
+    window.addEventListener('resize', closeFnPop);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeFnPop();
     });
+  }
+
+  // 署名在首次滚到页脚时写一次。完整路径是无 JS 和减少动态效果时的静态帧。
+  const signature = document.querySelector('.footer-signature');
+  if (signature && 'IntersectionObserver' in window) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const strokes = [...signature.querySelectorAll('path')];
+    if (!reduced.matches && strokes.length) {
+      const seconds = 6;
+      let total = 0;
+      const spans = strokes.map(path => {
+        const start = total;
+        const length = path.getTotalLength();
+        total += length;
+        path.style.visibility = 'hidden';
+        path.style.strokeDasharray = length + ' ' + (length + 1);
+        return { path, start, length };
+      });
+      const last = spans[Number(signature.dataset.lastStroke)].start;
+      // 前六个字母连续加速到自然速度；末字母的速度曲线积分为 1/2。
+      const speed = (last / (1 - 0.4 / 3) + 2 * (total - last)) / seconds;
+      const tailDuration = 2 * (total - last) / speed;
+      const tailStart = seconds - tailDuration;
+      let index = 0;
+      let progress = 0;
+      let frame = 0;
+      let previous = null;
+      let credit = 0.5;
+      let inView = false;
+
+      const paint = distance => {
+        while (index < spans.length) {
+          const { path, start, length } = spans[index];
+          path.style.visibility = 'visible';
+          if (distance < start + length) {
+            path.style.strokeDashoffset = Math.max(0, length - (distance - start));
+            break;
+          }
+          path.style.strokeDashoffset = '0';
+          index++;
+        }
+      };
+
+      const finish = () => {
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        reduced.removeEventListener('change', finish);
+        document.removeEventListener('visibilitychange', sync);
+        for (const path of strokes) path.style.cssText = '';
+      };
+
+      function tick(now) {
+        if (previous !== null) progress += (now - previous) / 1000;
+        previous = now;
+        if (progress >= seconds) return finish();
+        if (progress < tailStart) {
+          const u = progress / tailStart;
+          paint(speed * tailStart * (0.6 * u + 0.4 * u * u * (1 - u / 3)));
+        } else {
+          // 用屏幕自己的 rAF 作最高帧率。1 - smoothstep 同时控制弧长速度与绘制频率。
+          const u = (progress - tailStart) / tailDuration;
+          credit += 1 - u * u * (3 - 2 * u);
+          if (credit >= 1) {
+            credit -= 1;
+            paint(last + (total - last) * (2 * u - 2 * u ** 3 + u ** 4));
+          }
+        }
+        frame = requestAnimationFrame(tick);
+      }
+
+      function sync() {
+        cancelAnimationFrame(frame);
+        previous = null;
+        if (inView && !document.hidden) frame = requestAnimationFrame(tick);
+      }
+      const observer = new IntersectionObserver(([entry]) => {
+        inView = entry.intersectionRatio >= 0.35;
+        sync();
+      }, { threshold: 0.35 });
+      observer.observe(signature);
+      document.addEventListener('visibilitychange', sync);
+      reduced.addEventListener('change', finish);
+    }
   }
 
   // ---- 全站本地检索弹窗（⌘K / Ctrl+K / /） ----

@@ -4,7 +4,7 @@ slug: webgl-glass-sdf
 date: 2026-12-28
 channel: tech
 summary: 拆解本站开场动画背后的中心线距离场预处理、到达弧长显露机制、二次速度曲线以及三通道色散折射管线。
-tldr: 直接在预处理阶段对笔画中心线折线求解精确最近距离与最早到达弧长，可以消除二值栅格带来的法线锯齿；运行期通过距离场、`bil4` 到达弧长、投影与开场 SDF 采样叠加三次 `bg()` 计算驱动连续书写与玻璃折射。
+illustration: glass-writing
 tags: [webgl2, glsl, sdf, animation]
 featured: true
 cover_motif: prism

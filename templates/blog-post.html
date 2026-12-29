@@ -10,7 +10,6 @@
 <meta property="og:type" content="article">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../../favicon.ico" sizes="32x32">
-<link rel="alternate" type="application/rss+xml" title="hzyyyyy Blog RSS" href="../../rss.xml">
 <script>
 (() => {
   try {
@@ -33,19 +32,16 @@
       <a class="brand-section" href="../">Blog</a>
     </div>
     <nav class="header-actions" aria-label="博客工具栏">
-      <button class="nav-btn nav-btn-search" type="button" data-search-open aria-haspopup="dialog" aria-label="搜索文章">
+      <button class="nav-btn" type="button" data-search-open aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog" aria-label="搜索文章">
         <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-        <span class="nav-btn-label">搜索</span>
-        <span class="kbd-hint" aria-hidden="true">⌘K</span>
       </button>
-      <a class="nav-link" href="../../rss.xml">RSS</a>
       <button class="nav-btn" type="button" data-theme-toggle aria-label="切换主题"></button>
     </nav>
   </div>
   <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
 </header>
 
-<main class="post-page-wrap" id="main-content">
+<main class="post-page-wrap{{HERO_CLASS}}" id="main-content">
   <a class="post-back" href="../">← 返回文章列表</a>
 
   <header class="post-header reveal">
@@ -57,47 +53,25 @@
       <span class="meta-dot" aria-hidden="true">·</span>
       <span class="meta-date">约 {{READ_MIN}} 分钟</span>
     </div>
+    {{ILLUSTRATION_HTML}}
     <h1 class="post-hero-title">{{TITLE}}</h1>
     {{LEAD_HTML}}
   </header>
 
-  <div class="post-hero-cover reveal reveal-delay-1">
-    {{COVER_SVG}}
-  </div>
+  {{POST_COVER_HTML}}
 
   {{META_BAR_HTML}}
 
   <div class="post-layout">
-    <aside class="post-rail" aria-label="文章目录与工具">
+    <aside class="post-rail" aria-label="文章目录">
       {{TOC_DESKTOP_HTML}}
-      <div class="rail-actions">
-        <button class="rail-action-btn" type="button" data-copy-link>
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
-          <span>复制链接</span>
-        </button>
-        <button class="rail-action-btn" type="button" data-back-top>
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-          <span>回到顶部</span>
-        </button>
-      </div>
     </aside>
 
     <div class="post-main">
       {{TOC_MOBILE_HTML}}
       <article class="prose" data-article-body>
-        {{TLDR_HTML}}
         {{ARTICLE_HTML}}
       </article>
-      <div class="mobile-post-actions" aria-label="文章快捷操作">
-        <button class="rail-action-btn" type="button" data-copy-link>
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
-          <span>复制链接</span>
-        </button>
-        <button class="rail-action-btn" type="button" data-back-top>
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-          <span>回到顶部</span>
-        </button>
-      </div>
     </div>
   </div>
 
@@ -105,17 +79,7 @@
 </main>
 
 <footer class="site-footer">
-  <div class="footer-inner">
-    <div>
-      <div class="footer-brand">hzyyyyy</div>
-      <p class="footer-note">静态预渲染 · 本地 Markdown 归档</p>
-    </div>
-    <div class="footer-links">
-      <a href="../../">返回首页</a>
-      <a href="../">全部文章</a>
-      <a href="../../rss.xml">RSS 订阅</a>
-    </div>
-  </div>
+  {{FOOTER_SIGNATURE}}
 </footer>
 
 <div class="search-backdrop" data-search-backdrop hidden role="dialog" aria-modal="true" aria-label="搜索文章">
@@ -135,5 +99,6 @@
 </div>
 
 <script src="../blog.js?v={{ASSET_VER}}" defer></script>
+{{ILLUSTRATION_SCRIPT}}
 </body>
 </html>

@@ -1,0 +1,57 @@
+<svg id="glass-writing" viewBox="0 0 176 176" width="176" height="176" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <path id="originalInk" d="M116.0,298.0 C138.0,256.0 168.0,178.0 180.0,126.0 C188.0,96.0 154.0,102.0 148.0,150.0 C142.0,200.0 142.0,268.0 150.0,294.0 C155.0,306.0 170.0,224.0 222.0,216.0 C250.0,221.0 242.0,278.0 264.0,286.0 C288.0,295.0 308.0,222.0 350.0,212.0 C392.0,202.0 404.0,216.0 376.0,248.0 C348.0,280.0 356.0,300.0 412.0,288.0 C448.0,280.0 456.0,222.0 484.0,214.0 C506.0,208.0 496.0,266.0 526.0,264.0 C550.0,262.0 556.0,216.0 564.0,198.0 C574.0,246.0 552.0,344.0 514.0,362.0 C482.0,378.0 482.0,326.0 522.0,286.0 C564.0,244.0 618.0,224.0 664.0,214.0"/>
+    <path id="glassShape" d="M-.018 -1 C.554 -1.012 .998 -.592 1 -.02 C1.01 .55 .544 .993 .018 1 C-.553 1.026 -1 .55 -1 .007 C-.999 -.555 -.597 -.99 -.018 -1 Z"/>
+    <radialGradient id="bodyTint" cx=".5" cy=".48" r=".54">
+      <stop stop-color="#fffdf9" stop-opacity=".73"/><stop offset=".59" stop-color="#fffdf7" stop-opacity=".65"/>
+      <stop offset=".79" stop-color="#fff7e7" stop-opacity=".51"/><stop offset=".925" stop-color="#996256" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#fff5e8" stop-opacity=".94"/>
+    </radialGradient>
+    <linearGradient id="rimLight" x1=".18" y1=".05" x2=".8" y2=".98">
+      <stop stop-color="#fff"/><stop offset=".32" stop-color="#fff8e7" stop-opacity=".65"/>
+      <stop offset=".68" stop-color="#77554d" stop-opacity=".36"/><stop offset=".88" stop-color="#fff9f3"/>
+      <stop offset="1" stop-color="#e0eff0"/>
+    </linearGradient>
+    <linearGradient id="lightPool" x1=".1" y1=".1" x2=".93" y2=".7">
+      <stop stop-color="#fff" stop-opacity=".12"/><stop offset=".56" stop-color="#fffce6"/><stop offset="1" stop-color="#dcecef" stop-opacity=".68"/>
+    </linearGradient>
+    <radialGradient id="inkCore" gradientUnits="userSpaceOnUse" cx="96" cy="86" r="42.5">
+      <stop offset=".48" stop-color="#1c1b18"/><stop offset=".99" stop-color="#1c1b18" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="edgeTint">
+      <stop offset=".73" stop-color="#f6f2ed" stop-opacity="0"/><stop offset=".95" stop-color="#fff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="176" height="176" rx="32" fill="#ebc9b7"/>
+  <g transform="rotate(-9 88 88)">
+    <g id="sphere" transform="translate(96 86) scale(42.5)">
+      <use href="#glassShape" transform="translate(.044 .074) scale(1.009 .994)" fill="#a86141" fill-opacity=".23"/>
+      <use href="#glassShape" fill="url(#bodyTint)"/>
+      <path d="M-.915 .125 Q-.776 .852 -.06 .882 C.276 .913 .69 .799 .91 .319 Q.73 .956 .01 .991 Q-.838 1.01 -.915 .125" fill="url(#lightPool)"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <use id="stillInk" href="#originalInk" transform="translate(-3 30) scale(.234)" stroke="#1c1b18" stroke-width="12"/>
+      <path id="warmInk" stroke="#df572c"/>
+      <path id="coolInk" stroke="#438ecc"/>
+      <path id="blackInk" stroke="#1c1b18"/>
+      <path id="boldInk" stroke="url(#inkCore)" stroke-width="4.2"/>
+      <circle id="point" stroke="none" fill="#1c1b18"/>
+    </g>
+    <g id="surface" transform="translate(96 86) scale(42.5)">
+      <use href="#glassShape" fill="url(#edgeTint)" stroke="url(#rimLight)" stroke-width=".044"/>
+      <path d="M-.882 -.33 C-.738 -.766 -.335 -.992 .174 -.913 C-.242 -.884 -.603 -.625 -.757 -.278 Q-.861 -.14 -.882 -.33Z" fill="#fff"/>
+      <path d="M-.618 .657 Q.118 1.23 .754 .436 C.66 .784 -.046 1.174 -.618 .657Z" fill="url(#lightPool)"/>
+      <path d="M.86 -.386 Q.994 -.07 .861 .229 Q.905 -.002 .86 -.386" fill="#fff"/>
+      <path d="M-.88 .123 C-.808 .538 -.563 .808 -.142 .861 C-.571 .771 -.717 .502 -.88 .123Z" fill="#b26843" opacity=".44"/>
+      <path d="M.276 .915 Q.811 .798 .91 .223 Q.807 .592 .41 .76 Q.119 .867 .276 .915Z" fill="#fff" opacity=".91"/>
+      <g id="reflection">
+        <path d="M.157 -.819 C.382 -.754 .622 -.589 .7 -.369 Q.763 -.247 .806 -.345 C.744 -.577 .514 -.814 .197 -.853Z" fill="#fff" opacity=".96"/>
+        <circle cx=".818" cy="-.214" r=".031" fill="#fff"/>
+        <path d="M-.73 -.42 Q-.562 -.777 -.201 -.825 Q-.436 -.729 -.562 -.486 Q-.681 -.293 -.73 -.42" fill="white"/>
+        <ellipse cx="-.753" cy="-.253" rx=".052" ry=".068" fill="#fff"/>
+        <path d="M.701 .373 Q.659 .539 .445 .647" stroke="#fff" stroke-width=".075" stroke-linecap="round" fill="none"/>
+      </g>
+    </g>
+  </g>
+</svg>
