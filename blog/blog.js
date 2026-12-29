@@ -105,7 +105,7 @@
         card.style.removeProperty('--follow-y');
       };
       featured.addEventListener('pointermove', event => {
-        if (!canFollow.matches || event.pointerType === 'touch') return;
+        if (!canFollow.matches || event.pointerType === 'touch' || card.classList.contains('is-dragging')) return;
         x = event.clientX;
         y = event.clientY;
         if (frame) return;

@@ -1,7 +1,7 @@
 /* 角图印在纸面上。放大作题图时，色纸换到底层，留白参与构图。 */
 .ink-drawing {
   --paint: var(--slip);
-  --sheet: var(--bg-canvas);
+  --sheet: var(--paper-under-ink, var(--bg-canvas));
   --key-ink: #ae563a;
   --clay: #e6784f;
   color: var(--ink-primary);
@@ -18,8 +18,9 @@
 [data-sketch="paper"] { --slip: #edc3ac; }
 [data-sketch="winter"] { --slip: #e2bda1; }
 [data-sketch="film"] { --slip: #bbcdcf; }
+.work-card, [data-view="grid"] .post-link { --paper-under-ink: var(--bg-card); }
 [data-theme="dark"] .ink-drawing {
-  --paint: color-mix(in srgb, var(--slip) 58%, #201e1b);
+  --paint: color-mix(in srgb, var(--slip) 55%, var(--bg-card));
   --key-ink: #f3af8d;
 }
 .ink-tile {

@@ -133,7 +133,7 @@
   flex-direction: column;
   min-height: clamp(256px,19vw,336px);
   border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
+  background: var(--bg-card);
   border-radius: 16px;
   padding: 18px 24px 14px;
   transition: box-shadow .2s ease-out, border-color .2s ease-out, color .18s ease-out;
@@ -215,7 +215,7 @@
 .periods [aria-pressed="true"] { border-color: currentColor; color: var(--accent-ink); }
 .floor-list > div { display: grid; grid-template-columns: 15% 1fr; align-items: center; min-height: 72px; border-bottom: 1px solid var(--border-subtle); }
 .floor-list > div > div { display: flex; gap: clamp(4px,2vw,16px); font-size: 14px; color: var(--ink-secondary); }
-.floor-list span { background: var(--bg-canvas); padding: 6px clamp(6px,2vw,20px); font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ink-primary); border-radius: 6px; }
+.floor-list span { background: var(--bg-card); padding: 6px clamp(6px,2vw,20px); font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ink-primary); border-radius: 6px; }
 /* 图册使用照片原比例。 */
 .photo-book { width: min(100% - 2 * var(--edge), 1400px); }
 .photo-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--rhythm); }

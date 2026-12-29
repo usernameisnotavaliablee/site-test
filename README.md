@@ -20,13 +20,13 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | [相册](http://127.0.0.1:8000/photos/) | 点按放大，左右方向键或横滑切换，Esc 或浏览器后退关闭 |
 | [博客](http://127.0.0.1:8000/blog/) | 按 / 或 ⌘K 搜索。T 切换主题。文章小图单击暂停、继续或重播 |
 
-每一版分别记录是否完成开场。到达正文或主动跳过后，回访只播放约一秒的签名。中途关页不记为完成。开启减少动态效果后，开场各幕呈现静帧，回访直接进入正文。文章页的玻璃珠停下后可拖动，键盘聚焦可用方向键移动，Home 复位。
+每一版分别记录是否完成开场。到达正文或主动跳过后，回访只播放约一秒的签名。中途关页不记为完成。开启减少动态效果后，开场各幕呈现静帧，回访直接进入正文。博客置顶海报的圆珠可随时拖动，单击卡片进入文章。文章题图在书写停下后也能拖动。键盘聚焦卡片或题图后用方向键移动圆珠，Home 复位。
 
 ## 内容维护
 
 - 首页和作品页使用 `templates/folio.html`、`templates/home.html` 与 `templates/work/`。作品顺序、摄影系列与图说集中在 `scripts/portfolio.py`。照片使用去掉 EXIF 和 XMP 的 WebP 多尺寸副本。
 - 第一幕的笔迹、节奏和材质在 `stage/glass.js`。各版纸上动作和影片在 `stage/{tide,bloom,umbra,flux}/`。插画原型与第四幕离线渲染源码保存在各自的 `design/*` 分支。
-- 在 `content/` 中新增文章，沿用已有 Markdown 文件头。`draft: true` 暂不输出，`featured: true` 置顶，`title_break` 指定标题下一行起始的文字。列表海报放在 `content/posters/`，方形题图放在 `templates/illustrations/`。动效见 `assets/ink.js` 和 `blog/glass-writing.js`。
+- 在 `content/` 中新增文章，沿用已有 Markdown 文件头。`draft: true` 暂不输出，`featured: true` 置顶，`title_break` 指定标题下一行起始的文字。列表海报放在 `content/posters/`，方形题图放在 `templates/illustrations/`。动效见 `assets/ink.js`、`assets/cover-glass.js` 和 `blog/glass-writing.js`。
 - 修改后在仓库根目录重建。生成器同时更新首页最近文章、正文、搜索索引、字体子集和所有静态入口。请勿直接编辑生成的 HTML。构建时会清理已移除文章的输出目录，博客下不存放其他手工目录。
 
 ```sh

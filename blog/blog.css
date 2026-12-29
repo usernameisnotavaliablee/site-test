@@ -41,6 +41,8 @@
 
 :root {
   --bg-canvas: #faf9f5;
+  --bg-card: var(--bg-canvas);
+  --bg-raised: var(--bg-surface);
   --bg-paper: #f1ece4;
   --bg-surface: #f5f3ec;
   --bg-code: #f2efe6;
@@ -90,35 +92,38 @@
   color-scheme: light;
 }
 
+/* Claude Resources 的三层深色。标题用纸白，说明留足中文小字的对比度。 */
 [data-theme="dark"] {
-  --bg-canvas: #161513;
-  --bg-paper: #1e1d1a;
-  --bg-surface: #23221e;
-  --bg-code: #1f1e1a;
-  --bg-inverted: #0f0e0c;
+  --bg-canvas: #141413;
+  --bg-surface: #1a1918;
+  --bg-card: #262624;
+  --bg-raised: var(--bg-card);
+  --bg-paper: #1a1918;
+  --bg-code: #20201e;
+  --bg-inverted: #0f0f0e;
   --bg-overlay: rgba(0, 0, 0, 0.56);
 
-  --ink-primary: #ece9e0;
-  --ink-secondary: #a8a59c;
-  --ink-muted: #949188;
+  --ink-primary: #faf9f5;
+  --ink-secondary: #b0aea5;
+  --ink-muted: #a09f97;
   --ink-inverted: #faf9f5;
-  --ink-inverted-muted: #a6a39a;
+  --ink-inverted-muted: #b0aea5;
 
-  --border-subtle: #2e2d28;
-  --border-default: #3a3832;
-  --border-strong: #524f47;
-  --border-inverted: #262520;
+  --border-subtle: #30302e;
+  --border-default: #3d3d3a;
+  --border-strong: #545450;
+  --border-inverted: #262624;
 
-  --accent: #e08668;
-  --accent-ink: #e8997d;
-  --accent-soft: rgba(224, 134, 104, 0.16);
+  --accent: #d97757;
+  --accent-ink: #ed997c;
+  --accent-soft: rgba(217, 119, 87, 0.16);
 
   --tok-kw: #e5997d;
-  --tok-str: #9eb98d;
-  --tok-num: #8bb2d6;
-  --tok-com: #918e85;
-  --tok-fn: #cfa3c1;
-  --tok-op: #a8a59c;
+  --tok-str: #a8bf99;
+  --tok-num: #94bbe0;
+  --tok-com: #a09f97;
+  --tok-fn: #d6a9c8;
+  --tok-op: #cccac2;
 
   --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.55);
   --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.65);
@@ -267,6 +272,12 @@ button {
   border-bottom: 1px solid var(--border-subtle);
 }
 
+[data-theme="dark"] .site-header {
+  background: var(--bg-canvas);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .header-inner {
   width: 100%;
   max-width: 1180px;
@@ -352,7 +363,7 @@ button {
 @media (hover: hover) and (pointer: fine) {
   .nav-btn:hover {
     color: var(--ink-primary);
-    background: var(--bg-surface);
+    background: var(--bg-raised);
     border-color: var(--border-subtle);
   }
 }
@@ -391,7 +402,7 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
   align-items: stretch;
-  background: var(--bg-surface);
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -416,7 +427,7 @@ button {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .featured-section .featured-card:active {
+  .featured-section .featured-card:not(.has-bead):active {
     transform: translateY(0);
   }
 }
@@ -446,17 +457,6 @@ button {
 .card-cover img,
 .post-hero-cover img {
   object-fit: cover;
-}
-
-[data-theme="dark"] .featured-cover::after,
-[data-theme="dark"] .card-cover::after,
-[data-theme="dark"] .post-hero-cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(20, 19, 17, 0.16);
-  pointer-events: none;
-  z-index: 2;
 }
 
 /* ---- 动态海报宿主与控制 ---- */
@@ -574,22 +574,35 @@ body:has(.journal) .header-inner { max-width: 1640px; padding-inline: max(5vw,en
 .view-btn { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink-muted); border-radius: 8px; }
 .view-btn.is-active { color: var(--ink-primary); }
 .view-btn.is-active svg { stroke-width: 1.95; }
-.view-btn:hover { background: var(--bg-canvas); }
+.view-btn:hover { background: var(--bg-card); }
 .journal [hidden], .journal:has([data-view="list"]) .featured-section,
 .featured-section:not([hidden]) + [data-view="grid"] [data-featured-copy] { display: none; }
 .featured-section { margin: 0 0 32px; }
 .featured-card {
   border-radius: 16px;
-  background: var(--bg-canvas);
   grid-template-columns: minmax(0,1.13fr) minmax(0,1fr);
   align-items: center;
 }
 .featured-body { padding: clamp(22px,2vw,36px); }
+/* 只有圆珠接手拖动，其余区域继续由整卡链接响应。 */
+.featured-card [data-bead] {
+  position: absolute;
+  clip-path: circle(50%);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.featured-card.is-dragging, .featured-card.is-dragging [data-bead] { cursor: grabbing; }
+.featured-card.is-dragging .psf-live-stroke { animation-play-state: paused !important; }
 .featured-cover { pointer-events: none; align-self: center; margin-block: auto; border-right: none; }
 .featured-title { font-size: clamp(23px,1.96vw,33px); line-height: 1.33; text-wrap: balance; }
 .featured-summary { font-size: clamp(15px,1.08vw,17px); line-height: 1.65; }
 .journal :is(.channel-tag, .meta-date, .post-meta-top) { font: 400 13px/1.6 var(--font-sans); color: var(--ink-secondary); letter-spacing: normal; font-variant-numeric: tabular-nums; }
 .journal .channel-tag { color: var(--accent-ink); }
+[data-theme="dark"] .journal .post-meta-top { border-color: var(--border-default); }
+[data-theme="dark"] .journal .post-link:hover { border-color: var(--border-strong); }
 .journal .meta-dot { color: var(--ink-muted); }
 .post-collection { display: grid; }
 .post-collection[data-view="grid"] { grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(20px,2vw,32px); }
@@ -603,7 +616,7 @@ body:has(.journal) .header-inner { max-width: 1640px; padding-inline: max(5vw,en
   border-radius: 16px;
   overflow: hidden;
   min-height: 300px;
-  background: var(--bg-canvas);
+  background: var(--bg-card);
 }
 [data-view="grid"] .post-meta-top { min-height: 46px; border-bottom: 1px solid var(--border-subtle); padding-inline: 24px; }
 [data-view="grid"] .post-content { padding: 24px 24px 12px; }
@@ -1331,7 +1344,7 @@ body:has(.journal) .header-inner { max-width: 1640px; padding-inline: max(5vw,en
   width: min(340px, calc(100% - 24px));
   padding: 13px 16px;
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: var(--bg-raised);
   border: 1px solid var(--border-default);
   box-shadow: var(--shadow-popover);
   font-family: var(--font-sans);
@@ -1528,12 +1541,12 @@ body:has(.journal) .header-inner { max-width: 1640px; padding-inline: max(5vw,en
 
 @media (hover: hover) and (pointer: fine) {
   .search-result-item:hover {
-    background: var(--bg-surface);
+    background: var(--bg-raised);
   }
 }
 
 .search-result-item.is-selected {
-  background: var(--bg-surface);
+  background: var(--bg-raised);
 }
 
 .search-result-item:active {
