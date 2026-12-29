@@ -191,6 +191,7 @@
   });
 
   // ---- 文章页：统一 rAF 滚动调度器（阅读进度条与目录高亮） ----
+  const siteHeader = document.querySelector('.site-header');
   const progressBar = document.querySelector('[data-reading-progress]');
   const articleEl = document.querySelector('[data-article-body]');
   const tocLinks = Array.from(document.querySelectorAll('.toc-list a[href^="#"]'));
@@ -202,15 +203,15 @@
     let articleTop = 0;
     let articleHeight = 0;
     let docScrollHeight = 0;
+    let headerHeight = 64;
     let headingOffsets = [];
     let activeTocId = null;
     let scrollTicking = false;
 
-    const isTocVisible = () => window.innerWidth >= 1100 || Boolean(mobileToc && mobileToc.open);
-
-    // 几何量以文档坐标（px）缓存，滚动帧内避免触发布局回流
+    // 几何量以文档坐标（px）与顶栏视口高度（px）缓存，滚动帧内避免触发布局回流
     const measureLayout = () => {
       const y = window.scrollY;
+      headerHeight = siteHeader ? siteHeader.offsetHeight : 64;
       if (articleEl) {
         articleTop = articleEl.getBoundingClientRect().top + y;
         articleHeight = articleEl.offsetHeight;
@@ -235,18 +236,18 @@
     const updateProgress = (y, vh) => {
       if (!progressBar || !articleEl) return;
       const total = Math.max(1, articleHeight - vh * 0.65);
-      const passed = Math.min(total, Math.max(0, y - articleTop + 80));
+      const passed = Math.min(total, Math.max(0, y - articleTop + headerHeight + 16));
       progressBar.style.transform = `scaleX(${(passed / total).toFixed(4)})`;
     };
 
     const syncTocByScroll = (y = window.scrollY, vh = window.innerHeight) => {
-      if (headings.length === 0 || !isTocVisible()) return;
+      if (headings.length === 0) return;
       const nearBottom = vh + y >= docScrollHeight - 24;
       if (nearBottom) {
         setActiveToc(headings[headings.length - 1].id);
         return;
       }
-      const threshold = y + 130;
+      const threshold = y + headerHeight + 66;
       let current = headings[0];
       for (let i = 0; i < headings.length; i += 1) {
         if (headingOffsets[i] <= threshold) current = headings[i];
@@ -271,14 +272,19 @@
 
     const refreshLayout = () => {
       measureLayout();
-      onScroll();
+      const y = window.scrollY;
+      const vh = window.innerHeight;
+      updateProgress(y, vh);
+      syncTocByScroll(y, vh);
     };
 
     if (mobileToc) {
-      mobileToc.addEventListener('toggle', () => {
-        measureLayout();
-        if (mobileToc.open) syncTocByScroll();
-      });
+      mobileToc.addEventListener('toggle', refreshLayout);
+    }
+
+    if (siteHeader && 'ResizeObserver' in window) {
+      const headerObserver = new ResizeObserver(refreshLayout);
+      headerObserver.observe(siteHeader);
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -377,7 +383,6 @@
 
   // ---- 脚注内联气泡预览 ----
   const fnRefs = Array.from(document.querySelectorAll('a.fn-ref'));
-  const siteHeader = document.querySelector('.site-header');
   let closeFnPop = () => {};
   if (fnRefs.length > 0) {
     const pop = document.createElement('div');
@@ -429,16 +434,23 @@
     };
 
     const openBeforeTap = new WeakSet();
+    const hadPointerDown = new WeakSet();
 
     fnRefs.forEach(ref => {
       ref.addEventListener('pointerdown', () => {
+        hadPointerDown.add(ref);
         if (activeRef === ref) openBeforeTap.add(ref);
         else openBeforeTap.delete(ref);
+      });
+      ref.addEventListener('pointercancel', () => {
+        hadPointerDown.delete(ref);
+        openBeforeTap.delete(ref);
       });
       ref.addEventListener('mouseenter', () => {
         if (canHover() && window.innerWidth >= 860) showPop(ref);
       });
       ref.addEventListener('mouseleave', () => {
+        hadPointerDown.delete(ref);
         openBeforeTap.delete(ref);
         if (canHover() && window.innerWidth >= 860) hideTimer = setTimeout(closePop, 180);
       });
@@ -446,14 +458,18 @@
         if (ref.matches(':focus-visible')) showPop(ref);
       });
       ref.addEventListener('blur', () => {
+        hadPointerDown.delete(ref);
         openBeforeTap.delete(ref);
         hideTimer = setTimeout(closePop, 160);
       });
       ref.addEventListener('click', e => {
-        const wasOpenBeforeTap = openBeforeTap.has(ref);
+        const wasOpenBeforeTap = hadPointerDown.has(ref)
+          ? openBeforeTap.has(ref)
+          : activeRef === ref;
+        hadPointerDown.delete(ref);
         openBeforeTap.delete(ref);
         const isKeyboardClick = e.detail === 0;
-        if ((!canHover() || window.innerWidth < 860) && !wasOpenBeforeTap && !(isKeyboardClick && activeRef === ref)) {
+        if ((!canHover() || window.innerWidth < 860) && !wasOpenBeforeTap && !isKeyboardClick) {
           e.preventDefault();
           showPop(ref);
           return;
@@ -593,6 +609,16 @@
     let searchDebounceTimer = null;
     const isSearchOpen = () => backdrop.classList.contains('is-open');
 
+    // 方向键或回车前同步冲刷 80ms 输入防抖，确保命中最新匹配列表
+    const flushSearchDebounce = () => {
+      if (searchDebounceTimer === null) return;
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = null;
+      if (indexData !== null) {
+        renderResults(input.value);
+      }
+    };
+
     const scheduleRender = value => {
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = null;
@@ -676,20 +702,25 @@
     input.addEventListener('keydown', e => {
       if (e.isComposing) return;
       if (e.key === 'ArrowDown') {
+        flushSearchDebounce();
         e.preventDefault();
         if (currentMatches.length > 0) {
           selectedIdx = (selectedIdx + 1) % currentMatches.length;
           updateSelected();
         }
       } else if (e.key === 'ArrowUp') {
+        flushSearchDebounce();
         e.preventDefault();
         if (currentMatches.length > 0) {
           selectedIdx = (selectedIdx - 1 + currentMatches.length) % currentMatches.length;
           updateSelected();
         }
-      } else if (e.key === 'Enter' && currentMatches.length > 0) {
-        e.preventDefault();
-        location.href = resolvePostUrl(currentMatches[selectedIdx].url);
+      } else if (e.key === 'Enter') {
+        flushSearchDebounce();
+        if (currentMatches.length > 0) {
+          e.preventDefault();
+          location.href = resolvePostUrl(currentMatches[selectedIdx].url);
+        }
       } else if (e.key === 'Escape') {
         e.preventDefault();
         closeSearch();

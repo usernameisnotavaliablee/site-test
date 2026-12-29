@@ -21,7 +21,7 @@
 })();
 </script>
 <link rel="preload" href="../fonts/web/anthropic-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./blog.css?v=183f0ee0">
+<link rel="stylesheet" href="./blog.css?v=07ac8382">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
@@ -60,7 +60,7 @@
       </div>
     </section>
 
-    <section class="featured-section reveal reveal-delay-1" data-featured-section aria-label="置顶文章"><a class="featured-card" href="./webgl-glass-sdf/"><div class="featured-cover"><div class="poster-host" data-poster-host><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" id="pf-root" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <section class="featured-section reveal reveal-delay-1" data-featured-section aria-label="置顶文章"><a class="featured-card" href="./webgl-glass-sdf/"><div class="featured-cover"><div class="poster-host" data-poster-host><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" id="pf-root" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
   <defs>
 
     <clipPath id="pf-psf-canvas-clip">
@@ -873,7 +873,7 @@
       </div>
 
       <div class="post-collection" data-post-collection data-view="list">
-        <article class="post-item" data-channel="tech"><a class="post-link" href="./webgl-glass-sdf/"><div class="card-cover"><img class="card-poster-img" src="./posters/webgl-glass-sdf.svg?v=757d2d14" width="800" height="500" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="post-meta-top"><time class="post-date" datetime="2026-12-28">2026-12-28</time><span class="post-channel">工程</span></div><div class="post-content"><h2 class="post-title">用精确距离场与 WebGL2 渲染连续液态玻璃书写</h2><p class="post-summary">拆解本站开场动画背后的中心线距离场预处理、到达弧长显露机制、二次速度曲线以及三通道色散折射管线。</p></div><span class="post-arrow" aria-hidden="true">→</span></a></article>
+        <article class="post-item" data-channel="tech"><a class="post-link" href="./webgl-glass-sdf/"><div class="card-cover"><img class="card-poster-img" src="./posters/webgl-glass-sdf.svg?v=4502e20c" width="800" height="500" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="post-meta-top"><time class="post-date" datetime="2026-12-28">2026-12-28</time><span class="post-channel">工程</span></div><div class="post-content"><h2 class="post-title">用精确距离场与 WebGL2 渲染连续液态玻璃书写</h2><p class="post-summary">拆解本站开场动画背后的中心线距离场预处理、到达弧长显露机制、二次速度曲线以及三通道色散折射管线。</p></div><span class="post-arrow" aria-hidden="true">→</span></a></article>
       <article class="post-item" data-channel="writing"><a class="post-link" href="./winter-fragments/"><div class="card-cover"><img class="card-poster-img" src="./posters/winter-fragments.svg?v=9b691acf" width="800" height="500" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="post-meta-top"><time class="post-date" datetime="2026-12-24">2026-12-24</time><span class="post-channel">文字</span></div><div class="post-content"><h2 class="post-title">十二月末的窗边与三则短句</h2><p class="post-summary">几段写于降温夜间的零散记录，以及三则未定题的俳句。</p></div><span class="post-arrow" aria-hidden="true">→</span></a></article>
       <article class="post-item" data-channel="photo"><a class="post-link" href="./darkroom-c41-notes/"><div class="card-cover"><img class="card-poster-img" src="./posters/darkroom-c41-notes.svg?v=f06d87e2" width="800" height="500" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><div class="post-meta-top"><time class="post-date" datetime="2026-12-20">2026-12-20</time><span class="post-channel">暗房</span></div><div class="post-content"><h2 class="post-title">C-41 彩色负片居家恒温冲洗记录</h2><p class="post-summary">整理 38℃ 水浴条件下的 C-41 显影、漂定、水洗步骤，以及去色罩反相扫描时的基线校正流程。</p></div><span class="post-arrow" aria-hidden="true">→</span></a></article>
       </div>
@@ -883,8 +883,31 @@
     <script>
     (() => {
       try {
+        const col = document.querySelector('[data-post-collection]');
+        try {
+          const rawHash = decodeURIComponent(location.hash.replace(/^#/, ''));
+          const pills = Array.from(document.querySelectorAll('[data-filter-channel]'));
+          if (rawHash && rawHash !== 'all' && pills.some((btn) => btn.dataset.filterChannel === rawHash)) {
+            pills.forEach((btn) => {
+              const active = btn.dataset.filterChannel === rawHash;
+              btn.classList.toggle('is-active', active);
+              btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            let count = 0;
+            document.querySelectorAll('[data-post-collection] [data-channel]').forEach((item) => {
+              const match = item.dataset.channel === rawHash;
+              item.hidden = !match;
+              if (match) count += 1;
+            });
+            const featured = document.querySelector('[data-featured-section]');
+            if (featured) featured.hidden = true;
+            const visibleCount = document.querySelector('[data-visible-count]');
+            if (visibleCount) visibleCount.textContent = `${count} 篇`;
+            const emptyState = document.querySelector('[data-empty-state]');
+            if (emptyState) emptyState.hidden = count > 0;
+          }
+        } catch (_) {}
         if (localStorage.getItem('hzy_blog_view') === 'grid') {
-          const col = document.querySelector('[data-post-collection]');
           if (col) col.dataset.view = 'grid';
           document.querySelectorAll('[data-view-btn]').forEach((btn) => {
             const active = btn.dataset.viewBtn === 'grid';
@@ -928,6 +951,6 @@
   </div>
 </div>
 
-<script src="./blog.js?v=183f0ee0" defer></script>
+<script src="./blog.js?v=07ac8382" defer></script>
 </body>
 </html>

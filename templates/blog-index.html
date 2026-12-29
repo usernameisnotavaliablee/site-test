@@ -89,8 +89,31 @@
     <script>
     (() => {
       try {
+        const col = document.querySelector('[data-post-collection]');
+        try {
+          const rawHash = decodeURIComponent(location.hash.replace(/^#/, ''));
+          const pills = Array.from(document.querySelectorAll('[data-filter-channel]'));
+          if (rawHash && rawHash !== 'all' && pills.some((btn) => btn.dataset.filterChannel === rawHash)) {
+            pills.forEach((btn) => {
+              const active = btn.dataset.filterChannel === rawHash;
+              btn.classList.toggle('is-active', active);
+              btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            let count = 0;
+            document.querySelectorAll('[data-post-collection] [data-channel]').forEach((item) => {
+              const match = item.dataset.channel === rawHash;
+              item.hidden = !match;
+              if (match) count += 1;
+            });
+            const featured = document.querySelector('[data-featured-section]');
+            if (featured) featured.hidden = true;
+            const visibleCount = document.querySelector('[data-visible-count]');
+            if (visibleCount) visibleCount.textContent = `${count} 篇`;
+            const emptyState = document.querySelector('[data-empty-state]');
+            if (emptyState) emptyState.hidden = count > 0;
+          }
+        } catch (_) {}
         if (localStorage.getItem('hzy_blog_view') === 'grid') {
-          const col = document.querySelector('[data-post-collection]');
           if (col) col.dataset.view = 'grid';
           document.querySelectorAll('[data-view-btn]').forEach((btn) => {
             const active = btn.dataset.viewBtn === 'grid';

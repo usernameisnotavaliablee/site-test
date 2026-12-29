@@ -916,6 +916,16 @@ def prepare_standalone_svg(svg_text: str) -> str:
         tag = re.sub(r"""\s+(?:role|aria-label|aria-labelledby|aria-hidden)=(["'])[^"']*\1""", "", tag)
         if not re.search(r"""\bxmlns=["']""", tag):
             tag = tag[:-1] + ' xmlns="http://www.w3.org/2000/svg">'
+        # 从 viewBox (minX minY W H，SVG 用户坐标系单位) 补齐缺失的固有像素宽高 (px)
+        vb_match = re.search(r"""(?<![-\w:])viewBox\s*=\s*(["'])([^"']*)\1""", tag)
+        if vb_match:
+            vb_parts = [p for p in re.split(r"[\s,]+", vb_match.group(2).strip()) if p]
+            if len(vb_parts) == 4:
+                _, _, vb_w, vb_h = vb_parts
+                if not re.search(r"""(?<![-\w:])width\s*=\s*["']""", tag):
+                    tag = tag[:-1] + f' width="{vb_w}">'
+                if not re.search(r"""(?<![-\w:])height\s*=\s*["']""", tag):
+                    tag = tag[:-1] + f' height="{vb_h}">'
         if "preserveAspectRatio=" in tag:
             tag = re.sub(r"""\bpreserveAspectRatio=(["'])[^"']*\1""", 'preserveAspectRatio="xMidYMid meet"', tag, count=1)
         else:

@@ -46,21 +46,24 @@
     pointer-events: auto;
   }
   .site-nav a {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 44px;
     min-height: 44px;
-    padding: 8px 10px;
+    padding: 6px 8px;
     color: #4e4844;
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
     -webkit-tap-highlight-color: transparent;
-    transition: color 0.18s ease, border-color 0.18s ease;
+    transition: color 0.18s ease, text-decoration-color 0.18s ease;
   }
   .site-nav a:focus-visible {
     color: #141413;
-    border-bottom-color: #d97757;
+    text-decoration-color: #d97757;
     outline: 2px solid #d97757;
     outline-offset: 4px;
     border-radius: 3px;
@@ -72,7 +75,7 @@
     }
     .site-nav a:hover {
       color: #141413;
-      border-bottom-color: #d97757;
+      text-decoration-color: #d97757;
       outline: none;
     }
   }

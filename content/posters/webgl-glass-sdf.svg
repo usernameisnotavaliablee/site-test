@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="暖骨色工程草图纸上，蘸水钢笔与液态玻璃珠沿连续曲线滑行，斜切凸玻璃透镜折射分裂十二条距离场等值线并放大显示九枚法线箭头">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="暖骨色工程草图纸上，蘸水钢笔与液态玻璃珠沿连续曲线滑行，斜切凸玻璃透镜折射分裂十二条距离场等值线并放大显示九枚法线箭头">
   <defs>
     <!-- 画布裁切框：确保陶土色块溢出内框但绝不撑破 800×500 视图 -->
     <clipPath id="psf-canvas-clip">
