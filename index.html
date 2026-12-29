@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>hzyyyyy</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.ico" sizes="32x32">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #f1ece4; }
   #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -11,7 +13,7 @@
   #fb { display: none; position: fixed; inset: 0; overflow: hidden; }
   body.fallback #gl { display: none; }
   body.fallback #fb { display: block; }
-  #fb .blob { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(60px);
+  #fb .blob { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
     animation: drift 28s ease-in-out infinite alternate; }
   @keyframes drift { to { transform: translate(14vw, -10vh) scale(1.12); } }
   #fb svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: visible; }
@@ -24,8 +26,8 @@
   /* ---- 右上角博客入口 ---- */
   .site-nav {
     position: fixed;
-    top: 24px;
-    right: 28px;
+    top: calc(24px + env(safe-area-inset-top));
+    right: calc(28px + env(safe-area-inset-right));
     z-index: 10;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
     font-size: 13px;
@@ -35,36 +37,51 @@
     transition: opacity 0.6s ease;
   }
   .site-nav.is-peek {
-    opacity: 0.52;
+    opacity: 0.62;
     pointer-events: auto;
   }
+  .site-nav.is-peek:focus-within,
   .site-nav.is-visible {
-    opacity: 0.88;
+    opacity: 0.94;
     pointer-events: auto;
   }
   .site-nav a {
-    color: #6f6660;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 10px;
+    color: #4e4844;
     text-decoration: none;
-    padding: 6px 2px;
     border-bottom: 1px solid transparent;
+    -webkit-tap-highlight-color: transparent;
     transition: color 0.18s ease, border-color 0.18s ease;
   }
-  .site-nav a:hover,
   .site-nav a:focus-visible {
     color: #141413;
     border-bottom-color: #d97757;
-    outline: none;
-  }
-  .site-nav a:focus-visible {
     outline: 2px solid #d97757;
     outline-offset: 4px;
     border-radius: 3px;
   }
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav.is-peek:hover {
+      opacity: 0.94;
+      pointer-events: auto;
+    }
+    .site-nav a:hover {
+      color: #141413;
+      border-bottom-color: #d97757;
+      outline: none;
+    }
+  }
   @media (max-width: 639px) {
-    .site-nav { top: 18px; right: 20px; }
+    .site-nav { top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .site-nav { transition: none; }
+    .site-nav,
+    .site-nav a { transition: none; }
   }
 </style>
 </head>
@@ -126,6 +143,10 @@ const LETTER_OF_PATH = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6,
 // 调试参数:?at=3 定格在整条时间线的第 3 秒(含开场);?t=0.5 定格在正文书写的 50%;?th=50 预览字写完 50 秒后的配色状态;?gl=0 强制走降级版
 const Q = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const T_FREEZE = Q.get("t") !== null ? +Q.get("t") : null;     // 定格在正文书写的某个比例(开场视为已结束)
+const AT = Q.get("at") !== null ? +Q.get("at") : null;          // 定格在整条时间线(从加载算起)的第几秒
+const TH_PREVIEW = Q.get("th") !== null ? +Q.get("th") : null;  // 预览写完若干秒后的配色状态
+const isFreezeMode = AT !== null || T_FREEZE !== null || TH_PREVIEW !== null;
 
 // ====================== 1. 几何与时间表:等距折线 + 二次速度曲线,连续推进弧长 ======================
 const DS = 10;   // 采样间距(字体单位)
@@ -297,13 +318,15 @@ const ARR = new Float32Array(Wm * Hm).fill(1e9);
 // 开场问号笔画(钩笔 + 桥)的距离贴图,RGBA32F,字体单位:x = 到中心线的距离,y = 最近点的弧长,zw = 朝中心线的单位向量。
 // 可见段是任意区间 [tail, head],所以要存最近点弧长,着色器据此判断该量到中心线还是量到端点(圆头)
 const Q_REACH = R_PEN * (1 + 2 * CFG.Q_MERGE) + 4 * U;   // 只算笔画附近:半笔宽 + 两倍相融半径(smooth-min 的影响范围)+ 余量
-const qSeg = QPL.pts.concat([QPL.end]), qArc = qSeg.map((_, i) => i < QPL.pts.length ? i * DS : L_ALL);
-let qbb = [Infinity, Infinity, -Infinity, -Infinity];
-for (const [x, y] of qSeg) qbb = [Math.min(qbb[0], x), Math.min(qbb[1], y), Math.max(qbb[2], x), Math.max(qbb[3], y)];
-const QW = Math.ceil((qbb[2] - qbb[0] + 2 * Q_REACH) / U), QH = Math.ceil((qbb[3] - qbb[1] + 2 * Q_REACH) / U);
-const QBOX = [qbb[0] - Q_REACH, qbb[1] - Q_REACH, QW * U, QH * U];
-const QTEX = new Float32Array(QW * QH * 4);
-{
+let QW = 1, QH = 1, QBOX = [0, 0, 1, 1], QTEX = new Float32Array([1e4, -1, 0, 0]);
+if (!REDUCED) {
+  const qSeg = QPL.pts.concat([QPL.end]), qArc = qSeg.map((_, i) => i < QPL.pts.length ? i * DS : L_ALL);
+  let qbb = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, y] of qSeg) qbb = [Math.min(qbb[0], x), Math.min(qbb[1], y), Math.max(qbb[2], x), Math.max(qbb[3], y)];
+  QW = Math.ceil((qbb[2] - qbb[0] + 2 * Q_REACH) / U);
+  QH = Math.ceil((qbb[3] - qbb[1] + 2 * Q_REACH) / U);
+  QBOX = [qbb[0] - Q_REACH, qbb[1] - Q_REACH, QW * U, QH * U];
+  QTEX = new Float32Array(QW * QH * 4);
   const best = new Float32Array(QW * QH).fill(Q_REACH * Q_REACH);
   for (let p = 0; p < QW * QH; p++) { QTEX[p*4] = 1e4; QTEX[p*4 + 1] = -1; }
   for (let i = 0; i + 1 < qSeg.length; i++) {
@@ -327,7 +350,7 @@ const Ws = Math.ceil((Wm + 2 * SH_PAD) / SH_DOWN), Hs = Math.ceil((Hm + 2 * SH_P
 
 // ====================== 3. WebGL2:背景 + 玻璃在同一个片元着色器里;投影另走三个小 pass ======================
 const canvas = document.getElementById("gl");
-const gl = Q.get("gl") === "0" ? null : canvas.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
+const gl = Q.get("gl") === "0" ? null : canvas.getContext("webgl2", { antialias: false, preserveDrawingBuffer: isFreezeMode });
 const f1 = v => v.toFixed(3);   // JS 数字 → GLSL 浮点字面量
 const VS = `#version 300 es
 in vec2 p; out vec2 vUv; void main() { vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
@@ -533,13 +556,19 @@ function setFrame(arc, st) {
     set(u, "uBead", "uniform4f", b[0], b[1], b[2], merge); set(u, "uBeadSq", "uniform3f", b[3], b[4], b[5]);
   }
 }
-// 画一帧:投影三个 pass → 主画面
-function render() {
-  gl.viewport(0, 0, Ws, Hs);
-  gl.useProgram(progMask); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[0]); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.useProgram(progBlur);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[1]); gl.uniform1i(uBl.uSrc, 2); gl.uniform2f(uBl.uDir, 1 / Ws, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[0]); gl.uniform1i(uBl.uSrc, 3); gl.uniform2f(uBl.uDir, 0, 1 / Hs); gl.drawArrays(gl.TRIANGLES, 0, 3);
+let shadowDirty = true, lastShArc = NaN, lastShKey = "";
+let shadowPassCount = 0;
+// 画一帧:投影三个 pass(仅状态变化时重算) → 主画面
+function render(needShadow) {
+  if (needShadow) {
+    gl.viewport(0, 0, Ws, Hs);
+    gl.useProgram(progMask); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[0]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.useProgram(progBlur);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[1]); gl.uniform1i(uBl.uSrc, 2); gl.uniform2f(uBl.uDir, 1 / Ws, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[0]); gl.uniform1i(uBl.uSrc, 3); gl.uniform2f(uBl.uDir, 0, 1 / Hs); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    shadowPassCount += 1;
+    shadowDirty = false;
+  }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
   gl.useProgram(prog); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -549,8 +578,10 @@ let dpr = 1, boxW = 0, boxH = 0, boxX = 0, boxY = 0;
 function layout() {
   const vw = innerWidth, vh = innerHeight;
   dpr = Math.min(CFG.MAX_DPR, devicePixelRatio || 1);
-  boxW = vw < 640 ? vw * CFG.MOBILE_VW : Math.min(vw * CFG.DESK_VW, CFG.MAX_W);
-  const s = boxW / bw; boxH = bh * s; boxX = (vw - boxW) / 2; boxY = (vh - boxH) / 2;
+  const targetW = vw < 640 ? vw * CFG.MOBILE_VW : Math.min(vw * CFG.DESK_VW, CFG.MAX_W);
+  const s = Math.min(targetW / bw, (vh * 0.82) / bh);
+  boxW = bw * s; boxH = bh * s; boxX = (vw - boxW) / 2; boxY = (vh - boxH) / 2;
+  shadowDirty = true;
   if (!glOK) return;
   canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr); gl.viewport(0, 0, canvas.width, canvas.height);
   gl.useProgram(prog);
@@ -587,8 +618,13 @@ function buildFallback() {
   document.body.classList.add("fallback");
   const fb = document.getElementById("fb"), T = THEMES[0];
   fb.style.background = T.base;
-  T.blobs.forEach((c, i) => { const b = document.createElement("div"); b.className = "blob";
-    b.style.cssText = `left:${[10, 60, 35, 75, 5][i]}vw;top:${[-20, -10, 40, 50, 55][i]}vh;background:${c};opacity:.75;animation-delay:${-i * 5}s`; fb.append(b); });
+  T.blobs.forEach((c, i) => {
+    const blob = document.createElement("div");
+    blob.className = "blob";
+    const [r, g, b] = rgb(c).map(v => Math.round(v * 255));
+    blob.style.cssText = `left:${[10, 60, 35, 75, 5][i]}vw;top:${[-20, -10, 40, 50, 55][i]}vh;background:radial-gradient(circle, rgba(${r},${g},${b},.85) 0%, rgba(${r},${g},${b},.45) 38%, rgba(${r},${g},${b},0) 72%);animation-delay:${-i * 5}s`;
+    fb.append(blob);
+  });
   const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", DATA.box.join(" ")); svg.setAttribute("aria-label", "hzyyyyy"); svg.setAttribute("role", "img");
   for (const cls of ["sh", "rim", "ink"]) {
@@ -632,30 +668,40 @@ function drawFallback(arc, st) {
 }
 
 // ====================== 7. 主循环 ======================
-layout(); addEventListener("resize", () => { layout(); if (glOK && REDUCED) requestAnimationFrame(frame); });
-const T_FREEZE = Q.get("t") !== null ? +Q.get("t") : null;     // 定格在正文书写的某个比例(开场视为已结束)
-const AT = Q.get("at") !== null ? +Q.get("at") : null;          // 定格在整条时间线(从加载算起)的第几秒
-const TH_PREVIEW = Q.get("th") !== null ? +Q.get("th") : null;  // 预览写完若干秒后的配色状态
+layout(); addEventListener("resize", () => { layout(); if (glOK && REDUCED && !rafId) rafId = requestAnimationFrame(frame); });
 const introStart = CFG.LOAD_DELAY, nameStart = introStart + INTRO_DUR;
 const siteNav = document.querySelector(".site-nav");
-const isFreezeMode = AT !== null || T_FREEZE !== null || TH_PREVIEW !== null;
-if (siteNav && !isFreezeMode) {
-  if (REDUCED) {
-    siteNav.classList.add("is-visible");
-  } else {
-    setTimeout(() => siteNav.classList.add("is-peek"), 1200);
-    setTimeout(() => {
-      siteNav.classList.remove("is-peek");
-      siteNav.classList.add("is-visible");
-    }, Math.round((nameStart + WRITE_TOTAL) * 1000));
+if (siteNav && isFreezeMode) siteNav.hidden = true;
+let navPeek = false, navVisible = false;
+function syncNav(el) {
+  if (!siteNav || isFreezeMode) return;
+  const peek = !REDUCED && el >= 1.2 && el < nameStart + WRITE_TOTAL;
+  const visible = REDUCED || el >= nameStart + WRITE_TOTAL;
+  if (peek !== navPeek) {
+    siteNav.classList.toggle("is-peek", peek);
+    navPeek = peek;
+  }
+  if (visible !== navVisible) {
+    siteNav.classList.toggle("is-visible", visible);
+    navVisible = visible;
   }
 }
+let rafId = 0, shouldLoop = !REDUCED && (glOK || (AT === null && T_FREEZE === null));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  } else if (shouldLoop && !rafId) {
+    rafId = requestAnimationFrame(frame);
+  }
+});
 const t0 = performance.now();
 if (glOK) applyTheme(themeState(0)); else buildFallback();
 function frame(now) {
+  rafId = 0;
   const real = (now - t0) / 1000;
   let el = AT !== null ? AT : T_FREEZE !== null ? nameStart + T_FREEZE * WRITE_TOTAL : real;
   if (REDUCED) el = nameStart + WRITE_TOTAL;
+  syncNav(el);
   const tw = el - nameStart, arc = tw >= 0 ? arcAt(tw) : -1e4;   // 正文还没开始时给负弧长,起笔圆头不会提前露出
   const st = introState(el - introStart);
   const sinceDone = TH_PREVIEW !== null ? TH_PREVIEW : REDUCED ? 0 : tw - WRITE_TOTAL;
@@ -663,15 +709,21 @@ function frame(now) {
     gl.useProgram(prog); gl.uniform1f(uni.uT, REDUCED ? 3 : real * CFG.BG_SPEED);
     applyTheme(themeState(sinceDone));
     setFrame(arc, st);
-    render();
+    const introOn = st.head > st.tail || st.bead ? 1 : 0;
+    const shKey = introOn ? `${st.tail.toFixed(2)},${st.head.toFixed(2)},${st.qr.toFixed(2)},${st.bead ? st.bead.map(v => v.toFixed(1)).join(",") : ""},${st.beadAlpha.toFixed(2)}` : "0";
+    const needShadow = shadowDirty || arc !== lastShArc || shKey !== lastShKey;
+    render(needShadow);
+    if (needShadow) { lastShArc = arc; lastShKey = shKey; }
   } else drawFallback(arc, st);
   const frozen = AT !== null || T_FREEZE !== null;
-  if (!REDUCED && (glOK || (!frozen && el < nameStart + WRITE_TOTAL + .5))) requestAnimationFrame(frame);   // 背景一直流动;降级版写完就停;减弱动态时只画一帧
+  shouldLoop = !REDUCED && (glOK || (!frozen && el < nameStart + WRITE_TOTAL + .5));
+  if (shouldLoop && !document.hidden) rafId = requestAnimationFrame(frame);   // 背景一直流动;降级版写完就停;减弱动态时只画一帧
 }
-requestAnimationFrame(frame);
+rafId = requestAnimationFrame(frame);
 // 调试信息:控制台可检查位移、速度、统一笔宽和开场状态。
 window.__hero = { WRITE_TOTAL, INTRO_DUR, introStart, nameStart, QT, L_HOOK, L_ALL, L_TRAVEL, QOFF, D,
-  glOK, Wm, Hm, QW, QH, strokeWidth: 2 * R_PEN, arcAt, speedAt: nameMotion.speedAt, introState, travelMotion };
+  glOK, Wm, Hm, QW, QH, strokeWidth: 2 * R_PEN, arcAt, speedAt: nameMotion.speedAt, introState, travelMotion,
+  get shadowPassCount() { return shadowPassCount; } };
 
 </script>
 </body>

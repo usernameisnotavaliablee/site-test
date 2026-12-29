@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content"
 TEMPLATES_DIR = ROOT / "templates"
 BLOG_DIR = ROOT / "blog"
+POSTERS_DIR = BLOG_DIR / "posters"
 FONTS_SOURCE_DIR = ROOT / "fonts" / "source"
 FONTS_WEB_DIR = ROOT / "fonts" / "web"
 
@@ -442,7 +443,7 @@ class MarkdownRenderer:
             f'<div class="code-block">'
             f'<div class="code-head"><span>{esc(label)}</span>'
             f'<button class="code-copy-btn" type="button">复制</button></div>'
-            f'<pre><code class="lang-{esc(normalize_lang(label))}">{highlighted}</code></pre>'
+            f'<pre tabindex="0"><code class="lang-{esc(normalize_lang(label))}">{highlighted}</code></pre>'
             f'</div>'
         )
 
@@ -540,7 +541,7 @@ class MarkdownRenderer:
             )
             rows_html.append(f"<tr>{tds}</tr>")
         return (
-            '<div class="table-wrap"><table>'
+            '<div class="table-wrap" tabindex="0"><table>'
             f"<thead><tr>{ths}</tr></thead>"
             f"<tbody>{''.join(rows_html)}</tbody>"
             "</table></div>"
@@ -799,9 +800,25 @@ def _scope_css_block(css_text: str, root_id: str, id_map: Dict[str, str], kf_map
             inner = src[brace + 1:j - 1]
             leading_m = re.match(r"^((?:\x00CSSCOM\d+\x00|\s)*)([\s\S]*)$", prelude)
             lead_com, core_prelude = leading_m.group(1), leading_m.group(2).strip()
-            if core_prelude.startswith("@keyframes"):
+            at_m = re.match(r"^(@[A-Za-z-]+)(?=$|[\s({])", core_prelude)
+            at_name = at_m.group(1).lower() if at_m else ""
+            if at_name in (
+                "@keyframes",
+                "@-webkit-keyframes",
+                "@font-face",
+                "@property",
+                "@counter-style",
+                "@page",
+            ):
                 out.append(f"{lead_com}{core_prelude} {{{inner}}}")
-            elif core_prelude.startswith("@media") or core_prelude.startswith("@supports"):
+            elif at_name in (
+                "@media",
+                "@supports",
+                "@container",
+                "@layer",
+                "@scope",
+                "@document",
+            ):
                 out.append(f"{lead_com}{core_prelude} {{{scope_rules(inner)}}}")
             else:
                 out.append(f"{lead_com}{prefix_selectors(core_prelude)} {{{inner}}}")
@@ -884,6 +901,28 @@ def scope_svg_ids(svg_text: str, prefix: str) -> str:
     for idx, block in enumerate(styles):
         work = work.replace(f"\x00SVGSTYLE{idx}\x00", block)
     return work
+
+
+def prepare_standalone_svg(svg_text: str) -> str:
+    """清理独立 SVG 文件并规范根属性，供 <img> 懒加载使用。"""
+    work = re.sub(r"<\?xml[^>]*\?>\s*", "", svg_text)
+    work = re.sub(r"<!--[\s\S]*?-->", "", work)
+    work = re.sub(r"[ \t]+$", "", work, flags=re.MULTILINE)
+    work = re.sub(r"\n{3,}", "\n\n", work).strip()
+
+    svg_open = re.search(r"<svg\b[^>]*>", work)
+    if svg_open:
+        tag = svg_open.group(0)
+        tag = re.sub(r"""\s+(?:role|aria-label|aria-labelledby|aria-hidden)=(["'])[^"']*\1""", "", tag)
+        if not re.search(r"""\bxmlns=["']""", tag):
+            tag = tag[:-1] + ' xmlns="http://www.w3.org/2000/svg">'
+        if "preserveAspectRatio=" in tag:
+            tag = re.sub(r"""\bpreserveAspectRatio=(["'])[^"']*\1""", 'preserveAspectRatio="xMidYMid meet"', tag, count=1)
+        else:
+            tag = tag[:-1] + ' preserveAspectRatio="xMidYMid meet">'
+        tag = tag[:-1] + ' aria-hidden="true">'
+        work = work[:svg_open.start()] + tag + work[svg_open.end():]
+    return work + "\n"
 
 
 def generate_cover_svg(slug: str, channel: str, motif: str = "", bg_override: str = "") -> str:
@@ -1146,7 +1185,12 @@ def build_channel_band(counts: Dict[str, int]) -> str:
     )
 
 
-def build_index_page(posts: List[Post], template: str, asset_ver: str) -> str:
+def build_index_page(
+    posts: List[Post],
+    template: str,
+    asset_ver: str,
+    poster_vers: Dict[str, str],
+) -> str:
     featured_post = next((p for p in posts if p.featured), posts[0] if posts else None)
     featured_html = ""
     if featured_post:
@@ -1195,7 +1239,13 @@ def build_index_page(posts: List[Post], template: str, asset_ver: str) -> str:
 
     entries_html: List[str] = []
     for idx, p in enumerate(posts):
-        cover = build_cover_markup(p, "../", f"pg{idx}-")
+        if p.cover_image:
+            cover = build_cover_markup(p, "../", f"pg{idx}-")
+        else:
+            cover = (
+                f'<img class="card-poster-img" src="./posters/{esc(p.slug)}.svg?v={poster_vers[p.slug]}" '
+                'width="800" height="500" alt="" aria-hidden="true" loading="lazy" decoding="async">'
+            )
         entries_html.append(
             f'<article class="post-item" data-channel="{esc(p.channel)}">'
             f'<a class="post-link" href="./{esc(p.slug)}/">'
@@ -1448,8 +1498,21 @@ def clean_old_post_dirs(active_slugs: set[str]) -> None:
     if not BLOG_DIR.exists():
         return
     for entry in BLOG_DIR.iterdir():
-        if entry.is_dir() and not entry.name.startswith(".") and entry.name not in active_slugs:
+        if (
+            entry.is_dir()
+            and not entry.name.startswith(".")
+            and entry.name != "posters"
+            and entry.name not in active_slugs
+        ):
             shutil.rmtree(entry)
+
+
+def clean_old_posters(active_slugs: set[str]) -> None:
+    if not POSTERS_DIR.exists():
+        return
+    for entry in POSTERS_DIR.iterdir():
+        if entry.is_file() and entry.suffix == ".svg" and entry.stem not in active_slugs:
+            entry.unlink()
 
 
 def main() -> None:
@@ -1469,10 +1532,21 @@ def main() -> None:
     asset_ver = h.hexdigest()[:8]
 
     BLOG_DIR.mkdir(parents=True, exist_ok=True)
+    POSTERS_DIR.mkdir(parents=True, exist_ok=True)
     clean_old_post_dirs({p.slug for p in posts})
 
+    poster_vers: Dict[str, str] = {}
+    for post in posts:
+        if post.cover_image:
+            continue
+        standalone_svg = prepare_standalone_svg(post.cover_svg)
+        poster_bytes = standalone_svg.encode("utf-8")
+        (POSTERS_DIR / f"{post.slug}.svg").write_bytes(poster_bytes)
+        poster_vers[post.slug] = hashlib.sha256(poster_bytes).hexdigest()[:8]
+    clean_old_posters(set(poster_vers))
+
     generated_docs: List[str] = []
-    index_html = build_index_page(posts, index_tpl, asset_ver)
+    index_html = build_index_page(posts, index_tpl, asset_ver, poster_vers)
     (BLOG_DIR / "index.html").write_text(index_html, encoding="utf-8")
     generated_docs.append(index_html)
 

@@ -8,6 +8,8 @@
 <meta property="og:title" content="C-41 彩色负片居家恒温冲洗记录">
 <meta property="og:description" content="整理 38℃ 水浴条件下的 C-41 显影、漂定、水洗步骤，以及去色罩反相扫描时的基线校正流程。">
 <meta property="og:type" content="article">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
 <link rel="alternate" type="application/rss+xml" title="hzyyyyy Blog RSS" href="../../rss.xml">
 <script>
 (() => {
@@ -19,7 +21,7 @@
 })();
 </script>
 <link rel="preload" href="../../fonts/web/anthropic-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../blog.css?v=52c08e7e">
+<link rel="stylesheet" href="../blog.css?v=183f0ee0">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到正文</a>
@@ -66,7 +68,7 @@
   <defs>
 
     <filter id="ph-dr-paper-grain" x="0%" y="0%" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" seed="17" result="dr-noise"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="17" result="dr-noise"/>
       <feColorMatrix type="matrix" in="dr-noise" values="
         0 0 0 0 0.25
         0 0 0 0 0.21
@@ -858,7 +860,7 @@
         <p>在家冲洗 C-41 彩色负片的关键变量只有两个：<strong>温度一致性</strong>与<strong>药液倒置节奏</strong>。相比黑白显影（如 D-76）允许较宽的容差，彩负显影偏离目标温度 0.5℃ 就可能带来明显的青偏或品偏。</p>
 <h2 id="sec-1">标准水浴流程</h2>
 <p>开始前先把恒温箱预热到 39℃ 左右，提前半小时将装好药液的量瓶和显影罐一并浸入水中。以下是常规 38℃ 工艺的参考时间表：</p>
-<div class="table-wrap"><table><thead><tr><th>工序</th><th>温度</th><th>时长</th><th>搅动方式</th><th>备注</th></tr></thead><tbody><tr><td>预湿</td><td>38.0℃</td><td>1 min</td><td>缓慢旋转</td><td>平衡片基与罐体温度</td></tr><tr><td>彩显（CD）</td><td>38.0℃ ± 0.3℃</td><td>3 min 15 s</td><td>前 30 秒连续，之后每 30 秒倒置 4 次</td><td>倒液计时包含 10 秒倾倒余量</td></tr><tr><td>漂定（Blix）</td><td>35–38℃</td><td>6 min 30 s</td><td>每 30 秒倒置 4 次</td><td>可先开盖排气一次</td></tr><tr><td>水洗</td><td>35–38℃</td><td>3 min</td><td>流水换水 5–6 次</td><td>水温差控制在 3℃ 以内</td></tr><tr><td>稳定剂</td><td>室温</td><td>1 min</td><td>轻柔浸泡，不冲洗</td><td>取出直接垂挂晾干</td></tr></tbody></table></div>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>工序</th><th>温度</th><th>时长</th><th>搅动方式</th><th>备注</th></tr></thead><tbody><tr><td>预湿</td><td>38.0℃</td><td>1 min</td><td>缓慢旋转</td><td>平衡片基与罐体温度</td></tr><tr><td>彩显（CD）</td><td>38.0℃ ± 0.3℃</td><td>3 min 15 s</td><td>前 30 秒连续，之后每 30 秒倒置 4 次</td><td>倒液计时包含 10 秒倾倒余量</td></tr><tr><td>漂定（Blix）</td><td>35–38℃</td><td>6 min 30 s</td><td>每 30 秒倒置 4 次</td><td>可先开盖排气一次</td></tr><tr><td>水洗</td><td>35–38℃</td><td>3 min</td><td>流水换水 5–6 次</td><td>水温差控制在 3℃ 以内</td></tr><tr><td>稳定剂</td><td>室温</td><td>1 min</td><td>轻柔浸泡，不冲洗</td><td>取出直接垂挂晾干</td></tr></tbody></table></div>
 <h2 id="sec-2">翻拍与反相基线</h2>
 <p>用微距或翻拍架数字化负片时，先拍一帧<strong>未曝光的片头橙色色罩区域</strong>作为白平衡采样点。在 Lightroom 或 DaVinci Resolve 中按以下顺序处理：</p>
 <ol><li>对色罩采样区执行白平衡吸管校色，抵消橙色片基偏色。</li><li>分别拉直红、绿、蓝三条色阶曲线端点，对准直方图两侧有效信息起止点。</li><li>在线性反转后再微调中间调灰平衡，优先保证中性灰建筑与肤色区域不发绿。</li></ol>
@@ -910,6 +912,6 @@
   </div>
 </div>
 
-<script src="../blog.js?v=52c08e7e" defer></script>
+<script src="../blog.js?v=183f0ee0" defer></script>
 </body>
 </html>

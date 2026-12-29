@@ -27,9 +27,21 @@
       syncThemeBtn();
     };
     if (typeof document.startViewTransition === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.startViewTransition(applyNextTheme);
+      const vt = document.startViewTransition(() => {
+        root.classList.add('is-theme-switching');
+        applyNextTheme();
+        void root.offsetHeight;
+      });
+      vt.updateCallbackDone.then(() => {
+        requestAnimationFrame(() => root.classList.remove('is-theme-switching'));
+      }).catch(() => {
+        root.classList.remove('is-theme-switching');
+      });
     } else {
+      root.classList.add('is-theme-switching');
       applyNextTheme();
+      void root.offsetHeight;
+      requestAnimationFrame(() => root.classList.remove('is-theme-switching'));
     }
   };
 
@@ -47,6 +59,19 @@
     const tag = target.tagName;
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
   };
+
+  // ---- 入场动画清理：避免显隐切换后重播 fadeUp ----
+  document.querySelectorAll('.reveal').forEach(el => {
+    const clearReveal = () => {
+      el.classList.remove('reveal', 'reveal-delay-1', 'reveal-delay-2', 'reveal-delay-3');
+    };
+    const timer = setTimeout(clearReveal, 700);
+    el.addEventListener('animationend', e => {
+      if (e.target !== el) return;
+      clearTimeout(timer);
+      clearReveal();
+    }, { once: true });
+  });
 
   // ---- 列表页：分类筛选与视图切换 ----
   const collection = document.querySelector('[data-post-collection]');
@@ -81,8 +106,11 @@
       });
     });
 
-    const applyFilter = (channel, updateHash = false) => {
+    const filterBar = document.querySelector('.filter-bar');
+
+    const applyFilter = (channel, updateHash = false, compensateScroll = false) => {
       const target = channel || 'all';
+      const beforeTop = compensateScroll && filterBar ? filterBar.getBoundingClientRect().top : 0;
       let count = 0;
       pills.forEach(pill => {
         const active = pill.dataset.filterChannel === target;
@@ -107,10 +135,16 @@
         const nextHash = target === 'all' ? '' : `#${encodeURIComponent(target)}`;
         history.replaceState(null, '', nextHash || location.pathname + location.search);
       }
+      if (compensateScroll && filterBar) {
+        const afterTop = filterBar.getBoundingClientRect().top;
+        if (Math.abs(afterTop - beforeTop) > 1) {
+          window.scrollBy({ top: afterTop - beforeTop, behavior: 'instant' });
+        }
+      }
     };
 
     pills.forEach(pill => {
-      pill.addEventListener('click', () => applyFilter(pill.dataset.filterChannel, true));
+      pill.addEventListener('click', () => applyFilter(pill.dataset.filterChannel, true, true));
     });
 
     const postIndexEl = document.getElementById('post-index');
@@ -119,17 +153,19 @@
         const ch = btn.dataset.jumpChannel;
         if (!ch) return;
         if (btn.tagName === 'A') e.preventDefault();
-        applyFilter(ch, true);
+        applyFilter(ch, true, false);
         if (postIndexEl) {
           const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          postIndexEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+          requestAnimationFrame(() => {
+            postIndexEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+          });
         }
       });
     });
 
     const initHash = safeDecode(location.hash.replace(/^#/, ''));
     const validChannels = new Set(pills.map(p => p.dataset.filterChannel));
-    applyFilter(validChannels.has(initHash) ? initHash : 'all', false);
+    applyFilter(validChannels.has(initHash) ? initHash : 'all', false, false);
   }
 
   // ---- 动态海报：离开视口自动暂停 ----
@@ -154,33 +190,40 @@
     }
   });
 
-  // ---- 文章页：阅读进度条 ----
+  // ---- 文章页：统一 rAF 滚动调度器（阅读进度条与目录高亮） ----
   const progressBar = document.querySelector('[data-reading-progress]');
   const articleEl = document.querySelector('[data-article-body]');
-  if (progressBar && articleEl) {
-    let ticking = false;
-    const updateProgress = () => {
-      ticking = false;
-      const rect = articleEl.getBoundingClientRect();
-      const total = Math.max(1, articleEl.offsetHeight - window.innerHeight * 0.65);
-      const passed = Math.min(total, Math.max(0, -rect.top + 80));
-      progressBar.style.transform = `scaleX(${(passed / total).toFixed(4)})`;
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(updateProgress);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    updateProgress();
-  }
-
-  // ---- 文章页：目录当前章节高亮 ----
   const tocLinks = Array.from(document.querySelectorAll('.toc-list a[href^="#"]'));
-  if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
-    const headings = Array.from(document.querySelectorAll('.prose h2[id], .prose h3[id]'));
+  const headings = tocLinks.length > 0
+    ? Array.from(document.querySelectorAll('.prose h2[id], .prose h3[id]'))
+    : [];
+  const mobileToc = document.querySelector('.mobile-toc');
+  if ((progressBar && articleEl) || headings.length > 0) {
+    let articleTop = 0;
+    let articleHeight = 0;
+    let docScrollHeight = 0;
+    let headingOffsets = [];
+    let activeTocId = null;
+    let scrollTicking = false;
+
+    const isTocVisible = () => window.innerWidth >= 1100 || Boolean(mobileToc && mobileToc.open);
+
+    // 几何量以文档坐标（px）缓存，滚动帧内避免触发布局回流
+    const measureLayout = () => {
+      const y = window.scrollY;
+      if (articleEl) {
+        articleTop = articleEl.getBoundingClientRect().top + y;
+        articleHeight = articleEl.offsetHeight;
+      }
+      docScrollHeight = document.documentElement.scrollHeight;
+      if (headings.length > 0) {
+        headingOffsets = headings.map(h => h.getBoundingClientRect().top + y);
+      }
+    };
+
     const setActiveToc = id => {
+      if (id === activeTocId) return;
+      activeTocId = id;
       tocLinks.forEach(link => {
         const active = link.getAttribute('href') === `#${id}`;
         link.classList.toggle('is-active', active);
@@ -188,32 +231,67 @@
         else link.removeAttribute('aria-current');
       });
     };
-    const syncTocByScroll = () => {
-      if (headings.length === 0) return;
-      const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+
+    const updateProgress = (y, vh) => {
+      if (!progressBar || !articleEl) return;
+      const total = Math.max(1, articleHeight - vh * 0.65);
+      const passed = Math.min(total, Math.max(0, y - articleTop + 80));
+      progressBar.style.transform = `scaleX(${(passed / total).toFixed(4)})`;
+    };
+
+    const syncTocByScroll = (y = window.scrollY, vh = window.innerHeight) => {
+      if (headings.length === 0 || !isTocVisible()) return;
+      const nearBottom = vh + y >= docScrollHeight - 24;
       if (nearBottom) {
         setActiveToc(headings[headings.length - 1].id);
         return;
       }
+      const threshold = y + 130;
       let current = headings[0];
-      for (const h of headings) {
-        if (h.getBoundingClientRect().top <= 130) current = h;
+      for (let i = 0; i < headings.length; i += 1) {
+        if (headingOffsets[i] <= threshold) current = headings[i];
         else break;
       }
       setActiveToc(current.id);
     };
-    if (headings.length > 0) {
-      setActiveToc(headings[0].id);
-      const observer = new IntersectionObserver(entries => {
-        const visible = entries
-          .filter(e => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length > 0) setActiveToc(visible[0].target.id);
-        else syncTocByScroll();
-      }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
-      headings.forEach(h => observer.observe(h));
-      window.addEventListener('scroll', syncTocByScroll, { passive: true });
+
+    const flushScroll = () => {
+      scrollTicking = false;
+      const y = window.scrollY;
+      const vh = window.innerHeight;
+      updateProgress(y, vh);
+      syncTocByScroll(y, vh);
+    };
+
+    const onScroll = () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(flushScroll);
+    };
+
+    const refreshLayout = () => {
+      measureLayout();
+      onScroll();
+    };
+
+    if (mobileToc) {
+      mobileToc.addEventListener('toggle', () => {
+        measureLayout();
+        if (mobileToc.open) syncTocByScroll();
+      });
     }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', refreshLayout, { passive: true });
+    window.addEventListener('load', refreshLayout, { once: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(refreshLayout);
+    }
+
+    measureLayout();
+    if (headings.length > 0) setActiveToc(headings[0].id);
+    updateProgress(window.scrollY, window.innerHeight);
+    syncTocByScroll(window.scrollY, window.innerHeight);
   }
 
   // ---- 文章页：移动端折叠目录点击后自动收起 ----
@@ -299,6 +377,7 @@
 
   // ---- 脚注内联气泡预览 ----
   const fnRefs = Array.from(document.querySelectorAll('a.fn-ref'));
+  const siteHeader = document.querySelector('.site-header');
   let closeFnPop = () => {};
   if (fnRefs.length > 0) {
     const pop = document.createElement('div');
@@ -327,6 +406,10 @@
       if (!targetId) return;
       const fnItem = document.getElementById(targetId);
       if (!fnItem) return;
+
+      // 先读锚点与顶栏几何（视口 px），再写气泡 DOM，最后读气泡尺寸
+      const r = ref.getBoundingClientRect();
+      const headerBottom = (siteHeader?.offsetHeight || 64) + 12;
       const clone = fnItem.cloneNode(true);
       clone.querySelectorAll('.fn-back').forEach(el => el.remove());
       pop.innerHTML = `<div class="fn-popover-head">注释 ${ref.textContent}</div><div>${clone.innerHTML}</div>`;
@@ -335,15 +418,12 @@
       openScrollY = window.scrollY;
       ref.setAttribute('aria-describedby', pop.id);
 
-      const r = ref.getBoundingClientRect();
       const pr = pop.getBoundingClientRect();
-      const left = Math.min(Math.max(12, r.left - pr.width / 2 + r.width / 2), window.innerWidth - pr.width - 12);
-      const headerBottom = (document.querySelector('.site-header')?.offsetHeight || 64) + 12;
+      const left = Math.max(12, Math.min(r.left - pr.width / 2 + r.width / 2, window.innerWidth - pr.width - 12));
       const aboveTop = r.top - pr.height - 10;
       const rawTop = aboveTop <= headerBottom ? r.bottom + 10 : aboveTop;
       const maxTop = window.innerHeight - pr.height - 12;
-      const minTop = headerBottom <= maxTop ? headerBottom : 12;
-      const top = Math.max(minTop, Math.min(maxTop, rawTop));
+      const top = Math.max(headerBottom, Math.min(Math.max(headerBottom, maxTop), rawTop));
       pop.style.left = `${Math.round(left)}px`;
       pop.style.top = `${Math.round(top)}px`;
     };
@@ -372,7 +452,8 @@
       ref.addEventListener('click', e => {
         const wasOpenBeforeTap = openBeforeTap.has(ref);
         openBeforeTap.delete(ref);
-        if ((!canHover() || window.innerWidth < 860) && !wasOpenBeforeTap) {
+        const isKeyboardClick = e.detail === 0;
+        if ((!canHover() || window.innerWidth < 860) && !wasOpenBeforeTap && !(isKeyboardClick && activeRef === ref)) {
           e.preventDefault();
           showPop(ref);
           return;
@@ -443,7 +524,12 @@
             return res.json();
           })
           .then(data => {
-            indexData = Array.isArray(data) ? data : [];
+            indexData = Array.isArray(data)
+              ? data.map(item => ({
+                ...item,
+                _hay: `${item.title} ${item.summary} ${item.channel_label} ${(item.tags || []).join(' ')} ${item.excerpt || ''}`.toLowerCase()
+              }))
+              : [];
             return indexData;
           })
           .catch(() => {
@@ -476,12 +562,9 @@
         return;
       }
       const list = indexData || [];
-      currentMatches = !lower
+      currentMatches = (!lower
         ? list
-        : list.filter(item => {
-            const hay = `${item.title} ${item.summary} ${item.channel_label} ${(item.tags || []).join(' ')} ${item.excerpt || ''}`.toLowerCase();
-            return hay.includes(lower);
-          });
+        : list.filter(item => item._hay.includes(lower))).slice(0, 30);
       selectedIdx = 0;
       if (currentMatches.length === 0) {
         resultsEl.innerHTML = `<div class="search-empty">${q ? '无匹配结果' : '暂无可检索文章'}</div>`;
@@ -507,7 +590,21 @@
 
     let hideSearchTimer = null;
     let openSearchRafId = null;
+    let searchDebounceTimer = null;
     const isSearchOpen = () => backdrop.classList.contains('is-open');
+
+    const scheduleRender = value => {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = null;
+      if (!value.trim()) {
+        renderResults('');
+        return;
+      }
+      searchDebounceTimer = setTimeout(() => {
+        searchDebounceTimer = null;
+        renderResults(value);
+      }, 80);
+    };
 
     const openSearch = () => {
       closeFnPop();
@@ -533,13 +630,19 @@
         cancelAnimationFrame(openSearchRafId);
         openSearchRafId = null;
       }
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = null;
       backdrop.classList.remove('is-open');
       document.body.style.overflow = '';
       clearTimeout(hideSearchTimer);
       hideSearchTimer = setTimeout(() => {
         if (!isSearchOpen()) backdrop.hidden = true;
       }, 180);
-      if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+      if (lastFocused && lastFocused !== document.body && typeof lastFocused.focus === 'function') {
+        lastFocused.focus();
+      } else {
+        input.blur();
+      }
     };
 
     const getFocusableInModal = () => Array.from(
@@ -551,7 +654,25 @@
     backdrop.addEventListener('click', e => {
       if (e.target === backdrop) closeSearch();
     });
-    input.addEventListener('input', () => renderResults(input.value));
+    resultsEl.addEventListener('pointermove', e => {
+      const itemEl = e.target.closest('.search-result-item');
+      if (!itemEl || !resultsEl.contains(itemEl)) return;
+      const idx = Number(itemEl.dataset.searchIdx);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= currentMatches.length || idx === selectedIdx) return;
+      const prev = resultsEl.querySelector('.search-result-item.is-selected');
+      if (prev) prev.classList.remove('is-selected');
+      itemEl.classList.add('is-selected');
+      selectedIdx = idx;
+    });
+    input.addEventListener('input', e => {
+      if (e.isComposing) return;
+      scheduleRender(input.value);
+    });
+    input.addEventListener('compositionend', () => {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = null;
+      renderResults(input.value);
+    });
     input.addEventListener('keydown', e => {
       if (e.isComposing) return;
       if (e.key === 'ArrowDown') {
