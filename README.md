@@ -2,9 +2,11 @@
 
 静态个人站，包含四套滚动开场、作品、相册和 Markdown 博客。页面、脚本、字体和媒体可从子目录提供，无需服务器端应用。
 
+完整站在 [`codex/complete-site`](https://github.com/usernameisnotavaliablee/site-test/tree/codex/complete-site)。已有多个工作树时，用 `git worktree list` 找到这个分支的目录。以下命令都在该目录的根部执行。四个 `design/*` 分支保留插画原型与影片渲染源码。
+
 ## 本地预览
 
-在仓库根目录运行以下命令。
+仓库已包含生成页。只看现有页面时，直接启动本地服务即可。
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -27,17 +29,30 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ## 内容维护
 
-- 首页和作品页使用 `templates/folio.html`、`templates/home.html` 与 `templates/work/`。作品顺序、摄影系列与图说集中在 `scripts/portfolio.py`。照片使用去掉 EXIF 和 XMP 的 WebP 多尺寸副本。
-- 第一幕的笔迹、节奏和材质在 `stage/glass.js`。各版纸上动作和影片在 `stage/{tide,bloom,umbra,flux}/`。插画原型与第四幕离线渲染源码保存在各自的 `design/*` 分支。
-- 在 `content/` 中新增文章，沿用已有 Markdown 文件头。`draft: true` 暂不输出，`featured: true` 置顶，`title_break` 指定标题下一行起始的文字。列表海报放在 `content/posters/`，方形题图放在 `templates/illustrations/`。动效见 `assets/ink.js`、`assets/cover-glass.js` 和 `blog/glass-writing.js`。
-- 修改后在仓库根目录重建。生成器同时更新首页最近文章、正文、搜索索引、字体子集和所有静态入口。请勿直接编辑生成的 HTML。构建时会清理已移除文章的输出目录，博客下不存放其他手工目录。
+| 要改的内容 | 编辑位置 |
+| --- | --- |
+| 首页、关于、站内导航 | `templates/home.html`、`templates/about.html`、`templates/folio.html` |
+| 作品与相册 | `scripts/portfolio.py` 中的 `WORKS`、`SERIES`，以及 `templates/work.html`、`templates/work/`、`templates/photos.html`。作品样图和短片在 `assets/work/` |
+| 四幕开场 | `templates/intro.html`、`templates/visit.js`、`stage/journey.js`、`stage/glass.js`、`stage/terminal.js` 和 `stage/` 下的四个版本目录 |
+| 页面样式 | `assets/folio.css`、`assets/ink.css`、`stage/intro.css`、`stage/scenes.css` 和 `blog/blog.css` |
+| 文章、封面与题图 | `content/*.md`、`content/posters/`、`templates/illustrations/` |
+| 博客模板和交互 | `templates/blog-index.html`、`templates/blog-post.html`、`blog/blog.js`、`blog/glass-writing.js` |
+| 作品交互、手绘动画、置顶封面圆珠 | `assets/folio.js`、`assets/ink.js`、`assets/cover-glass.js` |
+
+新增文章时沿用已有 Markdown 文件头。`draft: true` 暂不输出，`featured: true` 置顶，`title_break` 指定标题下一行起始的文字。照片使用去掉 EXIF 和 XMP 的 WebP 多尺寸副本，放在 `assets/photos/`。
+
+### 构建与检查
+
+完整构建需要支持 Brotli 的 `pyftsubset`，安装方法见[字体说明](fonts/README.md)。构建会清理 `blog/` 下已移除的文章目录以及 `blog/posters/` 中失效的 SVG，手工材料请放在源文件目录。
 
 ```sh
 python3 scripts/build_blog.py
 python3 scripts/check_site.py
 ```
 
-完整构建需要 [字体说明](fonts/README.md) 中的 FontTools 和 Brotli。临时预览可加 `--skip-fonts`。静态校验只用 Python 标准库。
+构建脚本同时生成首页、作品、相册、关于页和博客。各页面的 `index.html`、`blog/posters/*.svg`、`search.json` 和博客字体子集由脚本写入。请修改上表中的源文件，再核对生成结果。
+
+临时预览可用 `python3 scripts/build_blog.py --skip-fonts` 沿用现有字体，这个选项仍会重写页面。只做验证时，单独运行 `python3 scripts/check_site.py` 即可。它只用 Python 标准库，不改动站点文件。
 
 ## 许可
 

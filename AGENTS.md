@@ -1,6 +1,6 @@
 # hzyyyyy 个人站协作约定
 
-[设计规范](design%20%281%29.md) 记录整站规划。当前的 [index.html](index.html) 实现了开场动画，问号收拢成玻璃珠，滑到 `h` 的起笔点，接着连写出 `hzyyyyy`。
+完整站在 `codex/complete-site` 分支。先用 `git worktree list` 定位已检出的工作树，在该目录执行 `git status -sb` 和 `git log -5`，保留已有改动。预览、构建和内容维护见 [README](README.md)。[早期设计规范](design%20%281%29.md) 记录开场的设计过程。
 
 ## 回复要求
 
@@ -28,19 +28,20 @@
 
 ## 项目结构与开发约定
 
-- `index.html` 内嵌样式、脚本、GLSL 着色器和笔画数据。调整书写节奏、玻璃材质和布局时先看 `CFG`，调整配色时先看 `THEMES`。
-- `probe/` 默认忽略，已跟踪两个辅助脚本。修改 `probe/question_std.js` 后，用 `node probe/question_std.js` 生成问号数据，同步更新 `index.html` 中的 `QDATA`。
-- `probe/extract_glyph.py` 用于提取字体笔画中心线。运行前安装 `fontTools`，将 `MacintoshSkeletalVariable.otf` 放入 `fonts/source/`。网页使用的字体子集及生成命令见 [字体说明](fonts/README.md)。
+- 首页、作品、相册和关于页共用 `templates/folio.html`。在 `templates/home.html`、`templates/work/`、`templates/photos.html` 和 `templates/about.html` 改页面内容，在 `scripts/portfolio.py` 改作品顺序、照片系列和图说。
+- 开场结构在 `templates/intro.html`，首访与回访判断在 `templates/visit.js`。滚动、按键、分幕加载和签名停靠由 `stage/journey.js` 控制。四个版本共用正文，按版本分别记录访问状态。
+- 玻璃书写的笔画数据、GLSL 着色器和配置在 `stage/glass.js`。调整节奏与折射时先看 `CFG`，调整配色时先看 `THEMES`。页眉与页尾签名都读取 `DATA`。字符终端在 `stage/terminal.js`，插画脚本和影片在各版的 `stage/<版本>/` 下。
+- 博客文章与海报源文件放在 `content/`，列表和正文模板在 `templates/blog-index.html`、`templates/blog-post.html`。列表玻璃珠由 `assets/cover-glass.js` 绘制，文章题图由 `blog/glass-writing.js` 绘制，检查交互时分开验证。
+- `probe/` 默认忽略，保留已跟踪的两个辅助脚本。改动问号后，先执行 `node --check probe/question_std.js` 和 `node probe/question_std.js`，将生成结果同步到 `stage/glass.js` 的 `QDATA`。提取字形中心线用 `probe/extract_glyph.py`、FontTools 和 `fonts/source/MacintoshSkeletalVariable.otf`，详见[字体说明](fonts/README.md)。
 - JavaScript、CSS、GLSL 用两空格缩进，Python 用四空格。JavaScript 保留分号，优先用 `const`。函数和普通变量用 `camelCase`，配置常量用 `UPPER_SNAKE_CASE`，Python 用 `snake_case`。改动保持局部，注释注明坐标系和单位。
 
-## 本地预览与验证
+## 构建、预览与验证
 
-页面无需安装依赖或构建。在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开 `http://127.0.0.1:8000/`。
-
-- 完整播放开场，检查问号、玻璃珠和正文的衔接，留意控制台报错。
-- 用 `/?at=3` 查看开场第 3 秒，`/?t=0.5` 查看正文写到一半的状态，`/?t=1&th=50` 查看写完 50 秒后的配色。
-- 检查 WebGL2 渲染和 `/?gl=0` 下的 SVG/CSS 降级效果。覆盖桌面、窄屏和窗口缩放。开启 `prefers-reduced-motion: reduce` 后刷新，确认页面直接显示完整字样。
-- 改动问号生成脚本时运行 `node --check probe/question_std.js`。提交前运行 `git diff --check`。
+- 仓库已有生成页。直接预览时，在完整站工作树根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，访问[首页](http://127.0.0.1:8000/)或[正文](http://127.0.0.1:8000/#works)。
+- 改动内容、模板或前端资源后，按 [README](README.md#内容维护) 运行 `python3 scripts/build_blog.py`，检查生成的页面、资源版本和字体差异。生成器会清理失效的博客目录与海报。直接修改生成页会在下次构建时被覆盖。
+- 用 `python3 scripts/check_site.py` 只读检查站内链接、资源、页面结构、搜索索引和照片元数据。提交前运行 `git diff --check`，暂存后运行 `git diff --cached --check`，核对暂存文件。
+- 开场改动按 [README 的预览入口](README.md#本地预览) 检查四版，从问号、玻璃珠、连写到终端、插画、影片与签名停靠。检查跳过、回访、直达正文、桌面与窄屏缩放、WebGL2 和 `?gl=0` 降级，以及减少动态效果下的静帧和回访。
+- 按改动范围检查明暗主题、作品详情、相册切图与返回、搜索回车、脚注及目录。触屏检查圆珠上的纵滑滚动、横拖、取消和轻点进文。验收时分别说明模拟环境和真机结果。
 
 ## 本机提交与交接
 
