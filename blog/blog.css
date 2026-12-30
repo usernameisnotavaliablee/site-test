@@ -595,7 +595,7 @@ body:has(.journal) .header-inner { max-width: 1640px; padding-inline: max(5vw,en
   clip-path: circle(50%);
   pointer-events: auto;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-drag: none;
 }

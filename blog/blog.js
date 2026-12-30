@@ -655,9 +655,13 @@
     };
 
     let hideSearchTimer = null;
-    let openSearchRafId = null;
     let searchDebounceTimer = null;
+    let pendingSubmit = false;
     const isSearchOpen = () => backdrop.classList.contains('is-open');
+    const openSelected = () => {
+      const item = currentMatches[selectedIdx];
+      if (item) location.href = resolvePostUrl(item.url);
+    };
 
     // 方向键或回车前同步冲刷 80ms 输入防抖，确保命中最新匹配列表
     const flushSearchDebounce = () => {
@@ -672,6 +676,7 @@
     const scheduleRender = value => {
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = null;
+      if (indexData === null) return;
       if (!value.trim()) {
         renderResults('');
         return;
@@ -685,27 +690,27 @@
     const openSearch = () => {
       closeFnPop();
       clearTimeout(hideSearchTimer);
-      cancelAnimationFrame(openSearchRafId);
       lastFocused = document.activeElement;
       backdrop.hidden = false;
       void backdrop.offsetWidth;
-      openSearchRafId = requestAnimationFrame(() => {
-        openSearchRafId = null;
-        backdrop.classList.add('is-open');
-        input.focus();
-      });
+      backdrop.classList.add('is-open');
+      input.focus();
       document.body.style.overflow = 'hidden';
       if (!indexData) {
         resultsEl.innerHTML = '<div class="search-empty">正在载入索引…</div>';
       }
-      loadIndex().then(data => renderResults(input.value, data === null));
+      loadIndex().then(data => {
+        if (!isSearchOpen()) return;
+        renderResults(input.value, data === null);
+        if (pendingSubmit) {
+          pendingSubmit = false;
+          openSelected();
+        }
+      });
     };
 
     const closeSearch = () => {
-      if (openSearchRafId !== null) {
-        cancelAnimationFrame(openSearchRafId);
-        openSearchRafId = null;
-      }
+      pendingSubmit = false;
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = null;
       backdrop.classList.remove('is-open');
@@ -740,14 +745,18 @@
       itemEl.classList.add('is-selected');
       selectedIdx = idx;
     });
+    // 索引到达前按回车只提交一次。继续编辑或移开焦点即撤销这次提交。
+    input.addEventListener('blur', () => { pendingSubmit = false; });
+    input.addEventListener('compositionstart', () => { pendingSubmit = false; });
     input.addEventListener('input', e => {
+      pendingSubmit = false;
       if (e.isComposing) return;
       scheduleRender(input.value);
     });
     input.addEventListener('compositionend', () => {
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = null;
-      renderResults(input.value);
+      if (indexData !== null) renderResults(input.value);
     });
     input.addEventListener('keydown', e => {
       if (e.isComposing) return;
@@ -766,11 +775,10 @@
           updateSelected();
         }
       } else if (e.key === 'Enter') {
+        e.preventDefault();
         flushSearchDebounce();
-        if (currentMatches.length > 0) {
-          e.preventDefault();
-          location.href = resolvePostUrl(currentMatches[selectedIdx].url);
-        }
+        if (indexData === null) pendingSubmit = true;
+        else openSelected();
       } else if (e.key === 'Escape') {
         e.preventDefault();
         closeSearch();

@@ -181,11 +181,16 @@
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix);
     const [x, y] = lens || [96, 86];
     if (Math.hypot(point.x - x, point.y - y) > 49) return;
-    contact = { id: event.pointerId, matrix, point, x, y };
+    contact = { id: event.pointerId, matrix, point, x, y, left: event.clientX, top: event.clientY };
     button.setPointerCapture(event.pointerId);
   });
   button.addEventListener('pointermove', event => {
     if (event.pointerId !== contact?.id) return;
+    // 先按屏幕上的起手方向区分纵滚和横拖，再换算到倾斜的墨迹坐标系。
+    if (!moved && event.pointerType === 'touch') {
+      const horizontal = Math.abs(event.clientX - contact.left);
+      if (horizontal < 8 || horizontal <= Math.abs(event.clientY - contact.top)) return;
+    }
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(contact.matrix);
     const dx = point.x - contact.point.x, dy = point.y - contact.point.y;
     if (!moved && Math.hypot(dx, dy) < 5) return;
@@ -193,7 +198,9 @@
     setLens(contact.x + dx, contact.y + dy);
   });
   function release(event) {
-    if (contact?.id === event.pointerId) contact = null;
+    if (contact?.id !== event.pointerId) return;
+    if (moved && event.type === 'pointercancel') setLens(contact.x, contact.y);
+    contact = null;
   }
   button.addEventListener('pointerup', release);
   button.addEventListener('pointercancel', release);

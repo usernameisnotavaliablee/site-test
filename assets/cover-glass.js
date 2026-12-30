@@ -287,7 +287,7 @@
   grip.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || pointer) return;
     const p = point(event);
-    pointer = { id: event.pointerId, left: event.clientX, top: event.clientY, dx: p.x - cx, dy: p.y - cy };
+    pointer = { id: event.pointerId, left: event.clientX, top: event.clientY, x: cx, y: cy, dx: p.x - cx, dy: p.y - cy };
     dragged = false;
     grip.setPointerCapture(event.pointerId);
   });
@@ -297,7 +297,11 @@
   grip.addEventListener('pointermove', event => {
     if (event.pointerId !== pointer?.id) return;
     if (!dragged) {
-      if (Math.hypot(event.clientX - pointer.left, event.clientY - pointer.top) < 4) return;
+      const dx = event.clientX - pointer.left, dy = event.clientY - pointer.top;
+      // 浏览器接管纵滚前也会发出 pointermove。触屏先横拖，抓住后可沿任意方向移动。
+      if (event.pointerType === 'touch') {
+        if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+      } else if (Math.hypot(dx, dy) < 4) return;
       dragged = true;
       card.classList.add('is-dragging');
       showInk();
@@ -307,6 +311,7 @@
   });
   function release(event) {
     if (!pointer || (event.type !== 'blur' && event.pointerId !== pointer.id)) return;
+    if (dragged && event.type === 'pointercancel') move(pointer.x, pointer.y);
     if (grip.hasPointerCapture(pointer.id)) grip.releasePointerCapture(pointer.id);
     pointer = null;
     card.classList.remove('is-dragging');
